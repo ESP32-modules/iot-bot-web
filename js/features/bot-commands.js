@@ -1,27 +1,51 @@
-// Remote commands: real Hub commands + simulated D-pad movement + command log.
+// Voice-first remote: browser speech recognition (when available) turns
+// spoken Vietnamese into the same Hub commands the buttons used to send.
+// Typing / example phrases fall back to exactly the same path.
 
 import { sendBotCommand } from "../lib/hub-api.js";
 import { state } from "./devices.js";
-import { moveStage, resetStage, setStageMood, wiggleStage } from "./robot-stage.js";
+import { resetStage, setStageMood, wiggleStage } from "./robot-stage.js";
 
 const COMMANDS = [
-  { id: "beep", label: "🔊 Kêu bip", mood: ["happy", "Bip bip! 👋"] },
-  { id: "get_status", label: "📡 Xin trạng thái", mood: ["think", "Đang trả lời…"] },
-  { id: "sync_time", label: "🕐 Đồng bộ giờ", mood: ["think", "Đang căn giờ…"] },
-  { id: "stop_motion", label: "🛑 Dừng chuyển động", mood: ["happy", "Đã dừng an toàn"] },
-  { id: "reboot", label: "↻ Khởi động lại", mood: ["sleep", "Đang khởi động lại…"] },
+  { id: "beep", label: "🔊 Kêu bip", mood: ["happy", "Bip bip! 👋"], speak: "Bíp bíp, em đây!", keywords: ["bip", "bíp"] },
+  { id: "get_status", label: "📡 Xin trạng thái", mood: ["think", "Đang trả lời…"], speak: "Em vẫn ổn, đang chờ lệnh của anh chị.", keywords: ["trạng thái", "thế nào", "ổn không"] },
+  { id: "sync_time", label: "🕐 Đồng bộ giờ", mood: ["think", "Đang căn giờ…"], speak: "Em đã đồng bộ giờ rồi.", keywords: ["đồng bộ giờ", "mấy giờ"] },
+  { id: "stop_motion", label: "🛑 Dừng lại", mood: ["happy", "Đã dừng an toàn"], speak: "Em dừng lại rồi đây.", keywords: ["dừng", "đứng lại", "stop"] },
+  { id: "reboot", label: "↻ Khởi động lại", mood: ["sleep", "Đang khởi động lại…"], speak: "Em đang khởi động lại, chờ em chút nhé.", keywords: ["khởi động lại", "restart"] },
 ];
 
-const MOVE_LABELS = {
-  up: "↑ Tiến (mô phỏng)",
-  down: "↓ Lùi (mô phỏng)",
-  left: "← Rẽ trái (mô phỏng)",
-  right: "→ Rẽ phải (mô phỏng)",
-};
+function normalize(text) {
+  return String(text || "").toLowerCase().normalize("NFC").trim();
+}
+
+function matchCommand(text) {
+  const t = normalize(text);
+  if (!t) return null;
+  // Longest keyword match wins so "khởi động lại" beats a stray word.
+  let best = null;
+  for (const cmd of COMMANDS) {
+    for (const kw of cmd.keywords) {
+      if (t.includes(normalize(kw)) && (!best || kw.length > best.kw.length)) {
+        best = { cmd, kw };
+      }
+    }
+  }
+  return best?.cmd || null;
+}
 
 function setResult(text) {
   const el = document.getElementById("command-result");
   if (el) el.textContent = text;
+}
+
+function setVoiceStatus(text) {
+  const el = document.getElementById("voice-status");
+  if (el) el.textContent = text;
+}
+
+function setTranscript(text) {
+  const el = document.getElementById("voice-transcript");
+  if (el) el.textContent = text ? `“${text}”` : "";
 }
 
 function nowTime() {
@@ -59,12 +83,25 @@ function beepSound() {
   } catch { /* sound is decoration only */ }
 }
 
-async function runCommand(commandId, label) {
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "vi-VN";
+    utter.rate = 1.02;
+    window.speechSynthesis.speak(utter);
+  } catch { /* voice-out is decoration on the web demo */ }
+}
+
+async function runCommand(commandId, label, fromVoice = "") {
   const cmd = COMMANDS.find((c) => c.id === commandId);
   const mood = cmd?.mood || ["think", label];
+  if (fromVoice) setTranscript(fromVoice);
   if (!state.selectedUuid) {
-    setResult("Chọn một robot trước đã — bấm vào thẻ robot ở trên.");
+    setResult("Chọn một robot trước đã — bấm vào thẻ robot ở tab Robot.");
     addCommandLog("Lỗi", "tag-demo", "Chưa chọn robot nên chưa gửi lệnh được.");
+    speak("Chưa chọn robot, chọn robot trước đã nhé.");
     return;
   }
   setStageMood(mood[0], mood[1]);
@@ -77,9 +114,10 @@ async function runCommand(commandId, label) {
   }
 
   if (state.demo) {
-    const text = `${label} → ${state.selectedUuid} (mô phỏng demo, robot phản ứng ngay trên màn hình)`;
+    const text = `${label} → ${state.selectedUuid} (demo — robot phản ứng ngay trên màn hình)`;
     setResult(text);
     addCommandLog("Demo", "tag-demo", text);
+    if (cmd?.speak) speak(cmd.speak);
     if (commandId === "get_status") {
       window.setTimeout(() => setStageMood("happy", "Em vẫn ổn! 💚"), 900);
     }
@@ -88,23 +126,117 @@ async function runCommand(commandId, label) {
 
   try {
     const res = await sendBotCommand(state.selectedUuid, commandId);
-    const text = `Đã xếp hàng ${commandId} (${res.state}) cho ${state.selectedUuid} — robot nhận ở nhịp tim (heartbeat) kế tiếp.`;
+    const text = `Đã gửi ${commandId} (${res.state}) cho ${state.selectedUuid} — robot nhận ở nhịp tim kế tiếp.`;
     setResult(text);
     addCommandLog("Đã gửi", "tag-ok", text);
+    if (cmd?.speak) speak(cmd.speak);
   } catch {
-    const text = `Gửi ${commandId} thất bại — Hub chưa chạy hoặc không với tới được. Kiểm tra mục “Kết nối Hub” phía dưới.`;
+    const text = `Gửi ${commandId} thất bại — Hub chưa chạy hoặc không với tới được. Kiểm tra mục “Kết nối Hub”.`;
     setResult(text);
     addCommandLog("Lỗi", "tag-demo", text);
     setStageMood("sleep", "Mất kết nối Hub…");
   }
 }
 
-function runMove(direction) {
-  moveStage(direction);
-  setStageMood("happy", "Đang di chuyển (mô phỏng)…");
-  const text = `${MOVE_LABELS[direction] || direction} — Hub chưa có lệnh di chuyển thật, đây là mô phỏng trên màn hình remote.`;
-  setResult(text);
-  addCommandLog("Mô phỏng", "tag-info", text);
+function handleSpoken(text) {
+  const heard = String(text || "").trim();
+  if (!heard) return;
+  setTranscript(heard);
+  const cmd = matchCommand(heard);
+  if (!cmd) {
+    setStageMood("think", "Em nghe rồi…");
+    const reply = `Em nghe “${heard}” rồi, nhưng lệnh này em chưa hiểu. Thử nói: dừng lại, kêu bip, cho xem trạng thái.`;
+    setResult(reply);
+    addCommandLog("Nghe", "tag-info", reply);
+    speak("Em chưa hiểu lệnh đó. Anh chị thử nói dừng lại, kêu bip, hoặc cho xem trạng thái nhé.");
+    return;
+  }
+  addCommandLog("Nghe", "tag-info", `Nghe được: “${heard}” → ${cmd.label}`);
+  runCommand(cmd.id, cmd.label, heard);
+}
+
+function bindVoiceInput() {
+  const btn = document.getElementById("voice-btn");
+  const form = document.getElementById("voice-form");
+  const input = document.getElementById("voice-input");
+
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input?.value.trim() || "";
+      if (!text) return;
+      handleSpoken(text);
+      if (input) input.value = "";
+    });
+  }
+
+  document.querySelectorAll(".voice-example[data-say]").forEach((el) => {
+    el.addEventListener("click", () => handleSpoken(el.dataset.say));
+  });
+
+  if (!btn) return;
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    btn.disabled = true;
+    btn.title = "Trình duyệt chưa hỗ trợ nhận giọng nói — cứ gõ lệnh ở ô dưới";
+    setVoiceStatus("Micro chưa khả dụng trên trình duyệt này — cứ gõ lệnh ở ô dưới nhé.");
+    return;
+  }
+
+  let recognition = null;
+  let listening = false;
+  recognition = new Recognition();
+  recognition.lang = "vi-VN";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    listening = true;
+    btn.classList.add("is-listening");
+    btn.textContent = "🎤";
+    setVoiceStatus("Em đang nghe… nói đi nào ♥");
+    setStageMood("think", "Em đang nghe…");
+  };
+  recognition.onresult = (event) => {
+    let interim = "";
+    let finalText = "";
+    for (const result of event.results) {
+      const text = result[0]?.transcript || "";
+      if (result.isFinal) finalText += text;
+      else interim += text;
+    }
+    if (interim) setTranscript(interim);
+    if (finalText.trim()) handleSpoken(finalText.trim());
+  };
+  recognition.onerror = (event) => {
+    const denied = event.error === "not-allowed" || event.error === "service-not-allowed";
+    setVoiceStatus(
+      denied
+        ? "Chưa cấp quyền micro — cứ gõ lệnh ở ô dưới nhé."
+        : "Em chưa nghe rõ — bấm micro và nói lại nhé.",
+    );
+  };
+  recognition.onend = () => {
+    listening = false;
+    btn.classList.remove("is-listening");
+    btn.textContent = "🎙️";
+    if (!document.getElementById("voice-status")?.textContent.includes("gõ lệnh")) {
+      setVoiceStatus("Bấm micro rồi nói với em ấy…");
+    }
+  };
+
+  btn.addEventListener("click", () => {
+    try {
+      if (listening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    } catch {
+      setVoiceStatus("Micro đang bận — đợi chút rồi bấm lại nhé.");
+    }
+  });
 }
 
 export function bindBotCommands() {
@@ -122,36 +254,16 @@ export function bindBotCommands() {
     }
   }
 
-  document.querySelectorAll("[data-move]").forEach((btn) => {
-    btn.addEventListener("click", () => runMove(btn.dataset.move));
-  });
-
-  // The big red STOP on the D-pad is the real stop_motion command.
-  document.querySelectorAll("[data-command]").forEach((btn) => {
-    if (btn.classList.contains("d-stop")) {
-      btn.addEventListener("click", () => runCommand(btn.dataset.command, "🛑 Dừng chuyển động"));
-    }
-  });
+  bindVoiceInput();
 
   const clearBtn = document.getElementById("log-clear");
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
       const list = document.getElementById("command-log");
       if (list) list.replaceChildren();
-      addCommandLog("Sẵn sàng", "tag-info", "Đã xoá nhật ký. Remote đang chờ lệnh tiếp theo.");
+      addCommandLog("Sẵn sàng", "tag-info", "Đã xoá nhật ký. Robot đang chờ lệnh tiếp theo.");
     });
   }
 
-  // Arrow keys drive the simulated robot when not typing in a form field.
-  document.addEventListener("keydown", (event) => {
-    const tag = document.activeElement?.tagName;
-    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-    const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
-    if (map[event.key]) {
-      event.preventDefault();
-      runMove(map[event.key]);
-    }
-  });
-
-  addCommandLog("Sẵn sàng", "tag-info", "Remote đã khởi động. Chọn robot rồi bấm lệnh bất kỳ — bấm thử phím mũi tên để robot di chuyển trên sân khấu.");
+  addCommandLog("Sẵn sàng", "tag-info", "Robot đã sẵn sàng nghe lệnh bằng giọng nói.");
 }

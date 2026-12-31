@@ -7,11 +7,11 @@
     <meta name="description" content="Quản lý plugin cho robot IoT Companion Bot: chọn đúng con robot, cài/gỡ/bật-tắt plugin và cấu hình từng plugin qua Cloud Hub." />
     <meta name="theme-color" content="#0d1424" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="css/tokens.css?v=13" />
-    <link rel="stylesheet" href="css/base.css?v=13" />
-    <link rel="stylesheet" href="css/components.css?v=13" />
-    <link rel="stylesheet" href="css/ios26.css?v=13" />
-    <link rel="stylesheet" href="css/emotion.css?v=13" />
+    <link rel="stylesheet" href="css/tokens.css?v=14" />
+    <link rel="stylesheet" href="css/base.css?v=14" />
+    <link rel="stylesheet" href="css/components.css?v=14" />
+    <link rel="stylesheet" href="css/ios26.css?v=14" />
+    <link rel="stylesheet" href="css/emotion.css?v=14" />
   </head>
   <body>
     <header class="app-header">
@@ -101,8 +101,8 @@
 
       <div class="tab-panel" data-panel="control" role="tabpanel" hidden>
       <section class="card" id="control" style="margin-top:0">
-        <h2>🎮 Điều khiển robot</h2>
-        <p class="muted">Gửi lệnh tới robot đang chọn ở tab 🤖 Robot. Lệnh thật (kêu bip, dừng, reboot…) đi qua Hub và robot nhận ở heartbeat kế tiếp; phím mũi tên/di chuyển là mô phỏng trên màn hình robot.</p>
+        <h2>🎙️ Điều khiển bằng giọng nói</h2>
+        <p class="muted">Không cần phím mũi tên — cứ nói với robot. Bấm micro rồi nói “dừng lại”, “kêu bip” hay “cho xem trạng thái”, robot sẽ nghe và phản ứng ngay. Lệnh thật đi qua Hub theo UUID ở heartbeat kế tiếp.</p>
           <div class="bot-stage" aria-label="Màn hình robot">
             <div class="bot-body" id="bot-body">
               <div class="bot-ears" aria-hidden="true"><span class="ear ear-left"></span><span class="ear ear-right"></span></div>
@@ -122,30 +122,33 @@
           </div>
 
         <div class="remote-grid">
-          <div>
-            <div class="dpad" aria-label="Phím di chuyển (mô phỏng)">
-              <span class="d-empty"></span>
-              <button type="button" data-move="up" aria-label="Đi tới (mô phỏng)">↑</button>
-              <span class="d-empty"></span>
-              <button type="button" data-move="left" aria-label="Rẽ trái (mô phỏng)">←</button>
-              <button type="button" class="d-stop" data-command="stop_motion">DỪNG</button>
-              <button type="button" data-move="right" aria-label="Rẽ phải (mô phỏng)">→</button>
-              <span class="d-empty"></span>
-              <button type="button" data-move="down" aria-label="Lùi lại (mô phỏng)">↓</button>
-              <span class="d-empty"></span>
+          <div class="voice-panel">
+            <button type="button" class="voice-mic" id="voice-btn" aria-label="Bắt đầu nói với robot">🎙️</button>
+            <p class="voice-status" id="voice-status" role="status">Bấm micro rồi nói với em ấy…</p>
+            <p class="voice-transcript" id="voice-transcript" aria-live="polite"></p>
+            <div class="voice-examples">
+              <button type="button" class="voice-example" data-say="dừng lại">“Dừng lại”</button>
+              <button type="button" class="voice-example" data-say="kêu bip">“Kêu bip”</button>
+              <button type="button" class="voice-example" data-say="cho xem trạng thái">“Cho xem trạng thái”</button>
+              <button type="button" class="voice-example" data-say="khởi động lại">“Khởi động lại”</button>
             </div>
-            <p class="dpad-label">Phím mũi tên: mô phỏng chuyển động trên màn hình.<br />Hub hiện chỉ nhận lệnh <strong>DỪNG</strong> thật qua <code>stop_motion</code>.</p>
+            <form class="voice-type" id="voice-form">
+              <label class="form-field" style="margin:0">Hay gõ lệnh ở đây
+                <input id="voice-input" type="text" placeholder="vd: dừng lại, kêu bip…" autocomplete="off" /></label>
+              <button type="submit" class="btn-primary">Gửi</button>
+            </form>
+            <p class="dpad-label">Trình duyệt không cho dùng micro? Cứ gõ lệnh — robot vẫn hiểu như đang nói.</p>
           </div>
           <div>
             <div class="btn-row" id="bot-command-row"></div>
-            <p id="command-result" class="result-line" role="status">Bấm một lệnh để thử — robot sẽ phản ứng ngay trên sân khấu phía trên.</p>
+            <p id="command-result" class="result-line" role="status">Nói hoặc bấm thử một lệnh — robot sẽ phản ứng ngay trên sân khấu phía trên.</p>
             <div class="log-panel">
               <div class="log-head">
                 <h3>📜 Nhật ký lệnh</h3>
                 <button type="button" class="btn-secondary btn-small" id="log-clear">Xoá nhật ký</button>
               </div>
               <ul class="log-list" id="command-log">
-                <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Trang quản lý plugin đã sẵn sàng. Chọn robot rồi cài plugin bên dưới.</span></li>
+                <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Robot đang chờ bạn nói. Chọn robot rồi bấm micro ở trên.</span></li>
               </ul>
             </div>
             
