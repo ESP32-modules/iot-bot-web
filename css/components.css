@@ -991,3 +991,111 @@ details.advanced-panel summary {
 @media (min-width: 761px) {
   .tab-btn { display: inline-flex; align-items: center; gap: 7px; }
 }
+
+
+/* ---------- Robot appearance: cat-ear pink tank robot (trắng-hồng) ---------- */
+.bot-stage {
+  background:
+    radial-gradient(320px 200px at 50% 28%, rgba(255, 160, 190, 0.20), transparent 70%),
+    radial-gradient(220px 140px at 82% 82%, rgba(110, 168, 255, 0.10), transparent 70%),
+    var(--fill-subtle);
+}
+.bot-ears {
+  display: flex;
+  justify-content: space-between;
+  width: 196px;
+  margin: 0 auto -14px;
+  padding: 0 6px;
+  position: relative;
+  z-index: 2;
+}
+.bot-ears .ear {
+  width: 54px;
+  height: 52px;
+  background: #ffffff;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  position: relative;
+  filter: drop-shadow(0 3px 0 rgba(247, 143, 179, 0.55));
+}
+.bot-ears .ear::after {
+  content: "";
+  position: absolute;
+  left: 32%; right: 32%; bottom: 8px; top: 34%;
+  background: #ffa8c5;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+.bot-ears .ear-left { transform: rotate(-10deg); }
+.bot-ears .ear-right { transform: rotate(10deg); }
+.bot-screen {
+  width: 216px;
+  height: 158px;
+  border-radius: 26px;
+  border: 3px solid #f78fb3;
+  background: linear-gradient(180deg, #ffffff, #fff0f5);
+  box-shadow: inset 0 0 0 5px #ffe3ee, 0 14px 30px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+.bot-screen .eye {
+  width: 26px;
+  height: 30px;
+  border-radius: 7px;
+  background: #23202a;
+  box-shadow: none;
+}
+.bot-screen .bot-mouth {
+  width: 34px;
+  height: 17px;
+  border-bottom: 4px solid #e85d8f;
+}
+.bot-cheeks {
+  position: absolute;
+  left: 18px; right: 18px; top: 56%;
+  display: flex; justify-content: space-between;
+  pointer-events: none;
+}
+.bot-cheeks span {
+  width: 26px; height: 13px; border-radius: 999px;
+  background: rgba(255, 150, 185, 0.55);
+}
+.bot-tracks {
+  display: flex;
+  justify-content: space-between;
+  width: 232px;
+  margin: 10px auto 0;
+}
+.bot-tracks .track {
+  width: 92px;
+  height: 34px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid #f78fb3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  box-shadow: inset 0 -5px 0 #ffe3ee;
+}
+.bot-tracks .track i {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #ffa8c5;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px #f78fb3;
+  display: block;
+}
+.bot-screen[data-mood="think"] .eye,
+.bot-screen[data-mood="update"] .eye { height: 13px; border-radius: 999px; }
+.bot-screen[data-mood="think"] .bot-mouth,
+.bot-screen[data-mood="update"] .bot-mouth { background: #e85d8f; border-bottom: 0; }
+.bot-screen[data-mood="sleep"] .eye,
+.bot-screen[data-mood="offline"] .eye { height: 6px; opacity: 0.8; }
+.bot-screen[data-mood="sleep"] .bot-mouth,
+.bot-screen[data-mood="offline"] .bot-mouth { border-bottom-color: #b08aa0; background: transparent; }
+.bot-screen[data-mood="charging"] .eye { background: #2e9e62; }
+.bot-screen[data-mood="charging"] .bot-mouth { border-bottom-color: #2e9e62; }
+.bot-mood { color: #ff8fb3; }
+.bot-antenna, .bot-feet { display: none; }
+@media (max-width: 760px) {
+  .bot-ears { width: min(62vw, 196px); }
+  .bot-screen { width: min(72vw, 280px); height: 150px; }
+  .bot-tracks { width: min(76vw, 232px); }
+}

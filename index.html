@@ -102,12 +102,16 @@
         <p class="muted">Gửi lệnh tới robot đang chọn ở tab 🤖 Robot. Lệnh thật (kêu bip, dừng, reboot…) đi qua Hub và robot nhận ở heartbeat kế tiếp; phím mũi tên/di chuyển là mô phỏng trên màn hình robot.</p>
           <div class="bot-stage" aria-label="Màn hình robot">
             <div class="bot-body" id="bot-body">
-              <div class="bot-antenna"></div>
+              <div class="bot-ears" aria-hidden="true"><span class="ear ear-left"></span><span class="ear ear-right"></span></div>
               <div class="bot-screen" id="bot-screen" data-mood="happy">
                 <div class="bot-eyes"><span class="eye"></span><span class="eye"></span></div>
                 <div class="bot-mouth"></div>
+                <div class="bot-cheeks" aria-hidden="true"><span></span><span></span></div>
               </div>
-              <div class="bot-feet"><span></span><span></span></div>
+              <div class="bot-tracks" aria-hidden="true">
+                <span class="track"><i></i><i></i><i></i></span>
+                <span class="track"><i></i><i></i><i></i></span>
+              </div>
               <p class="bot-mood" id="bot-mood">Đang chờ lệnh</p>
               <p class="bot-name" id="bot-name">Chưa chọn robot</p>
               <p class="bot-sub" id="bot-sub">Chọn một robot ở tab Robot</p>
