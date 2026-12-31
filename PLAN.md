@@ -1,6 +1,27 @@
 # PLAN — iot-bot-web
-## 0 Base da co: index/styles/app.js doc devices tu Hub, form gan OTA 1 UUID, PWA manifest+sw cache shell khong cache du lieu rieng tu
-## 1 Admin buoc 04/10/11: chi tiet robot, lich su lenh, rollout nhieu UUID, huy lenh. Gate: update dung 1/10 con thay trang thai
-## 2 PWA phu huynh buoc 11: chi thay robot nha minh, dat alarm/nhac, huong dan doi WiFi (portal van o firmware). Khong thay token/key, khong gui OTA
-## 3 Bao mat: khong luu token/key localStorage, khong cache chat/anh
-## Quy tac: doi WiFi lan dau khong qua web, moi lenh ghi qua Hub co xac thuc
+
+## 0. Base hiện tại (đã có)
+- [x] Trang tĩnh `index.html` + `styles.css` + `app.js`: đọc danh sách thiết bị từ Hub, hiện UUID/version/pin/trạng thái
+- [x] Form gán OTA: chọn 1 UUID → nhập version → gọi `POST /api/v1/devices/{uuid}/update` của cloud-hub
+- [x] PWA tối thiểu: `manifest.webmanifest` + `sw.js` (chỉ cache app-shell, không cache dữ liệu riêng tư)
+- [x] Cấu hình Hub bằng `localStorage.hubApiBase` (mặc định `http://127.0.0.1:8000`); Hub offline thì hiện trạng thái rõ ràng
+
+## 1. Admin Web cho dev — bước 04/10/11
+- Chi tiết từng robot: heartbeat gần nhất, lịch sử lệnh, trạng thái `ota_success`/`ota_rollback`
+- Enroll/debug: xem embedding face đã lưu (ẩn token), test gửi lệnh cấu hình
+- Rollout theo đợt: chọn nhiều UUID, huỷ lệnh đã gán
+- Gate: từ web update được đúng 1 con trong 10 con và thấy trạng thái về sau heartbeat
+
+## 2. PWA phụ huynh — bước 11
+- Chỉ thấy robot của nhà mình (quan hệ phụ huynh–robot do Hub quản)
+- Đặt alarm/nhạc, xem pin, hướng dẫn đổi Wi-Fi (SoftAP vẫn ở firmware, web chỉ hướng dẫn + trạng thái)
+- Gate: phụ huynh không thấy UUID/token/API key nào, không gửi được lệnh OTA
+
+## 3. Bảo mật / riêng tư
+- Không lưu device_token hay DeepSeek key ở web (kể cả localStorage)
+- Không cache nội dung chat/ảnh camera trong service worker
+- Mọi lệnh ghi đều qua Hub có xác thực; web tĩnh chỉ là giao diện
+
+## Quy tắc cứng
+- Đổi Wi-Fi lần đầu **không** qua web này — qua SoftAP portal trong firmware (`192.168.4.1`)
+- Contract API bám theo cloud-hub; sửa contract thì sửa cả 2 repo + docs ở project-plan trước
