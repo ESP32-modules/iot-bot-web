@@ -36,6 +36,15 @@ export function saveDemoSchedules(uuid, schedules) {
   write(`schedules:${uuid}`, schedules);
 }
 
+export function loadDemoPlugins(uuid) {
+  const data = read(`plugins:${uuid}`, {});
+  return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+}
+
+export function saveDemoPlugins(uuid, plugins) {
+  write(`plugins:${uuid}`, plugins);
+}
+
 export function formatBytes(bytes) {
   if (bytes == null || Number.isNaN(Number(bytes))) return "?";
   const value = Number(bytes);

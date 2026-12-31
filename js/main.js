@@ -6,6 +6,7 @@ import { bindHubSettings } from "./features/hub-settings.js";
 import { bindLanDevices, loadLanDevices } from "./features/lan-devices.js";
 import { bindMemory, loadMemory } from "./features/memory.js";
 import { bindOtaForm } from "./features/ota.js";
+import { bindPlugins, loadPlugins } from "./features/plugins.js";
 import { bindSchedules, loadSchedules } from "./features/schedules.js";
 
 bindHubSettings();
@@ -14,11 +15,13 @@ bindOtaForm();
 bindLanDevices();
 bindMemory();
 bindSchedules();
+bindPlugins();
 
 loadDevices();
 loadLanDevices();
 loadMemory();
 loadSchedules();
+loadPlugins();
 
 const refreshBtn = document.getElementById("devices-refresh");
 if (refreshBtn) refreshBtn.addEventListener("click", loadDevices);

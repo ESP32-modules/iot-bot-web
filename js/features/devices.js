@@ -20,6 +20,7 @@ export function selectDevice(uuid) {
   renderDetail();
   import("./memory.js").then((m) => m.loadMemory()).catch(() => {});
   import("./schedules.js").then((m) => m.loadSchedules()).catch(() => {});
+  import("./plugins.js").then((m) => m.loadPlugins()).catch(() => {});
   document.querySelectorAll(".device-card").forEach((el) => {
     el.classList.toggle("is-selected", el.dataset.uuid === uuid);
   });

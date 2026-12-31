@@ -6,6 +6,19 @@ export const DEMO_DEVICES = [
   { name: "Bot phòng khách", uuid: "demo-bot-002", fw_version: "0.1.0", battery_pct: 34, last_seen: "vừa xong", target_version: "0.2.0", storage_total_bytes: 16777216, storage_used_bytes: 12582912, storage_item_count: 112 },
 ];
 
+// Mirrors cloud-hub app/domains/plugins/catalog.py for the Pages demo.
+export const DEMO_PLUGIN_CATALOG = [
+  { plugin_id: "face-recognition", name: "Nhận diện khuôn mặt", icon: "👤", description: "Robot nhận ra người quen, chào đúng tên và không nhầm người lạ.", category: "Cảm nhận", version: "0.3.0", size_bytes: 1900000, requires: [], permissions: ["camera"], settings_schema: [] },
+  { plugin_id: "voice-assistant", name: "Trò chuyện bằng giọng nói", icon: "🎙️", description: "Nghe – hiểu – trả lời bằng giọng nói qua Cloud Hub và DeepSeek.", category: "Giao tiếp", version: "0.4.0", size_bytes: 2400000, requires: [], permissions: ["microphone", "speaker"], settings_schema: [{ key: "language", label: "Ngôn ngữ chính", type: "select", options: ["vi-VN", "en-US"] }] },
+  { plugin_id: "music-player", name: "Phát nhạc & kể chuyện", icon: "🎵", description: "Phát nhạc đã lưu trên thẻ SD và đọc truyện trước khi ngủ.", category: "Giải trí", version: "0.2.1", size_bytes: 1200000, requires: [], permissions: ["speaker", "sdcard"], settings_schema: [{ key: "volume", label: "Âm lượng mặc định (%)", type: "number" }, { key: "bedtime_mode", label: "Chế độ giờ ngủ", type: "select", options: ["off", "on"] }] },
+  { plugin_id: "study-helper", name: "Gia sư học tập", icon: "📚", description: "Hỏi bài, đọc chính tả và nhắc làm bài tập theo lịch.", category: "Học tập", version: "0.2.0", size_bytes: 900000, requires: ["voice-assistant"], permissions: ["microphone", "speaker"], settings_schema: [{ key: "grade", label: "Khối lớp", type: "select", options: ["1", "2", "3", "4", "5"] }] },
+  { plugin_id: "camera-guard", name: "Camera canh nhà", icon: "📷", description: "Chụp ảnh khi phát hiện chuyển động lạ và báo về Hub.", category: "Cảm nhận", version: "0.2.0", size_bytes: 1600000, requires: ["face-recognition"], permissions: ["camera", "sdcard"], settings_schema: [{ key: "sensitivity", label: "Độ nhạy chuyển động", type: "select", options: ["low", "medium", "high"] }] },
+  { plugin_id: "smart-home", name: "Điều khiển nhà thông minh", icon: "🏠", description: "Bật/tắt TV, loa, đèn trong nhà qua bridge Hub trong LAN.", category: "Nhà thông minh", version: "0.1.5", size_bytes: 700000, requires: [], permissions: ["network-lan"], settings_schema: [] },
+  { plugin_id: "kids-stories", name: "Kể chuyện cho bé", icon: "📖", description: "Kho truyện ngắn đọc bằng giọng robot, chọn theo độ tuổi.", category: "Giải trí", version: "0.1.2", size_bytes: 3100000, requires: ["music-player"], permissions: ["speaker", "sdcard"], settings_schema: [{ key: "age_group", label: "Nhóm tuổi", type: "select", options: ["3-5", "6-8", "9-12"] }] },
+  { plugin_id: "emotion-faces", name: "Biểu cảm khuôn mặt", icon: "😊", description: "Màn hình robot đổi biểu cảm theo cảm xúc cuộc trò chuyện.", category: "Giao tiếp", version: "0.3.1", size_bytes: 450000, requires: [], permissions: ["display"], settings_schema: [] },
+  { plugin_id: "offline-schedules", name: "Báo thức khi mất Wi-Fi", icon: "⏰", description: "Báo thức/hẹn giờ lưu trên robot, reo đúng giờ kể cả khi Hub mất.", category: "Học tập", version: "0.2.2", size_bytes: 300000, requires: [], permissions: ["rtc", "speaker"], settings_schema: [] },
+];
+
 export const DEMO_LAN_DEVICES = [
   {
     id: "demo-tv-1", name: "TV living room", device_type: "tv",

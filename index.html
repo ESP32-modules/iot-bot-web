@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>IoT Companion Bot — Remote điều khiển</title>
-    <meta name="description" content="Remote điều khiển robot IoT Companion Bot: chọn robot, gửi lệnh, dạy bộ nhớ, đặt lịch, cập nhật firmware theo UUID và quản lý thiết bị LAN qua cloud-hub." />
+    <title>IoT Companion Bot — Quản lý Plugin</title>
+    <meta name="description" content="Quản lý plugin cho robot IoT Companion Bot: chọn đúng con robot, cài/gỡ/bật-tắt plugin và cấu hình từng plugin qua Cloud Hub." />
     <meta name="theme-color" content="#0d1424" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -13,26 +13,24 @@
   </head>
   <body>
     <header class="app-header">
-      <p class="hero-kicker">IoT Companion Bot · Remote</p>
-      <h1>Điều khiển em robot của bạn, từ bất cứ đâu.</h1>
-      <p class="hero-lead">Chọn một robot, xem mặt em ấy thay đổi theo lệnh, gửi lệnh qua Hub và dạy em ấy nhớ những điều quan trọng. Chưa có Hub thật? Trang này tự chuyển sang chế độ demo để bạn bấm thử ngay.</p>
+      <p class="hero-kicker">IoT Companion Bot · Plugin Manager</p>
+      <h1>Quản lý plugin cho con robot của bạn.</h1>
+      <p class="hero-lead">Chọn đúng con robot trước, rồi cài, gỡ, bật/tắt và cấu hình plugin ngay trong kho bên dưới. Hub lưu trạng thái theo từng robot và đồng bộ xuống robot ở nhịp tim (heartbeat) kế tiếp. Chưa có Hub thật? Trang tự chuyển sang DEMO để bạn bấm thử.</p>
       <div class="hero-badges">
         <span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span>
       </div>
       <p class="hub-status" id="hub-status">Đang kiểm tra Cloud Hub…</p>
       <nav class="quick-nav" aria-label="Điều hướng nhanh">
-        <a href="#remote">🎮 Remote</a>
-        <a href="#memory">🧠 Bộ nhớ</a>
-        <a href="#schedules">⏰ Lịch</a>
-        <a href="#ota">⬆ Firmware</a>
-        <a href="#lan">📺 Thiết bị nhà</a>
+        <a href="#remote">🤖 Chọn robot</a>
+        <a href="#plugins">🧩 Kho plugin</a>
+        <a href="#advanced">⚙️ Nâng cao</a>
         <a href="#hub-settings">🔌 Kết nối Hub</a>
       </nav>
     </header>
     <main>
       <section class="card" id="remote">
-        <h2>🎮 Remote của bạn</h2>
-        <p class="muted">Bấm vào một robot để chọn. Lệnh được Hub xếp hàng và robot nhận ở heartbeat kế tiếp; ở chế độ demo, lệnh được mô phỏng ngay trên màn hình robot bên dưới.</p>
+        <h2>🤖 Robot của bạn</h2>
+        <p class="muted">Mỗi người thường chỉ có một con bot. Bấm vào thẻ robot để chọn đúng con đó — toàn bộ kho plugin bên dưới sẽ áp dụng cho robot đang chọn.</p>
 
         <div class="stage">
           <div class="bot-stage" aria-label="Màn hình robot">
@@ -86,7 +84,7 @@
                 <button type="button" class="btn-secondary btn-small" id="log-clear">Xoá nhật ký</button>
               </div>
               <ul class="log-list" id="command-log">
-                <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Remote đã khởi động. Chọn robot rồi bấm lệnh bất kỳ.</span></li>
+                <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Trang quản lý plugin đã sẵn sàng. Chọn robot rồi cài plugin bên dưới.</span></li>
               </ul>
             </div>
             <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
@@ -94,6 +92,26 @@
         </div>
       </section>
 
+            <section class="card" id="plugins">
+        <h2>🧩 Kho plugin</h2>
+        <p class="muted" id="plugin-robot-label">Chọn một robot ở trên để quản lý plugin của robot đó.</p>
+        <p class="muted" id="plugin-summary" role="status"></p>
+        <div class="plugin-toolbar">
+          <label class="form-field" style="margin:0">Tìm plugin
+            <input id="plugin-search" type="search" placeholder="vd: nhạc, camera, học tập…" /></label>
+          <label class="form-field" style="margin:0">Danh mục
+            <select id="plugin-category"><option value="all">Tất cả danh mục</option></select></label>
+          <button type="button" class="btn-secondary" id="plugin-refresh">↻ Tải lại plugin</button>
+        </div>
+        <ul class="plugin-grid" id="plugin-list"><li class="muted">Đang tải kho plugin…</li></ul>
+        <p id="plugin-result" class="result-line" role="status"></p>
+        <div class="alert">
+          <strong>Plugin hoạt động thế nào?</strong>
+          <p>Web chỉ gửi <em>mong muốn</em> (cài / bật / cấu hình / gỡ) lên Hub theo đúng UUID của robot. Hub lưu trạng thái đó và robot đồng bộ ở heartbeat kế tiếp. Một số plugin cần plugin khác bật trước (ví dụ “Gia sư học tập” cần “Trò chuyện bằng giọng nói”) — Hub sẽ chặn và báo rõ nếu thiếu.</p>
+        </div>
+      </section>
+
+<details class="advanced-panel card" id="advanced"><summary>⚙️ Nâng cao: remote lệnh, firmware, bộ nhớ, lịch & thiết bị nhà</summary>
       <section class="card" id="ota">
         <h2>⬆ Cập nhật firmware theo UUID</h2>
         <p class="muted">Chỉ con robot được chọn mới nhận lệnh OTA. Robot tự tải bản mới từ GitHub Release ở heartbeat kế tiếp, tự kiểm tra và tự quay về bản cũ nếu lỗi.</p>
@@ -235,6 +253,7 @@
         <h2>📶 Đổi Wi-Fi tại nhà mới</h2>
         <p>Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware). Xem sơ đồ đầy đủ ở <a href="https://esp32-modules.github.io/project-plan/ops.html">trang Vận hành</a>.</p>
       </section>
+      </details>
     </main>
     <footer>
       <p>Repo <code>iot-bot-web</code> — cấu trúc trong <code>STRUCTURE.md</code> / <code>.cursor/rules/</code>. Tài liệu tổng:

@@ -17,7 +17,17 @@ export function setHubBase(value) {
 
 async function request(path, options = {}) {
   const response = await fetch(`${getHubBase()}${path}`, options);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) {
+    let detail = null;
+    try {
+      const body = await response.json();
+      detail = body?.detail ?? body;
+    } catch { /* non-JSON error body */ }
+    const err = new Error(`HTTP ${response.status}`);
+    err.status = response.status;
+    err.detail = detail;
+    throw err;
+  }
   return response.json();
 }
 
@@ -98,4 +108,32 @@ export function deleteSchedule(uuid, scheduleId) {
     `/api/v1/devices/${encodeURIComponent(uuid)}/schedules/${encodeURIComponent(scheduleId)}`,
     { method: "DELETE" },
   );
+}
+
+function pluginPath(uuid, pluginId, suffix = "") {
+  return `/api/v1/devices/${encodeURIComponent(uuid)}/plugins/${encodeURIComponent(pluginId)}${suffix}`;
+}
+
+export function fetchPluginCatalog() {
+  return request("/api/v1/plugins/catalog");
+}
+
+export function listDevicePlugins(uuid) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/plugins`);
+}
+
+export function installPlugin(uuid, pluginId, payload) {
+  return request(pluginPath(uuid, pluginId, "/install"), jsonPost(payload));
+}
+
+export function togglePlugin(uuid, pluginId, payload) {
+  return request(pluginPath(uuid, pluginId, "/toggle"), jsonPost(payload));
+}
+
+export function configurePlugin(uuid, pluginId, payload) {
+  return request(pluginPath(uuid, pluginId, "/config"), jsonPost(payload));
+}
+
+export function uninstallPlugin(uuid, pluginId) {
+  return request(pluginPath(uuid, pluginId), { method: "DELETE" });
 }

@@ -4,6 +4,7 @@
 import { getHubBase, setHubBase } from "../lib/hub-api.js";
 import { loadDevices } from "./devices.js";
 import { loadLanDevices } from "./lan-devices.js";
+import { loadPlugins } from "./plugins.js";
 
 export function bindHubSettings() {
   const input = document.getElementById("hub-base-input");
@@ -18,6 +19,7 @@ export function bindHubSettings() {
     if (resultEl) resultEl.textContent = `Trying Hub: ${applied} ...`;
     await loadDevices();
     await loadLanDevices();
+    await loadPlugins();
     if (resultEl) resultEl.textContent = `Saved Hub address: ${applied} (kept on reload).`;
   });
 }

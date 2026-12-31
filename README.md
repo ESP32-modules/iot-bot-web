@@ -1,6 +1,6 @@
-# iot-bot-web — Admin Web + PWA phụ huynh
+# iot-bot-web — Quản lý Plugin cho robot (Plugin Manager)
 
-Web điều khiển/quản lý robot từ xa. Đây là bản **base tĩnh** (HTML/CSS/JS thuần, không cần build)
+Web quản lý plugin cho robot từ xa: chọn đúng con robot, rồi cài/gỡ/bật-tắt/cấu hình plugin cho con đó qua Cloud Hub. Đây là bản **base tĩnh** (HTML/CSS/JS thuần, không cần build)
 để bám vào `cloud-hub` và các trang trong [`project-plan`](https://github.com/ESP32-modules/project-plan).
 
 Bộ 4 repo: [`project-plan`](https://github.com/ESP32-modules/project-plan) (docs + task 00–11) ·
