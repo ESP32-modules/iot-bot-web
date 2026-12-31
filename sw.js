@@ -1,12 +1,13 @@
 // App-shell cache only. Never cache Hub API or private data.
 // Bump CACHE_VERSION on every static deploy.
-const CACHE_VERSION = "iot-bot-web-v9";
+const CACHE_VERSION = "iot-bot-web-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./css/tokens.css",
   "./css/base.css",
   "./css/components.css",
+  "./css/ios26.css",
   "./js/main.js",
   "./js/lib/hub-api.js",
   "./js/features/devices.js",

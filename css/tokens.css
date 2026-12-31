@@ -3,29 +3,31 @@
   color-scheme: dark;
   --bg: #060a14;
   --bg-grad:
-    radial-gradient(900px 500px at 15% -10%, rgba(110, 168, 255, 0.16), transparent 60%),
-    radial-gradient(800px 480px at 90% 0%, rgba(255, 140, 120, 0.10), transparent 55%),
-    #060a14;
+    radial-gradient(700px 480px at 12% -8%, rgba(255, 120, 175, 0.38), transparent 62%),
+    radial-gradient(760px 520px at 88% 4%, rgba(80, 140, 255, 0.34), transparent 60%),
+    radial-gradient(900px 700px at 55% 105%, rgba(150, 110, 255, 0.26), transparent 62%),
+    #0b0d1a;
   --panel: #0d1424;
-  --panel-soft: rgba(17, 26, 46, 0.72);
-  --fill-subtle: #111a2e;
+  --panel-soft: rgba(255, 255, 255, 0.09);
+  --fill-subtle: rgba(255, 255, 255, 0.08);
   --ink: #eef3ff;
   --secondary: #a8badd;
-  --muted: #7588ad;
-  --line: #223255;
+  --muted: #8a93ad;
+  --line: rgba(255, 255, 255, 0.16);
   --accent: #6ea8ff;
   --accent-2: #8be0a4;
   --warn: #ffd27a;
   --danger: #ff9d9d;
   --danger-line: #6b2a2a;
-  --radius: 16px;
-  --radius-sm: 10px;
+  --radius: 28px;
+  --radius-sm: 14px;
   --space-1: 6px;
   --space-2: 12px;
   --space-3: 16px;
   --space-4: 22px;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+  --glass-blur: blur(22px) saturate(170%);
   --tabbar-h: 64px;
   --touch: 48px;
 }

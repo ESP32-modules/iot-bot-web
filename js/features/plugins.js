@@ -89,8 +89,8 @@ function renderSettings(plugin) {
     return `<label class="form-field plugin-setting">${esc(field.label)}
       <input data-setting-key="${esc(field.key)}" type="${field.type === "number" ? "number" : "text"}" value="${esc(value)}" /></label>`;
   }).join("");
-  return `<div class="plugin-settings" data-settings-for="${esc(plugin.plugin_id)}">${rows}
-    <button type="button" class="btn-secondary btn-small" data-action="save-config" data-plugin="${esc(plugin.plugin_id)}">Lưu cấu hình</button></div>`;
+  return `<details class="plugin-settings" data-settings-for="${esc(plugin.plugin_id)}"><summary>Cấu hình</summary><div class="plugin-settings-body">${rows}
+    <button type="button" class="btn-primary btn-small" data-action="save-config" data-plugin="${esc(plugin.plugin_id)}">Lưu</button></div></details>`;
 }
 
 function renderCard(plugin) {
@@ -103,7 +103,7 @@ function renderCard(plugin) {
     ? '<span class="pill">Chưa cài</span>'
     : plugin.enabled
       ? '<span class="pill on">Đang bật</span>'
-      : '<span class="pill warn">Đã cài · đang tắt</span>';
+      : '<span class="pill warn">Đã cài</span>';
   const perms = (plugin.permissions || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("");
   const reqLine = requires.length
     ? `<p class="plugin-req">Cần bật trước: ${requires.map(esc).join(", ")}${
@@ -115,14 +115,14 @@ function renderCard(plugin) {
 
   let actions = "";
   if (!plugin.installed) {
-    actions = `<button type="button" class="btn-primary plugin-btn" data-action="install" data-plugin="${esc(plugin.plugin_id)}">⬇ Cài plugin</button>`;
+    actions = `<button type="button" class="btn-primary plugin-btn" data-action="install" data-plugin="${esc(plugin.plugin_id)}">Cài đặt</button>`;
   } else {
     actions = `
       <label class="switch" title="Bật/tắt ${esc(plugin.name)}">
         <input type="checkbox" data-action="toggle" data-plugin="${esc(plugin.plugin_id)}" ${plugin.enabled ? "checked" : ""} />
         <span class="switch-track"></span><span class="switch-label">${plugin.enabled ? "Đang bật" : "Đang tắt"}</span>
       </label>
-      <button type="button" class="btn-danger btn-small" data-action="uninstall" data-plugin="${esc(plugin.plugin_id)}">Gỡ plugin</button>`;
+      <button type="button" class="btn-danger btn-small" data-action="uninstall" data-plugin="${esc(plugin.plugin_id)}">Gỡ</button>`;
   }
 
   li.innerHTML = `
