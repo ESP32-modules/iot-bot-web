@@ -28,10 +28,15 @@ iot-bot-web/
 ├── js/
 │   ├── main.js                     # init: load devices, bind form, register SW
 │   ├── lib/
-│   │   └── hub-api.js              # HUB_API_BASE + fetch wrapper (không đụng DOM)
+│   │   ├── hub-api.js
+│   │   └── demo-data.js              # HUB_API_BASE + fetch wrapper (không đụng DOM)
 │   └── features/
-│       ├── devices.js              # render danh sách robot, trạng thái Hub
-│       └── ota.js                  # form gán OTA theo UUID
+│       ├── demo-data.js                # dữ liệu demo Pages (gắn nhãn)
+│       ├── devices.js              # đội robot + chọn robot + chi tiết
+│       ├── bot-commands.js         # hàng đợi lệnh robot
+│       ├── ota.js                  # gán/huỷ OTA theo UUID
+│       ├── lan-devices.js          # TV/loa... đăng ký + lệnh qua bridge LAN
+│       └── hub-settings.js         # địa chỉ Hub (chỉ base URL)
 └── assets/
     └── icons/.gitkeep              # icon PWA các cỡ khi có file thật
 ```

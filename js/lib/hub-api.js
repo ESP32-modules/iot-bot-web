@@ -1,31 +1,66 @@
 // Hub API access. This module knows the Hub only - no DOM, no rendering.
 
 const DEFAULT_HUB_BASE = "http://127.0.0.1:8000";
+const STORAGE_KEY = "hubApiBase";
 
 export function getHubBase() {
-  const saved = localStorage.getItem("hubApiBase");
+  const saved = localStorage.getItem(STORAGE_KEY);
   return (saved || DEFAULT_HUB_BASE).replace(/\/$/, "");
 }
 
-export async function fetchDevices() {
-  const response = await fetch(`${getHubBase()}/api/v1/devices`);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+export function setHubBase(value) {
+  const clean = (value || "").trim().replace(/\/$/, "");
+  if (clean) localStorage.setItem(STORAGE_KEY, clean);
+  else localStorage.removeItem(STORAGE_KEY);
+  return getHubBase();
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${getHubBase()}${path}`, options);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
 
-export async function assignOta(uuid, version) {
-  const response = await fetch(
-    `${getHubBase()}/api/v1/devices/${encodeURIComponent(uuid)}/update`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version }),
-    },
-  );
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-  return response.json();
+function jsonPost(body) {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+export function fetchDevices() {
+  return request("/api/v1/devices");
+}
+
+export function assignOta(uuid, version) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/update`, jsonPost({ version }));
+}
+
+export function cancelOta(uuid) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/update`, { method: "DELETE" });
+}
+
+export function sendBotCommand(uuid, command) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/commands`, jsonPost({ command }));
+}
+
+export function fetchLanDevices() {
+  return request("/api/v1/lan-devices");
+}
+
+export function createLanDevice(payload) {
+  return request("/api/v1/lan-devices", jsonPost(payload));
+}
+
+export function deleteLanDevice(deviceId) {
+  return request(`/api/v1/lan-devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" });
+}
+
+export function queueLanCommand(deviceId, action) {
+  return request(`/api/v1/lan-devices/${encodeURIComponent(deviceId)}/commands`, jsonPost({ action }));
+}
+
+export function discoverLanDevices() {
+  return request("/api/v1/lan-devices/discover", { method: "POST" });
 }

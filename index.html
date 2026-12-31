@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>IoT Companion Bot — Admin Web</title>
-    <meta name="description" content="Admin Web: xem đội robot và gán firmware OTA theo từng UUID." />
+    <meta name="description" content="Admin Web: quản lý robot, gửi lệnh và OTA theo UUID, đăng ký thiết bị LAN (TV/loa) qua cloud-hub." />
     <meta name="theme-color" content="#0d1424" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -14,51 +14,96 @@
   <body>
     <header class="app-header">
       <h1>IoT Companion Bot — Admin Web</h1>
+      <p><span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span></p>
       <p class="hub-status" id="hub-status">Đang kiểm tra Cloud Hub…</p>
     </header>
-
     <main>
       <section class="card">
-        <h2>Đội robot</h2>
-        <ul class="device-list" id="device-list">
-          <li>Chưa tải được thiết bị. Hub có đang chạy không?</li>
-        </ul>
+        <h2>🤖 Đội robot</h2>
+        <p class="muted">Bấm vào một robot để chọn và gửi lệnh. Lệnh được Hub xếp hàng, robot nhận ở heartbeat kế tiếp.</p>
+        <ul class="device-grid" id="device-list"><li>Chưa tải được thiết bị.</li></ul>
+        <p id="bot-detail" class="detail-panel">Chọn một robot ở trên để xem chi tiết và gửi lệnh.</p>
+        <div class="btn-row" id="bot-command-row"></div>
+        <p id="command-result" role="status"></p>
+        <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
       </section>
 
       <section class="card">
-        <h2>Cập nhật firmware theo UUID</h2>
-        <p>Chọn đúng một con robot rồi gán version. Hub sẽ đưa lệnh vào hàng đợi của con đó.</p>
+        <h2>⬆ Cập nhật firmware theo UUID</h2>
+        <p>Chọn đúng một con robot rồi gán version. Robot tự tải ở heartbeat kế tiếp và báo trạng thái về Hub.</p>
         <form id="ota-form">
-          <label class="form-field">
-            UUID robot
-            <input id="ota-uuid" required placeholder="vd: 3f2a…" />
-          </label>
-          <label class="form-field">
-            Version đích
-            <input id="ota-version" required placeholder="vd: 0.2.0" />
-          </label>
+          <label class="form-field">UUID robot
+            <input id="ota-uuid" required placeholder="vd: 3f2a…" /></label>
+          <label class="form-field">Version đích
+            <input id="ota-version" required placeholder="vd: 0.2.0" /></label>
           <button type="submit">Gán OTA</button>
+          <button type="button" class="btn-danger" id="ota-cancel">Huỷ OTA đã gán</button>
         </form>
         <p id="ota-result" role="status"></p>
       </section>
 
       <section class="card">
-        <h2>Đổi Wi-Fi tại nhà mới</h2>
-        <p>
-          Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP
-          <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware).
-        </p>
+        <h2>📺 Thiết bị trong nhà — TV, loa, đèn…</h2>
+        <div class="alert">
+          <strong>“Cùng Wi-Fi” thì quản lý được không?</strong>
+          <p>Được, nhưng <strong>không</strong> bằng cách web tự quét mạng. Trình duyệt trên GitHub Pages và server đám mây không nhìn thấy LAN riêng của nhà bạn (192.168.x.x). Cách đúng: đăng ký thiết bị ở đây (tên, IP/MAC, giao thức), Hub xếp lệnh vào hàng đợi, và một <strong>bridge chạy trong nhà</strong> (cloud-hub trên máy trong LAN hoặc agent nhỏ) mới thực sự gọi TV/loa theo giao thức của hãng.</p>
+        </div>
+        <ul class="device-grid" id="lan-device-list"><li>Chưa tải được thiết bị LAN.</li></ul>
+        <p id="lan-result" role="status"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="lan-discover">🔍 Thử dò thiết bị</button>
+          <button type="button" class="btn-secondary" id="lan-refresh">↻ Tải lại danh sách LAN</button>
+        </div>
+        <h3>Đăng ký thiết bị mới</h3>
+        <form id="lan-form">
+          <label class="form-field">Tên thiết bị
+            <input id="lan-name" required placeholder="vd: TV phòng khách" /></label>
+          <label class="form-field">Loại
+            <select id="lan-type">
+              <option value="tv">TV</option><option value="speaker">Loa</option>
+              <option value="light">Đèn</option><option value="ac">Điều hoà</option>
+              <option value="camera">Camera</option><option value="robot_vacuum">Robot hút bụi</option>
+              <option value="other">Khác</option>
+            </select></label>
+          <label class="form-field">Địa chỉ IP trong LAN
+            <input id="lan-ip" placeholder="vd: 192.168.1.50" /></label>
+          <label class="form-field">MAC (tuỳ chọn)
+            <input id="lan-mac" placeholder="vd: AA:BB:CC:DD:EE:FF" /></label>
+          <label class="form-field">Giao thức
+            <select id="lan-protocol">
+              <option value="http_api">HTTP API của hãng</option>
+              <option value="dlna">DLNA / Cast</option>
+              <option value="mqtt">MQTT</option>
+              <option value="home_assistant">Home Assistant</option>
+              <option value="ir_blaster">IR blaster</option>
+              <option value="manual">Chỉ ghi nhớ (chưa có giao thức)</option>
+            </select></label>
+          <label class="form-field">Phòng
+            <input id="lan-room" placeholder="vd: Phòng khách" /></label>
+          <button type="submit">Đăng ký thiết bị</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>🔌 Cài đặt kết nối Hub</h2>
+        <p class="muted">Trang preview trên GitHub Pages mặc định không nối được Hub trên máy bạn. Khi cloud-hub chạy thật và truy cập được từ trình duyệt, dán địa chỉ vào đây. Chỉ lưu địa chỉ Hub — không lưu token hay API key trên web.</p>
+        <form id="hub-settings-form">
+          <label class="form-field">Địa chỉ Cloud Hub
+            <input id="hub-base-input" placeholder="vd: http://192.168.1.20:8000" /></label>
+          <button type="submit">Lưu &amp; kết nối lại</button>
+        </form>
+        <p id="hub-settings-result" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>📶 Đổi Wi-Fi tại nhà mới</h2>
+        <p>Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware).</p>
       </section>
     </main>
-
     <footer>
-      <p>
-        Base của repo <code>iot-bot-web</code> — cấu trúc và rule trong <code>STRUCTURE.md</code> /
-        <code>.cursor/rules/</code>. Tài liệu tổng:
-        <a href="https://github.com/ESP32-modules/project-plan">ESP32-modules/project-plan</a>
-      </p>
+      <p>Repo <code>iot-bot-web</code> — cấu trúc trong <code>STRUCTURE.md</code> / <code>.cursor/rules/</code>. Tài liệu tổng:
+        <a href="https://github.com/ESP32-modules/project-plan">ESP32-modules/project-plan</a></p>
     </footer>
-
     <script type="module" src="js/main.js"></script>
   </body>
 </html>

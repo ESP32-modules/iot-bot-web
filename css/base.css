@@ -26,6 +26,18 @@ code {
   padding: 1px var(--space-1);
 }
 
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  margin: var(--space-1) 0 var(--space-3);
+  background: var(--fill-subtle);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
 input,
 button {
   min-height: 44px;

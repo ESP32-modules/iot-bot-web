@@ -1,6 +1,6 @@
-// OTA assignment feature: binds the #ota-form to the Hub API.
+// OTA assignment: bind assign + cancel for one robot UUID.
 
-import { assignOta } from "../lib/hub-api.js";
+import { assignOta, cancelOta } from "../lib/hub-api.js";
 
 export function bindOtaForm() {
   const form = document.getElementById("ota-form");
@@ -11,12 +11,28 @@ export function bindOtaForm() {
     event.preventDefault();
     const uuid = document.getElementById("ota-uuid").value.trim();
     const version = document.getElementById("ota-version").value.trim();
-
     try {
       await assignOta(uuid, version);
-      resultEl.textContent = `Đã gán version ${version} cho ${uuid}.`;
+      resultEl.textContent = `Assigned version ${version} to ${uuid}.`;
     } catch {
-      resultEl.textContent = "Gửi lệnh thất bại — Hub chưa chạy?";
+      resultEl.textContent = "Send failed - Hub is down or demo preview (needs real Hub).";
     }
   });
+
+  const cancelBtn = document.getElementById("ota-cancel");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", async () => {
+      const uuid = document.getElementById("ota-uuid").value.trim();
+      if (!uuid) {
+        resultEl.textContent = "Pick a robot first.";
+        return;
+      }
+      try {
+        const res = await cancelOta(uuid);
+        resultEl.textContent = `Cancel OTA for ${uuid}: ${res.state}.`;
+      } catch {
+        resultEl.textContent = "Cancel failed - Hub is down or demo preview.";
+      }
+    });
+  }
 }

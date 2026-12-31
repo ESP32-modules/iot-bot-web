@@ -5,6 +5,10 @@
 - [x] Form gán OTA: chọn 1 UUID → nhập version → gọi `POST /api/v1/devices/{uuid}/update` của cloud-hub
 - [x] PWA tối thiểu: `manifest.webmanifest` + `sw.js` (chỉ cache app-shell, không cache dữ liệu riêng tư)
 - [x] Cấu hình Hub bằng `localStorage.hubApiBase` (mặc định `http://127.0.0.1:8000`); Hub offline thì hiện trạng thái rõ ràng
+- [x] Preview GitHub Pages: https://esp32-modules.github.io/iot-bot-web/ — Hub chưa nối được thì hiện dữ liệu demo có nhãn rõ ràng, không giả dữ liệu thật
+- [x] Lệnh robot: chọn robot → xếp hàng `beep`/`reboot`/`stop_motion`/`sync_time`/`get_status` qua Hub, nhận ở heartbeat kế tiếp; huỷ OTA đã gán
+- [x] Thiết bị LAN (TV/loa/đèn/AC/camera): đăng ký tên/IP/MAC/giao thức/phòng qua Hub, lệnh `ping`/`power_on`/`power_off` vào hàng đợi cho bridge
+- [ ] Bridge thật trong LAN: agent trong nhà gọi đúng giao thức từng hãng; dò mDNS/SSDP/ARP chỉ chạy từ bridge — web/cloud không quét được Wi-Fi nhà
 
 ## 1. Admin Web cho dev — bước 04/10/11
 - Chi tiết từng robot: heartbeat gần nhất, lịch sử lệnh, trạng thái `ota_success`/`ota_rollback`

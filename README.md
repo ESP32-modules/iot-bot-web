@@ -19,6 +19,12 @@ Bộ 4 repo: [`project-plan`](https://github.com/ESP32-modules/project-plan) (do
 - DeepSeek/STT/TTS/face/memory: `cloud-hub`
 - Tài liệu/task/gate: `project-plan`
 
+## Preview trực tuyến
+
+**GitHub Pages:** https://esp32-modules.github.io/iot-bot-web/
+
+Khi Hub chưa nối được, trang hiện dữ liệu demo có nhãn "Preview demo". Nối Hub thật: chạy cloud-hub rồi dán địa chỉ vào mục Cài đặt kết nối Hub trên trang.
+
 ## Chạy thử base
 
 ```bash
