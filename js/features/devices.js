@@ -1,6 +1,7 @@
 // Bot fleet: renders robots, tracks selection, shows detail panel.
 
 import { DEMO_DEVICES } from "../lib/demo-data.js";
+import { formatBytes } from "../lib/demo-store.js";
 import { fetchDevices, getHubBase } from "../lib/hub-api.js";
 
 export const state = { devices: [], selectedUuid: "", demo: false };
@@ -10,6 +11,8 @@ export function selectDevice(uuid) {
   const uuidInput = document.getElementById("ota-uuid");
   if (uuidInput) uuidInput.value = uuid;
   renderDetail();
+  import("./memory.js").then((m) => m.loadMemory()).catch(() => {});
+  import("./schedules.js").then((m) => m.loadSchedules()).catch(() => {});
   document.querySelectorAll(".device-card").forEach((el) => {
     el.classList.toggle("is-selected", el.dataset.uuid === uuid);
   });
@@ -24,9 +27,12 @@ function renderDetail() {
     return;
   }
   const target = device.target_version ? ` -> target ${device.target_version}` : "";
+  const storage = device.storage_used_bytes != null
+    ? ` - local storage ${formatBytes(device.storage_used_bytes)} / ${formatBytes(device.storage_total_bytes)} (${device.storage_item_count ?? "?"} items)`
+    : "";
   panel.textContent =
     `${device.uuid} - fw ${device.fw_version ?? "?"}${target} - battery ${device.battery_pct ?? "?"}%` +
-    ` - last seen: ${device.last_seen ?? "unknown"}` +
+    ` - last seen: ${device.last_seen ?? "unknown"}` + storage +
     (state.demo ? " - DEMO preview data, not a real robot" : "");
 }
 
@@ -49,7 +55,11 @@ export function renderDevices(devices) {
       `<strong>${device.uuid}</strong>` +
       `<span>fw ${device.fw_version ?? "?"}${device.target_version ? ` -> ${device.target_version}` : ""}</span>` +
       `<span class="battery"><span class="battery-fill" style="width:${pct}%"></span></span>` +
-      `<span class="muted">battery ${device.battery_pct ?? "?"}% - ${device.last_seen ?? "unknown"}</span>`;
+      `<span class="muted">battery ${device.battery_pct ?? "?"}% - ${device.last_seen ?? "unknown"}</span>` +
+      (device.storage_used_bytes != null
+        ? `<span class="battery"><span class="battery-fill storage-fill" style="width:${Math.min(100, Math.round((device.storage_used_bytes / Math.max(1, device.storage_total_bytes)) * 100))}%"></span></span>`
+        + `<span class="muted">storage ${formatBytes(device.storage_used_bytes)} / ${formatBytes(device.storage_total_bytes)}</span>`
+        : "");
     card.addEventListener("click", () => selectDevice(device.uuid));
     listEl.appendChild(card);
   }

@@ -141,3 +141,25 @@
 .alert p {
   margin-bottom: 0;
 }
+
+.mini-row {
+  background: var(--fill-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.storage-fill {
+  background: var(--accent);
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  margin-left: 0;
+}

@@ -43,6 +43,70 @@
       </section>
 
       <section class="card">
+        <h2>🧠 Tự học &amp; bộ nhớ (local storage trên robot)</h2>
+        <p class="muted">Robot nhớ fact theo từng người (tên, sở thích, nơi ở...). Fact được Hub lưu và đồng bộ xuống robot; robot cũng lưu cục bộ trong NVS/flash — dung lượng hiện trong thẻ robot ở trên. Ở preview demo, dữ liệu lưu bằng localStorage của trình duyệt này.</p>
+        <ul class="device-grid" id="memory-list"><li>Chọn robot ở trên để xem robot đang nhớ gì.</li></ul>
+        <p id="memory-result" role="status"></p>
+        <button type="button" class="btn-secondary" id="memory-refresh">↻ Tải lại bộ nhớ</button>
+        <h3>Dạy robot một điều</h3>
+        <form id="memory-form">
+          <label class="form-field">Người này là ai
+            <input id="memory-person" required placeholder="vd: An" /></label>
+          <label class="form-field">Fact (khóa)
+            <input id="memory-key" required placeholder="vd: likes / favorite_color / lives_in" /></label>
+          <label class="form-field">Giá trị
+            <input id="memory-value" required placeholder="vd: trà đào" /></label>
+          <button type="submit">Nhớ điều này</button>
+        </form>
+        <h3>Để robot tự học từ một câu nói</h3>
+        <form id="learn-form">
+          <label class="form-field">Người nói
+            <input id="learn-person" required placeholder="vd: An" /></label>
+          <label class="form-field">Câu nói
+            <input id="learn-text" required placeholder="vd: Tên tôi là An, tôi thích trà đào" /></label>
+          <button type="submit">Cho robot tự học</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>⏰ Đặt lịch / hẹn giờ</h2>
+        <p class="muted">Lịch được Hub lưu, đồng bộ xuống robot và robot tự reo bằng RTC ngay cả khi mất Wi-Fi. Ở preview demo, lịch lưu bằng localStorage của trình duyệt này để bạn bấm thử.</p>
+        <ul class="device-grid" id="schedule-list"><li>Chưa có lịch nào.</li></ul>
+        <p id="schedule-result" role="status"></p>
+        <button type="button" class="btn-secondary" id="schedule-refresh">↻ Tải lại lịch</button>
+        <h3>Đặt lịch mới</h3>
+        <form id="schedule-form">
+          <label class="form-field">Tên lịch
+            <input id="schedule-title" required placeholder="vd: Dậy đi học / Nhắc uống nước" /></label>
+          <label class="form-field">Loại
+            <select id="schedule-kind">
+              <option value="alarm">Báo thức</option><option value="timer">Hẹn giờ</option>
+              <option value="reminder">Nhắc việc</option><option value="music">Phát nhạc</option>
+            </select></label>
+          <label class="form-field">Hành động khi tới giờ
+            <select id="schedule-action">
+              <option value="beep">Kêu bip</option><option value="speak">Nói nhắc nhở</option>
+              <option value="play_music">Phát nhạc</option></select></label>
+          <label class="form-field">Kiểu lịch
+            <select id="schedule-mode">
+              <option value="once">Một lần (ngày giờ cụ thể)</option>
+              <option value="daily">Hàng ngày (theo giờ)</option>
+            </select></label>
+          <div id="schedule-once-fields">
+            <label class="form-field">Ngày giờ
+              <input id="schedule-datetime" type="datetime-local" /></label>
+          </div>
+          <div id="schedule-daily-fields" style="display:none">
+            <label class="form-field">Giờ chạy
+              <input id="schedule-time" type="time" value="07:00" /></label>
+            <label class="form-field">Lặp mỗi ngày
+              <input id="schedule-daily" type="checkbox" checked style="width:auto;min-height:auto" /></label>
+          </div>
+          <button type="submit">Đặt lịch</button>
+        </form>
+      </section>
+
+      <section class="card">
         <h2>📺 Thiết bị trong nhà — TV, loa, đèn…</h2>
         <div class="alert">
           <strong>“Cùng Wi-Fi” thì quản lý được không?</strong>

@@ -64,3 +64,38 @@ export function queueLanCommand(deviceId, action) {
 export function discoverLanDevices() {
   return request("/api/v1/lan-devices/discover", { method: "POST" });
 }
+
+export function listMemoryFacts(uuid, person) {
+  const q = person ? `?person=${encodeURIComponent(person)}` : "";
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/memory/facts${q}`);
+}
+
+export function rememberFact(uuid, payload) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/memory/facts`, jsonPost(payload));
+}
+
+export function learnFromText(uuid, payload) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/memory/learn`, jsonPost(payload));
+}
+
+export function forgetFact(uuid, person, factKey) {
+  return request(
+    `/api/v1/devices/${encodeURIComponent(uuid)}/memory/facts/${encodeURIComponent(factKey)}?person=${encodeURIComponent(person)}`,
+    { method: "DELETE" },
+  );
+}
+
+export function listSchedules(uuid) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/schedules`);
+}
+
+export function createSchedule(uuid, payload) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}/schedules`, jsonPost(payload));
+}
+
+export function deleteSchedule(uuid, scheduleId) {
+  return request(
+    `/api/v1/devices/${encodeURIComponent(uuid)}/schedules/${encodeURIComponent(scheduleId)}`,
+    { method: "DELETE" },
+  );
+}

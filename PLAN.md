@@ -8,6 +8,8 @@
 - [x] Preview GitHub Pages: https://esp32-modules.github.io/iot-bot-web/ — Hub chưa nối được thì hiện dữ liệu demo có nhãn rõ ràng, không giả dữ liệu thật
 - [x] Lệnh robot: chọn robot → xếp hàng `beep`/`reboot`/`stop_motion`/`sync_time`/`get_status` qua Hub, nhận ở heartbeat kế tiếp; huỷ OTA đã gán
 - [x] Thiết bị LAN (TV/loa/đèn/AC/camera): đăng ký tên/IP/MAC/giao thức/phòng qua Hub, lệnh `ping`/`power_on`/`power_off` vào hàng đợi cho bridge
+- [x] Tự học / bộ nhớ: robot nhớ fact theo từng người (dạy trực tiếp + trích xuất từ câu nói), xem/quên fact; robot báo dung lượng local storage (NVS/flash) qua heartbeat
+- [x] Đặt lịch: báo thức/hẹn giờ/nhắc việc/phát nhạc một lần hoặc hàng ngày, lưu ở Hub và đồng bộ xuống robot (robot reo bằng RTC khi mất mạng)
 - [ ] Bridge thật trong LAN: agent trong nhà gọi đúng giao thức từng hãng; dò mDNS/SSDP/ARP chỉ chạy từ bridge — web/cloud không quét được Wi-Fi nhà
 
 ## 1. Admin Web cho dev — bước 04/10/11
