@@ -31,5 +31,5 @@ Hub chưa chạy thì trang hiện trạng thái chưa nối được Hub, đó 
 
 ## Trạng thái
 
-Base skeleton: danh sách thiết bị, chọn 1 UUID, gán version OTA (gọi API của cloud-hub), PWA tối thiểu.
+Base skeleton theo `STRUCTURE.md` (không build): `css/tokens|base|components.css`, `js/lib/hub-api.js`, `js/features/{devices,ota}.js`, `js/main.js` điểm vào; ESLint/Stylelint config sẵn trong repo. Chức năng: danh sách thiết bị, chọn 1 UUID, gán version OTA (gọi API của cloud-hub), PWA tối thiểu.
 Làm tiếp theo `PLAN.md`.

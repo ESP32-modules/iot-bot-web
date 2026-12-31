@@ -1,0 +1,38 @@
+/* Component styles: header, cards, device list, OTA form. */
+
+.app-header h1 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.4rem;
+}
+
+.hub-status {
+  color: var(--secondary);
+  margin: 0;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: var(--space-3) 0;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.device-list {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.device-list li {
+  margin: var(--space-1) 0;
+  cursor: pointer;
+}
+
+.form-field {
+  display: block;
+  margin-bottom: var(--space-2);
+}

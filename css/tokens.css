@@ -1,0 +1,17 @@
+/* Design tokens: the only place raw values for color/space/radius live. */
+:root {
+  color-scheme: dark;
+  --bg: #070b16;
+  --panel: #0d1424;
+  --fill-subtle: #111a2e;
+  --ink: #e8efff;
+  --secondary: #9db1d6;
+  --line: #1e2a44;
+  --accent: #6ea8ff;
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 20px;
+  --radius: 12px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -1,1 +1,64 @@
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IoT Companion Bot Admin</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><header><h1>IoT Companion Bot - Admin Web</h1><p id="hub-status">Dang kiem tra Hub...</p></header><main><section><h2>Doi robot</h2><ul id="device-list"><li>Chua tai duoc thiet bi.</li></ul></section><section><h2>Cap nhat firmware theo UUID</h2><form id="ota-form"><label>UUID<input id="ota-uuid" required></label><label>Version<input id="ota-version" required placeholder="0.2.0"></label><button type="submit">Gan OTA</button></form><p id="ota-result"></p></section><section><h2>Doi Wi-Fi</h2><p>Giu nut robot 5s, noi SoftAP IoT-Bot-XXXX, portal 192.168.4.1 trong firmware. Khong lam tren web.</p></section></main><script src="app.js"></script>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IoT Companion Bot — Admin Web</title>
+    <meta name="description" content="Admin Web: xem đội robot và gán firmware OTA theo từng UUID." />
+    <meta name="theme-color" content="#0d1424" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>IoT Companion Bot — Admin Web</h1>
+      <p class="hub-status" id="hub-status">Đang kiểm tra Cloud Hub…</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Đội robot</h2>
+        <ul class="device-list" id="device-list">
+          <li>Chưa tải được thiết bị. Hub có đang chạy không?</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Cập nhật firmware theo UUID</h2>
+        <p>Chọn đúng một con robot rồi gán version. Hub sẽ đưa lệnh vào hàng đợi của con đó.</p>
+        <form id="ota-form">
+          <label class="form-field">
+            UUID robot
+            <input id="ota-uuid" required placeholder="vd: 3f2a…" />
+          </label>
+          <label class="form-field">
+            Version đích
+            <input id="ota-version" required placeholder="vd: 0.2.0" />
+          </label>
+          <button type="submit">Gán OTA</button>
+        </form>
+        <p id="ota-result" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Đổi Wi-Fi tại nhà mới</h2>
+        <p>
+          Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP
+          <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware).
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Base của repo <code>iot-bot-web</code> — cấu trúc và rule trong <code>STRUCTURE.md</code> /
+        <code>.cursor/rules/</code>. Tài liệu tổng:
+        <a href="https://github.com/ESP32-modules/project-plan">ESP32-modules/project-plan</a>
+      </p>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

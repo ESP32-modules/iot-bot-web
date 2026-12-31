@@ -1,1 +1,35 @@
-const C='iot-bot-web-v1';const S=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(S))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+// App-shell cache only. Never cache Hub API or private data.
+// Bump CACHE_VERSION on every static deploy.
+const CACHE_VERSION = "iot-bot-web-v2";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./css/tokens.css",
+  "./css/base.css",
+  "./css/components.css",
+  "./js/main.js",
+  "./js/lib/hub-api.js",
+  "./js/features/devices.js",
+  "./js/features/ota.js",
+  "./manifest.webmanifest",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))),
+      ),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  // Cross-origin (Hub API) requests go straight to the network, uncached.
+  if (new URL(event.request.url).origin !== location.origin) return;
+  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+});

@@ -1,0 +1,18 @@
+---
+description: Static web structure and style rules for iot-bot-web
+globs: **/*.{html,css,js}
+alwaysApply: false
+---
+
+# IoT-Bot-Web — Structure & Style
+
+- Follow `STRUCTURE.md` before adding files: plan/structure first, code second.
+- No build step, no framework: plain HTML + ES modules (`<script type="module">`) + CSS. All paths relative so the site works on file://, localhost, and GitHub Pages sub-paths.
+- One purpose per document: new screen (e.g. parent PWA) = new HTML file reusing shared css/js. Never cram every screen into index.html.
+- HTML carries real content before JS runs; JS only enhances (fetch Hub data, bind forms). No secrets, device tokens, or API keys in web code or localStorage (only the Hub base URL setting is allowed).
+- CSS: exactly three layers loaded in order via <link> (no @import chains): `css/tokens.css` (design tokens on :root) -> `css/base.css` (reset/layout/base elements) -> `css/components.css` (component classes). Prefer tokens over hard-coded values.
+- JS: `js/lib/` = reusable helpers with no DOM/screen knowledge (hub-api), `js/features/` = per-screen behavior, `js/main.js` = thin entry: init features + register service worker. ESM only, no globals soup.
+- Lint: keep `eslint.config.js` (flat) and `.stylelintrc.json` in sync with code; run them when Node is available. 2-space indent in JS/CSS, semicolons, single quotes in JS.
+- Service worker: cache app-shell only, bump CACHE_VERSION on every static deploy, never cache Hub API/private data.
+- Wi-Fi change is NOT a web feature: it happens via the firmware SoftAP portal at 192.168.4.1. Web only shows status/guidance.
+- Update PLAN.md + STRUCTURE.md when adding a page/feature.

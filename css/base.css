@@ -1,0 +1,48 @@
+/* Reset + base layout/elements. Component looks live in components.css. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+main,
+header,
+footer {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+code {
+  background: var(--fill-subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px var(--space-1);
+}
+
+input,
+button {
+  min-height: 44px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  padding: 0 var(--space-2);
+  margin: var(--space-1) 0 var(--space-3);
+  background: var(--fill-subtle);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+button {
+  padding: 0 var(--space-4);
+  cursor: pointer;
+}
