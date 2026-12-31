@@ -1,7 +1,7 @@
 // Entry point: init features, then register service worker.
 
 import { bindBotCommands } from "./features/bot-commands.js";
-import { loadDevices } from "./features/devices.js";
+import { bindDevices, loadDevices } from "./features/devices.js";
 import { bindHubSettings } from "./features/hub-settings.js";
 import { bindLanDevices, loadLanDevices } from "./features/lan-devices.js";
 import { bindMemory, loadMemory } from "./features/memory.js";
@@ -11,6 +11,7 @@ import { bindSchedules, loadSchedules } from "./features/schedules.js";
 import { bindTabs } from "./features/tabs.js";
 
 bindTabs();
+bindDevices();
 bindHubSettings();
 bindBotCommands();
 bindOtaForm();

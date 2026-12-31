@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>IoT Companion Bot — Quản lý Plugin</title>
     <meta name="description" content="Quản lý plugin cho robot IoT Companion Bot: chọn đúng con robot, cài/gỡ/bật-tắt plugin và cấu hình từng plugin qua Cloud Hub." />
     <meta name="theme-color" content="#0d1424" />
@@ -15,7 +15,7 @@
     <header class="app-header">
       <p class="hero-kicker">IoT Companion Bot · Plugin Manager</p>
       <h1>Quản lý plugin cho con robot của bạn.</h1>
-      <p class="hero-lead">Mỗi tab làm một việc: chọn robot, quản lý plugin, điều khiển, thiết bị nhà cùng Wi-Fi, bộ nhớ/lịch và hệ thống. Hub lưu mọi thứ theo từng robot và đồng bộ ở nhịp tim (heartbeat) kế tiếp.</p>
+      <p class="hero-lead">Chọn bot → quản lý plugin của bot đó. Nhiều bot chung một workspace, mỗi bot ở một vị trí riêng.</p>
       <div class="hero-badges">
         <span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span>
       </div>
@@ -23,18 +23,18 @@
     </header>
 
     <nav class="tab-bar" role="tablist" aria-label="Các mục quản lý">
-      <button type="button" class="tab-btn" role="tab" data-tab-target="robot" aria-selected="true">🤖 Robot</button>
-      <button type="button" class="tab-btn" role="tab" data-tab-target="plugins" aria-selected="false">🧩 Plugin</button>
-      <button type="button" class="tab-btn" role="tab" data-tab-target="control" aria-selected="false">🎮 Điều khiển</button>
-      <button type="button" class="tab-btn" role="tab" data-tab-target="lan" aria-selected="false">📺 Thiết bị nhà</button>
-      <button type="button" class="tab-btn" role="tab" data-tab-target="memory" aria-selected="false">🧠 Bộ nhớ &amp; lịch</button>
-      <button type="button" class="tab-btn" role="tab" data-tab-target="system" aria-selected="false">⚙️ Hệ thống</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="robot" aria-selected="true"><span class="tab-icon" aria-hidden="true">🤖</span><span class="tab-label">Robot</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="plugins" aria-selected="false"><span class="tab-icon" aria-hidden="true">🧩</span><span class="tab-label">Plugin</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="control" aria-selected="false"><span class="tab-icon" aria-hidden="true">🎮</span><span class="tab-label">Điều khiển</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="lan" aria-selected="false"><span class="tab-icon" aria-hidden="true">📺</span><span class="tab-label">Thiết bị nhà</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="memory" aria-selected="false"><span class="tab-icon" aria-hidden="true">🧠</span><span class="tab-label">Bộ nhớ</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="system" aria-selected="false"><span class="tab-icon" aria-hidden="true">⚙️</span><span class="tab-label">Hệ thống</span></button>
     </nav>
     <main>
       <div class="tab-panel" data-panel="robot" role="tabpanel">
       <section class="card" id="remote">
         <h2>🤖 Robot của bạn</h2>
-        <p class="muted">Mỗi người thường chỉ có một con bot. Bấm vào thẻ robot để chọn đúng con đó — toàn bộ kho plugin bên dưới sẽ áp dụng cho robot đang chọn.</p>
+        <p class="muted">Mỗi bot có UUID riêng. Nhiều bot ở chung một <strong>workspace</strong>, mỗi bot giữ một <strong>vị trí chi tiết</strong> riêng. Bấm vào bot để chọn — plugin bên dưới áp dụng cho bot đó.</p>
 
         <div class="stage">
           <div class="stage-side">
@@ -46,8 +46,24 @@
               <div class="meter-head"><span>💾 Thẻ nhớ local (microSD)</span><strong id="meter-storage-text">?</strong></div>
               <span class="meter-bar"><span class="meter-fill storage-fill" id="meter-storage-fill" style="width:0%"></span></span>
             </div>
-            <p class="detail-panel" id="bot-detail">Chọn một robot để xem chi tiết và gửi lệnh.</p>
+            <p class="detail-panel" id="bot-detail">Chọn một robot để xem chi tiết.</p>
+            <label class="form-field" style="margin:0">Workspace
+              <select id="workspace-filter"><option value="all">Tất cả workspace</option></select></label>
             <ul class="device-grid" id="device-list"><li>Đang tải danh sách robot…</li></ul>
+            <details class="bot-profile">
+              <summary>✏️ Tên &amp; vị trí của bot đang chọn</summary>
+              <form id="bot-profile-form">
+                <label class="form-field">Tên bot
+                  <input id="bot-name-input" placeholder="vd: Bot của An" /></label>
+                <label class="form-field">Workspace
+                  <input id="bot-workspace-input" list="workspace-options" placeholder="vd: Nhà của An" /></label>
+                <datalist id="workspace-options"></datalist>
+                <label class="form-field">Vị trí chi tiết của bot này
+                  <input id="bot-location-input" placeholder="vd: Phòng ngủ của An — bàn học, cạnh cửa sổ" /></label>
+                <button type="submit" class="btn-primary">Lưu tên &amp; vị trí</button>
+              </form>
+              <p id="bot-profile-result" class="result-line" role="status"></p>
+            </details>
           </div>
         </div>
         <div class="btn-row" style="margin-top:12px">
@@ -94,7 +110,7 @@
               <div class="bot-feet"><span></span><span></span></div>
               <p class="bot-mood" id="bot-mood">Đang chờ lệnh</p>
               <p class="bot-name" id="bot-name">Chưa chọn robot</p>
-              <p class="bot-sub" id="bot-sub">Chọn một robot ở danh sách bên phải</p>
+              <p class="bot-sub" id="bot-sub">Chọn một robot ở tab Robot</p>
             </div>
           </div>
 

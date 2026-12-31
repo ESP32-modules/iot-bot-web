@@ -73,7 +73,7 @@ export function renderStageForDevice(device, demo) {
 
   if (!device) {
     nameEl.textContent = "Chưa chọn robot";
-    subEl.textContent = "Chọn một robot ở danh sách bên phải";
+    subEl.textContent = "Chọn một robot ở tab Robot";
     setStageMood("sleep", "Đang ngủ");
     setText("meter-battery-text", "?");
     setText("meter-storage-text", "?");
@@ -86,9 +86,9 @@ export function renderStageForDevice(device, demo) {
 
   const displayName = device.name || device.uuid;
   nameEl.textContent = displayName;
-  const fw = `fw ${device.fw_version ?? "?"}`;
-  const target = device.target_version ? ` → ${device.target_version}` : "";
-  subEl.textContent = `${device.uuid} · ${fw}${target}${demo ? " · DEMO" : ""}`;
+  const target = device.target_version ? ` → fw ${device.target_version}` : "";
+  const loc = device.location_detail || device.workspace_name || device.uuid;
+  subEl.textContent = `${loc}${target}${demo ? " · DEMO" : ""}`;
 
   const pct = Math.max(0, Math.min(100, Number(device.battery_pct) || 0));
   setText("meter-battery-text", `${device.battery_pct ?? "?"}%`);

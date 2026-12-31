@@ -2,8 +2,8 @@
 // real cloud-hub is reachable. Labelled in UI; never presented as live.
 
 export const DEMO_DEVICES = [
-  { name: "Bot của An", uuid: "demo-bot-001", fw_version: "0.1.0", battery_pct: 88, last_seen: "vừa xong", target_version: null, storage_total_bytes: 16777216, storage_used_bytes: 5242880, storage_item_count: 37 },
-  { name: "Bot phòng khách", uuid: "demo-bot-002", fw_version: "0.1.0", battery_pct: 34, last_seen: "vừa xong", target_version: "0.2.0", storage_total_bytes: 16777216, storage_used_bytes: 12582912, storage_item_count: 112 },
+  { name: "Bot của An", uuid: "demo-bot-001", workspace_id: "nha-cua-an", workspace_name: "Nhà của An", location_detail: "Phòng ngủ của An — bàn học, cạnh cửa sổ", fw_version: "0.1.0", battery_pct: 88, last_seen: "vừa xong", target_version: null, storage_total_bytes: 16777216, storage_used_bytes: 5242880, storage_item_count: 37 },
+  { name: "Bot phòng khách", uuid: "demo-bot-002", workspace_id: "nha-cua-an", workspace_name: "Nhà của An", location_detail: "Phòng khách — kệ TV, tầng dưới", fw_version: "0.1.0", battery_pct: 34, last_seen: "vừa xong", target_version: "0.2.0", storage_total_bytes: 16777216, storage_used_bytes: 12582912, storage_item_count: 112 },
 ];
 
 // Mirrors cloud-hub app/domains/plugins/catalog.py for the Pages demo.

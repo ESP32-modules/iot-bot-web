@@ -26,4 +26,6 @@
   --space-4: 22px;
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --tabbar-h: 64px;
+  --touch: 48px;
 }

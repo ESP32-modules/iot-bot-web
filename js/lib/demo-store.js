@@ -54,6 +54,15 @@ export function saveDemoPlugins(uuid, plugins) {
   write(`plugins:${uuid}`, plugins);
 }
 
+export function loadDemoDeviceProfiles() {
+  const data = read("deviceProfiles", {});
+  return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+}
+
+export function saveDemoDeviceProfiles(profiles) {
+  write("deviceProfiles", profiles);
+}
+
 export function formatBytes(bytes) {
   if (bytes == null || Number.isNaN(Number(bytes))) return "?";
   const value = Number(bytes);

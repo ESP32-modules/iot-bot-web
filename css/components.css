@@ -939,3 +939,55 @@ details.advanced-panel summary {
 .lan-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .lan-power-on { color: var(--accent-2); font-weight:700; }
 .lan-power-off { color: var(--muted); font-weight:700; }
+
+
+/* ---------- Mobile simplification (<=760px): một cột, nút to, tab đáy ---------- */
+.bot-profile { border-top: 1px dashed var(--line); padding-top: 10px; }
+.bot-profile summary { cursor: pointer; font-weight: 700; color: var(--secondary); padding: 6px 0; }
+.workspace-head {
+  list-style: none;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-weight: 800; font-size: 14px;
+  padding: 10px 2px 2px;
+}
+.detail-panel { white-space: pre-line; }
+.tab-icon { font-size: 19px; line-height: 1; }
+.tab-label { font-size: 11px; font-weight: 700; }
+
+@media (max-width: 760px) {
+  main, header, footer { padding: var(--space-2) var(--space-2) calc(var(--tabbar-h) + 28px); }
+  .app-header h1 { font-size: 24px; }
+  .hero-lead { font-size: 14px; }
+  .card { padding: var(--space-3); }
+  .grid-2, .remote-grid, .plugin-grid, .device-grid { grid-template-columns: 1fr !important; }
+  .stage { grid-template-columns: 1fr !important; }
+  input, select, button { min-height: var(--touch); font-size: 16px; }
+  /* Bottom tab bar: thumb-friendly, no horizontal scroll for 6 tabs */
+  .tab-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0; top: auto;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    overflow-x: hidden;
+    background: rgba(9, 14, 27, 0.97);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+  }
+  .tab-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; min-height: 52px; padding: 4px 2px; border-radius: 14px;
+    border-color: transparent; background: transparent;
+  }
+  .tab-btn.is-active { background: var(--accent); border-color: var(--accent); }
+  .bot-stage { min-height: 0; padding: 14px 6px 10px; }
+  .bot-screen { width: min(78vw, 320px); height: 150px; }
+  .plugin-card { padding: 14px; }
+  .plugin-actions .btn-primary, .plugin-actions .btn-danger { flex: 1; min-height: var(--touch); }
+  .log-panel { display: none; }
+}
+@media (min-width: 761px) {
+  .tab-btn { display: inline-flex; align-items: center; gap: 7px; }
+}

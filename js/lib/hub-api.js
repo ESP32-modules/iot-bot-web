@@ -39,8 +39,25 @@ function jsonPost(body) {
   };
 }
 
-export function fetchDevices() {
-  return request("/api/v1/devices");
+export function fetchDevices(workspaceId) {
+  const q = workspaceId && workspaceId !== "all" ? `?workspace_id=${encodeURIComponent(workspaceId)}` : "";
+  return request(`/api/v1/devices${q}`);
+}
+
+export function updateDevice(uuid, payload) {
+  return request(`/api/v1/devices/${encodeURIComponent(uuid)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchWorkspaces() {
+  return request("/api/v1/workspaces");
+}
+
+export function createWorkspace(payload) {
+  return request("/api/v1/workspaces", jsonPost(payload));
 }
 
 export function assignOta(uuid, version) {

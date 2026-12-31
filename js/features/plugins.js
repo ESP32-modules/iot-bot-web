@@ -147,8 +147,8 @@ export function renderPlugins() {
   const device = deviceState.devices.find((d) => d.uuid === currentUuid());
   if (label) {
     label.textContent = device
-      ? `Đang quản lý plugin cho: ${device.name || device.uuid} (${device.uuid})${state.demo ? " · DEMO" : ""}`
-      : "Chọn một robot ở trên để quản lý plugin của robot đó.";
+      ? `Plugin của ${device.name || device.uuid}${device.location_detail ? ` · 📍 ${device.location_detail}` : device.workspace_name ? ` · 🏠 ${device.workspace_name}` : ""}${state.demo ? " · DEMO" : ""}`
+      : "Chọn robot ở tab Robot trước nhé.";
   }
   const summary = document.getElementById("plugin-summary");
   const installed = state.plugins.filter((p) => p.installed);
