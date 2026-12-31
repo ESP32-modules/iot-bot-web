@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>IoT Companion Bot — Admin Web</title>
-    <meta name="description" content="Admin Web: quản lý robot, gửi lệnh và OTA theo UUID, đăng ký thiết bị LAN (TV/loa) qua cloud-hub." />
+    <title>IoT Companion Bot — Remote điều khiển</title>
+    <meta name="description" content="Remote điều khiển robot IoT Companion Bot: chọn robot, gửi lệnh, dạy bộ nhớ, đặt lịch, cập nhật firmware theo UUID và quản lý thiết bị LAN qua cloud-hub." />
     <meta name="theme-color" content="#0d1424" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -13,24 +13,90 @@
   </head>
   <body>
     <header class="app-header">
-      <h1>IoT Companion Bot — Admin Web</h1>
-      <p><span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span></p>
+      <p class="hero-kicker">IoT Companion Bot · Remote</p>
+      <h1>Điều khiển em robot của bạn, từ bất cứ đâu.</h1>
+      <p class="hero-lead">Chọn một robot, xem mặt em ấy thay đổi theo lệnh, gửi lệnh qua Hub và dạy em ấy nhớ những điều quan trọng. Chưa có Hub thật? Trang này tự chuyển sang chế độ demo để bạn bấm thử ngay.</p>
+      <div class="hero-badges">
+        <span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span>
+      </div>
       <p class="hub-status" id="hub-status">Đang kiểm tra Cloud Hub…</p>
+      <nav class="quick-nav" aria-label="Điều hướng nhanh">
+        <a href="#remote">🎮 Remote</a>
+        <a href="#memory">🧠 Bộ nhớ</a>
+        <a href="#schedules">⏰ Lịch</a>
+        <a href="#ota">⬆ Firmware</a>
+        <a href="#lan">📺 Thiết bị nhà</a>
+        <a href="#hub-settings">🔌 Kết nối Hub</a>
+      </nav>
     </header>
     <main>
-      <section class="card">
-        <h2>🤖 Đội robot</h2>
-        <p class="muted">Bấm vào một robot để chọn và gửi lệnh. Lệnh được Hub xếp hàng, robot nhận ở heartbeat kế tiếp.</p>
-        <ul class="device-grid" id="device-list"><li>Chưa tải được thiết bị.</li></ul>
-        <p id="bot-detail" class="detail-panel">Chọn một robot ở trên để xem chi tiết và gửi lệnh.</p>
-        <div class="btn-row" id="bot-command-row"></div>
-        <p id="command-result" role="status"></p>
-        <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
+      <section class="card" id="remote">
+        <h2>🎮 Remote của bạn</h2>
+        <p class="muted">Bấm vào một robot để chọn. Lệnh được Hub xếp hàng và robot nhận ở heartbeat kế tiếp; ở chế độ demo, lệnh được mô phỏng ngay trên màn hình robot bên dưới.</p>
+
+        <div class="stage">
+          <div class="bot-stage" aria-label="Màn hình robot">
+            <div class="bot-body" id="bot-body">
+              <div class="bot-antenna"></div>
+              <div class="bot-screen" id="bot-screen" data-mood="happy">
+                <div class="bot-eyes"><span class="eye"></span><span class="eye"></span></div>
+                <div class="bot-mouth"></div>
+              </div>
+              <div class="bot-feet"><span></span><span></span></div>
+              <p class="bot-mood" id="bot-mood">Đang chờ lệnh</p>
+              <p class="bot-name" id="bot-name">Chưa chọn robot</p>
+              <p class="bot-sub" id="bot-sub">Chọn một robot ở danh sách bên phải</p>
+            </div>
+          </div>
+          <div class="stage-side">
+            <div class="meter">
+              <div class="meter-head"><span>🔋 Pin</span><strong id="meter-battery-text">?</strong></div>
+              <span class="battery"><span class="battery-fill" id="meter-battery-fill" style="width:0%"></span></span>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><span>💾 Thẻ nhớ local (microSD)</span><strong id="meter-storage-text">?</strong></div>
+              <span class="meter-bar"><span class="meter-fill storage-fill" id="meter-storage-fill" style="width:0%"></span></span>
+            </div>
+            <p class="detail-panel" id="bot-detail">Chọn một robot để xem chi tiết và gửi lệnh.</p>
+            <ul class="device-grid" id="device-list"><li>Đang tải danh sách robot…</li></ul>
+          </div>
+        </div>
+
+        <div class="remote-grid">
+          <div>
+            <div class="dpad" aria-label="Phím di chuyển (mô phỏng)">
+              <span class="d-empty"></span>
+              <button type="button" data-move="up" aria-label="Đi tới (mô phỏng)">↑</button>
+              <span class="d-empty"></span>
+              <button type="button" data-move="left" aria-label="Rẽ trái (mô phỏng)">←</button>
+              <button type="button" class="d-stop" data-command="stop_motion">DỪNG</button>
+              <button type="button" data-move="right" aria-label="Rẽ phải (mô phỏng)">→</button>
+              <span class="d-empty"></span>
+              <button type="button" data-move="down" aria-label="Lùi lại (mô phỏng)">↓</button>
+              <span class="d-empty"></span>
+            </div>
+            <p class="dpad-label">Phím mũi tên: mô phỏng chuyển động trên màn hình.<br />Hub hiện chỉ nhận lệnh <strong>DỪNG</strong> thật qua <code>stop_motion</code>.</p>
+          </div>
+          <div>
+            <div class="btn-row" id="bot-command-row"></div>
+            <p id="command-result" class="result-line" role="status">Bấm một lệnh để thử — robot sẽ phản ứng ngay trên sân khấu phía trên.</p>
+            <div class="log-panel">
+              <div class="log-head">
+                <h3>📜 Nhật ký lệnh</h3>
+                <button type="button" class="btn-secondary btn-small" id="log-clear">Xoá nhật ký</button>
+              </div>
+              <ul class="log-list" id="command-log">
+                <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Remote đã khởi động. Chọn robot rồi bấm lệnh bất kỳ.</span></li>
+              </ul>
+            </div>
+            <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
+          </div>
+        </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="ota">
         <h2>⬆ Cập nhật firmware theo UUID</h2>
-        <p>Chọn đúng một con robot rồi gán version. Robot tự tải ở heartbeat kế tiếp và báo trạng thái về Hub.</p>
+        <p class="muted">Chỉ con robot được chọn mới nhận lệnh OTA. Robot tự tải bản mới từ GitHub Release ở heartbeat kế tiếp, tự kiểm tra và tự quay về bản cũ nếu lỗi.</p>
         <form id="ota-form">
           <label class="form-field">UUID robot
             <input id="ota-uuid" required placeholder="vd: 3f2a…" /></label>
@@ -39,81 +105,83 @@
           <button type="submit">Gán OTA</button>
           <button type="button" class="btn-danger" id="ota-cancel">Huỷ OTA đã gán</button>
         </form>
-        <p id="ota-result" role="status"></p>
+        <p id="ota-result" class="result-line" role="status"></p>
       </section>
 
-      <section class="card">
-        <h2>🧠 Tự học &amp; bộ nhớ (local storage trên robot)</h2>
-        <p class="muted">Robot nhớ fact theo từng người (tên, sở thích, nơi ở...). Fact được Hub lưu và đồng bộ xuống robot; robot cũng lưu cục bộ trong NVS/flash — dung lượng hiện trong thẻ robot ở trên. Ở preview demo, dữ liệu lưu bằng localStorage của trình duyệt này.</p>
-        <ul class="device-grid" id="memory-list"><li>Chọn robot ở trên để xem robot đang nhớ gì.</li></ul>
-        <p id="memory-result" role="status"></p>
-        <button type="button" class="btn-secondary" id="memory-refresh">↻ Tải lại bộ nhớ</button>
-        <h3>Dạy robot một điều</h3>
-        <form id="memory-form">
-          <label class="form-field">Người này là ai
-            <input id="memory-person" required placeholder="vd: An" /></label>
-          <label class="form-field">Fact (khóa)
-            <input id="memory-key" required placeholder="vd: likes / favorite_color / lives_in" /></label>
-          <label class="form-field">Giá trị
-            <input id="memory-value" required placeholder="vd: trà đào" /></label>
-          <button type="submit">Nhớ điều này</button>
-        </form>
-        <h3>Để robot tự học từ một câu nói</h3>
-        <form id="learn-form">
-          <label class="form-field">Người nói
-            <input id="learn-person" required placeholder="vd: An" /></label>
-          <label class="form-field">Câu nói
-            <input id="learn-text" required placeholder="vd: Tên tôi là An, tôi thích trà đào" /></label>
-          <button type="submit">Cho robot tự học</button>
-        </form>
-      </section>
+      <div class="grid-2">
+        <section class="card" id="memory" style="margin:0">
+          <h2>🧠 Robot tự học &amp; bộ nhớ</h2>
+          <p class="muted">Robot nhớ fact theo từng người (tên, sở thích, nơi ở…). Fact được Hub lưu và đồng bộ xuống robot; robot cũng lưu cục bộ — dung lượng thẻ hiện trên sân khấu robot ở trên. Ở bản demo, dữ liệu lưu bằng localStorage của trình duyệt.</p>
+          <ul class="device-grid" id="memory-list" style="grid-template-columns:1fr"><li>Chọn robot ở trên để xem robot đang nhớ gì.</li></ul>
+          <p id="memory-result" class="result-line" role="status"></p>
+          <button type="button" class="btn-secondary" id="memory-refresh">↻ Tải lại bộ nhớ</button>
+          <h3>Dạy robot một điều</h3>
+          <form id="memory-form">
+            <label class="form-field">Người này là ai
+              <input id="memory-person" required placeholder="vd: An" /></label>
+            <label class="form-field">Fact (khóa)
+              <input id="memory-key" required placeholder="vd: likes / favorite_color / lives_in" /></label>
+            <label class="form-field">Giá trị
+              <input id="memory-value" required placeholder="vd: trà đào" /></label>
+            <button type="submit">Nhớ điều này</button>
+          </form>
+          <h3>Để robot tự học từ một câu nói</h3>
+          <form id="learn-form">
+            <label class="form-field">Người nói
+              <input id="learn-person" required placeholder="vd: An" /></label>
+            <label class="form-field">Câu nói
+              <input id="learn-text" required placeholder="vd: Tên tôi là An, tôi thích trà đào" /></label>
+            <button type="submit">Cho robot tự học</button>
+          </form>
+        </section>
 
-      <section class="card">
-        <h2>⏰ Đặt lịch / hẹn giờ</h2>
-        <p class="muted">Lịch được Hub lưu, đồng bộ xuống robot và robot tự reo bằng RTC ngay cả khi mất Wi-Fi. Ở preview demo, lịch lưu bằng localStorage của trình duyệt này để bạn bấm thử.</p>
-        <ul class="device-grid" id="schedule-list"><li>Chưa có lịch nào.</li></ul>
-        <p id="schedule-result" role="status"></p>
-        <button type="button" class="btn-secondary" id="schedule-refresh">↻ Tải lại lịch</button>
-        <h3>Đặt lịch mới</h3>
-        <form id="schedule-form">
-          <label class="form-field">Tên lịch
-            <input id="schedule-title" required placeholder="vd: Dậy đi học / Nhắc uống nước" /></label>
-          <label class="form-field">Loại
-            <select id="schedule-kind">
-              <option value="alarm">Báo thức</option><option value="timer">Hẹn giờ</option>
-              <option value="reminder">Nhắc việc</option><option value="music">Phát nhạc</option>
-            </select></label>
-          <label class="form-field">Hành động khi tới giờ
-            <select id="schedule-action">
-              <option value="beep">Kêu bip</option><option value="speak">Nói nhắc nhở</option>
-              <option value="play_music">Phát nhạc</option></select></label>
-          <label class="form-field">Kiểu lịch
-            <select id="schedule-mode">
-              <option value="once">Một lần (ngày giờ cụ thể)</option>
-              <option value="daily">Hàng ngày (theo giờ)</option>
-            </select></label>
-          <div id="schedule-once-fields">
-            <label class="form-field">Ngày giờ
-              <input id="schedule-datetime" type="datetime-local" /></label>
-          </div>
-          <div id="schedule-daily-fields" style="display:none">
-            <label class="form-field">Giờ chạy
-              <input id="schedule-time" type="time" value="07:00" /></label>
-            <label class="form-field">Lặp mỗi ngày
-              <input id="schedule-daily" type="checkbox" checked style="width:auto;min-height:auto" /></label>
-          </div>
-          <button type="submit">Đặt lịch</button>
-        </form>
-      </section>
+        <section class="card" id="schedules" style="margin:0">
+          <h2>⏰ Đặt lịch / hẹn giờ</h2>
+          <p class="muted">Lịch được Hub lưu, đồng bộ xuống robot và robot tự reo bằng RTC ngay cả khi mất Wi-Fi. Ở bản demo, lịch lưu bằng localStorage của trình duyệt này để bạn bấm thử.</p>
+          <ul class="device-grid" id="schedule-list" style="grid-template-columns:1fr"><li>Chưa có lịch nào.</li></ul>
+          <p id="schedule-result" class="result-line" role="status"></p>
+          <button type="button" class="btn-secondary" id="schedule-refresh">↻ Tải lại lịch</button>
+          <h3>Đặt lịch mới</h3>
+          <form id="schedule-form">
+            <label class="form-field">Tên lịch
+              <input id="schedule-title" required placeholder="vd: Dậy đi học / Nhắc uống nước" /></label>
+            <label class="form-field">Loại
+              <select id="schedule-kind">
+                <option value="alarm">Báo thức</option><option value="timer">Hẹn giờ</option>
+                <option value="reminder">Nhắc việc</option><option value="music">Phát nhạc</option>
+              </select></label>
+            <label class="form-field">Hành động khi tới giờ
+              <select id="schedule-action">
+                <option value="beep">Kêu bip</option><option value="speak">Nói nhắc nhở</option>
+                <option value="play_music">Phát nhạc</option></select></label>
+            <label class="form-field">Kiểu lịch
+              <select id="schedule-mode">
+                <option value="once">Một lần (ngày giờ cụ thể)</option>
+                <option value="daily">Hàng ngày (theo giờ)</option>
+              </select></label>
+            <div id="schedule-once-fields">
+              <label class="form-field">Ngày giờ
+                <input id="schedule-datetime" type="datetime-local" /></label>
+            </div>
+            <div id="schedule-daily-fields" style="display:none">
+              <label class="form-field">Giờ chạy
+                <input id="schedule-time" type="time" value="07:00" /></label>
+              <label class="form-field">Lặp mỗi ngày
+                <input id="schedule-daily" type="checkbox" checked style="width:auto;min-height:auto" /></label>
+            </div>
+            <button type="submit">Đặt lịch</button>
+          </form>
+        </section>
+      </div>
 
-      <section class="card">
+      <section class="card" id="lan">
         <h2>📺 Thiết bị trong nhà — TV, loa, đèn…</h2>
         <div class="alert">
           <strong>“Cùng Wi-Fi” thì quản lý được không?</strong>
           <p>Được, nhưng <strong>không</strong> bằng cách web tự quét mạng. Trình duyệt trên GitHub Pages và server đám mây không nhìn thấy LAN riêng của nhà bạn (192.168.x.x). Cách đúng: đăng ký thiết bị ở đây (tên, IP/MAC, giao thức), Hub xếp lệnh vào hàng đợi, và một <strong>bridge chạy trong nhà</strong> (cloud-hub trên máy trong LAN hoặc agent nhỏ) mới thực sự gọi TV/loa theo giao thức của hãng.</p>
         </div>
         <ul class="device-grid" id="lan-device-list"><li>Chưa tải được thiết bị LAN.</li></ul>
-        <p id="lan-result" role="status"></p>
+        <p id="lan-result" class="result-line" role="status"></p>
         <div class="btn-row">
           <button type="button" class="btn-secondary" id="lan-discover">🔍 Thử dò thiết bị</button>
           <button type="button" class="btn-secondary" id="lan-refresh">↻ Tải lại danh sách LAN</button>
@@ -148,7 +216,7 @@
         </form>
       </section>
 
-      <section class="card">
+      <section class="card" id="hub-settings">
         <h2>🔌 Cài đặt kết nối Hub</h2>
         <p class="muted">Trang preview trên GitHub Pages mặc định không nối được Hub trên máy bạn. Khi cloud-hub chạy thật và truy cập được từ trình duyệt, dán địa chỉ vào đây. Chỉ lưu địa chỉ Hub — không lưu token hay API key trên web.</p>
         <form id="hub-settings-form">
@@ -156,12 +224,16 @@
             <input id="hub-base-input" placeholder="vd: http://192.168.1.20:8000" /></label>
           <button type="submit">Lưu &amp; kết nối lại</button>
         </form>
-        <p id="hub-settings-result" role="status"></p>
+        <p id="hub-settings-result" class="result-line" role="status"></p>
+        <ul class="hint-list">
+          <li>Chưa có Hub chạy thật? Cứ bấm thử — toàn bộ remote, bộ nhớ và lịch đều hoạt động ở chế độ demo ngay trên trình duyệt này.</li>
+          <li>Muốn robot thật phản ứng: chạy cloud-hub, dán địa chỉ vào đây rồi bấm “Lưu &amp; kết nối lại”.</li>
+        </ul>
       </section>
 
-      <section class="card">
+      <section class="card" id="wifi-help">
         <h2>📶 Đổi Wi-Fi tại nhà mới</h2>
-        <p>Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware).</p>
+        <p>Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware). Xem sơ đồ đầy đủ ở <a href="https://esp32-modules.github.io/project-plan/ops.html">trang Vận hành</a>.</p>
       </section>
     </main>
     <footer>
