@@ -15,37 +15,28 @@
     <header class="app-header">
       <p class="hero-kicker">IoT Companion Bot · Plugin Manager</p>
       <h1>Quản lý plugin cho con robot của bạn.</h1>
-      <p class="hero-lead">Chọn đúng con robot trước, rồi cài, gỡ, bật/tắt và cấu hình plugin ngay trong kho bên dưới. Hub lưu trạng thái theo từng robot và đồng bộ xuống robot ở nhịp tim (heartbeat) kế tiếp. Chưa có Hub thật? Trang tự chuyển sang DEMO để bạn bấm thử.</p>
+      <p class="hero-lead">Mỗi tab làm một việc: chọn robot, quản lý plugin, điều khiển, thiết bị nhà cùng Wi-Fi, bộ nhớ/lịch và hệ thống. Hub lưu mọi thứ theo từng robot và đồng bộ ở nhịp tim (heartbeat) kế tiếp.</p>
       <div class="hero-badges">
         <span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span>
       </div>
       <p class="hub-status" id="hub-status">Đang kiểm tra Cloud Hub…</p>
-      <nav class="quick-nav" aria-label="Điều hướng nhanh">
-        <a href="#remote">🤖 Chọn robot</a>
-        <a href="#plugins">🧩 Kho plugin</a>
-        <a href="#advanced">⚙️ Nâng cao</a>
-        <a href="#hub-settings">🔌 Kết nối Hub</a>
-      </nav>
     </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Các mục quản lý">
+      <button type="button" class="tab-btn" role="tab" data-tab-target="robot" aria-selected="true">🤖 Robot</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="plugins" aria-selected="false">🧩 Plugin</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="control" aria-selected="false">🎮 Điều khiển</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="lan" aria-selected="false">📺 Thiết bị nhà</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="memory" aria-selected="false">🧠 Bộ nhớ &amp; lịch</button>
+      <button type="button" class="tab-btn" role="tab" data-tab-target="system" aria-selected="false">⚙️ Hệ thống</button>
+    </nav>
     <main>
+      <div class="tab-panel" data-panel="robot" role="tabpanel">
       <section class="card" id="remote">
         <h2>🤖 Robot của bạn</h2>
         <p class="muted">Mỗi người thường chỉ có một con bot. Bấm vào thẻ robot để chọn đúng con đó — toàn bộ kho plugin bên dưới sẽ áp dụng cho robot đang chọn.</p>
 
         <div class="stage">
-          <div class="bot-stage" aria-label="Màn hình robot">
-            <div class="bot-body" id="bot-body">
-              <div class="bot-antenna"></div>
-              <div class="bot-screen" id="bot-screen" data-mood="happy">
-                <div class="bot-eyes"><span class="eye"></span><span class="eye"></span></div>
-                <div class="bot-mouth"></div>
-              </div>
-              <div class="bot-feet"><span></span><span></span></div>
-              <p class="bot-mood" id="bot-mood">Đang chờ lệnh</p>
-              <p class="bot-name" id="bot-name">Chưa chọn robot</p>
-              <p class="bot-sub" id="bot-sub">Chọn một robot ở danh sách bên phải</p>
-            </div>
-          </div>
           <div class="stage-side">
             <div class="meter">
               <div class="meter-head"><span>🔋 Pin</span><strong id="meter-battery-text">?</strong></div>
@@ -59,6 +50,53 @@
             <ul class="device-grid" id="device-list"><li>Đang tải danh sách robot…</li></ul>
           </div>
         </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
+          <a class="btn-secondary btn-linklike" href="#plugins" data-goto-tab="plugins">Quản lý plugin cho robot này →</a>
+          <a class="btn-secondary btn-linklike" href="#control" data-goto-tab="control">Điều khiển robot →</a>
+        </div>
+      </section>
+      </div>
+
+      <div class="tab-panel" data-panel="plugins" role="tabpanel" hidden>
+            <section class="card" id="plugins">
+        <h2>🧩 Kho plugin</h2>
+        <p class="muted" id="plugin-robot-label">Chọn một robot ở trên để quản lý plugin của robot đó.</p>
+        <p class="muted" id="plugin-summary" role="status"></p>
+        <div class="plugin-toolbar">
+          <label class="form-field" style="margin:0">Tìm plugin
+            <input id="plugin-search" type="search" placeholder="vd: nhạc, camera, học tập…" /></label>
+          <label class="form-field" style="margin:0">Danh mục
+            <select id="plugin-category"><option value="all">Tất cả danh mục</option></select></label>
+          <button type="button" class="btn-secondary" id="plugin-refresh">↻ Tải lại plugin</button>
+        </div>
+        <ul class="plugin-grid" id="plugin-list"><li class="muted">Đang tải kho plugin…</li></ul>
+        <p id="plugin-result" class="result-line" role="status"></p>
+        <div class="alert">
+          <strong>Plugin hoạt động thế nào?</strong>
+          <p>Web chỉ gửi <em>mong muốn</em> (cài / bật / cấu hình / gỡ) lên Hub theo đúng UUID của robot. Hub lưu trạng thái đó và robot đồng bộ ở heartbeat kế tiếp. Một số plugin cần plugin khác bật trước (ví dụ “Gia sư học tập” cần “Trò chuyện bằng giọng nói”) — Hub sẽ chặn và báo rõ nếu thiếu.</p>
+        </div>
+      </section>
+
+      </div>
+
+      <div class="tab-panel" data-panel="control" role="tabpanel" hidden>
+      <section class="card" id="control" style="margin-top:0">
+        <h2>🎮 Điều khiển robot</h2>
+        <p class="muted">Gửi lệnh tới robot đang chọn ở tab 🤖 Robot. Lệnh thật (kêu bip, dừng, reboot…) đi qua Hub và robot nhận ở heartbeat kế tiếp; phím mũi tên/di chuyển là mô phỏng trên màn hình robot.</p>
+          <div class="bot-stage" aria-label="Màn hình robot">
+            <div class="bot-body" id="bot-body">
+              <div class="bot-antenna"></div>
+              <div class="bot-screen" id="bot-screen" data-mood="happy">
+                <div class="bot-eyes"><span class="eye"></span><span class="eye"></span></div>
+                <div class="bot-mouth"></div>
+              </div>
+              <div class="bot-feet"><span></span><span></span></div>
+              <p class="bot-mood" id="bot-mood">Đang chờ lệnh</p>
+              <p class="bot-name" id="bot-name">Chưa chọn robot</p>
+              <p class="bot-sub" id="bot-sub">Chọn một robot ở danh sách bên phải</p>
+            </div>
+          </div>
 
         <div class="remote-grid">
           <div>
@@ -87,45 +125,72 @@
                 <li><time>--:--</time><span class="tag-info">Sẵn sàng</span><span>Trang quản lý plugin đã sẵn sàng. Chọn robot rồi cài plugin bên dưới.</span></li>
               </ul>
             </div>
-            <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
+            
           </div>
         </div>
       </section>
+      </div>
 
-            <section class="card" id="plugins">
-        <h2>🧩 Kho plugin</h2>
-        <p class="muted" id="plugin-robot-label">Chọn một robot ở trên để quản lý plugin của robot đó.</p>
-        <p class="muted" id="plugin-summary" role="status"></p>
-        <div class="plugin-toolbar">
-          <label class="form-field" style="margin:0">Tìm plugin
-            <input id="plugin-search" type="search" placeholder="vd: nhạc, camera, học tập…" /></label>
-          <label class="form-field" style="margin:0">Danh mục
-            <select id="plugin-category"><option value="all">Tất cả danh mục</option></select></label>
-          <button type="button" class="btn-secondary" id="plugin-refresh">↻ Tải lại plugin</button>
-        </div>
-        <ul class="plugin-grid" id="plugin-list"><li class="muted">Đang tải kho plugin…</li></ul>
-        <p id="plugin-result" class="result-line" role="status"></p>
+      <div class="tab-panel" data-panel="lan" role="tabpanel" hidden>
+      <section class="card" id="lan">
+        <h2>📺 Thiết bị nhà cùng Wi-Fi — TV, loa, đèn…</h2>
         <div class="alert">
-          <strong>Plugin hoạt động thế nào?</strong>
-          <p>Web chỉ gửi <em>mong muốn</em> (cài / bật / cấu hình / gỡ) lên Hub theo đúng UUID của robot. Hub lưu trạng thái đó và robot đồng bộ ở heartbeat kế tiếp. Một số plugin cần plugin khác bật trước (ví dụ “Gia sư học tập” cần “Trò chuyện bằng giọng nói”) — Hub sẽ chặn và báo rõ nếu thiếu.</p>
+          <strong>Điều khiển thiết bị cùng Wi-Fi thế nào?</strong>
+          <ol class="hint-list">
+            <li><strong>Bật plugin “Nhà thông minh”</strong> cho robot ở tab 🧩 Plugin.</li>
+            <li><strong>Chạy bridge trong nhà:</strong> cloud-hub trên một máy đang nối cùng Wi-Fi (máy tính/Raspberry Pi) — bridge mới nhìn thấy TV/loa ở <code>192.168.x.x</code> và gọi đúng giao thức của hãng.</li>
+            <li><strong>Đăng ký thiết bị</strong> ở form dưới (tên, IP/MAC, giao thức, phòng), rồi bấm lệnh: web → Hub xếp hàng → bridge thực thi trong LAN.</li>
+          </ol>
+          <p>Trang web trên GitHub Pages tự nó <strong>không quét</strong> được Wi-Fi nhà bạn — đó là giới hạn của trình duyệt, không phải lỗi trang. Chưa có bridge thật? Cứ bấm thử: bản demo mô phỏng bật/tắt ngay tại đây.</p>
         </div>
-      </section>
-
-<details class="advanced-panel card" id="advanced"><summary>⚙️ Nâng cao: remote lệnh, firmware, bộ nhớ, lịch & thiết bị nhà</summary>
-      <section class="card" id="ota">
-        <h2>⬆ Cập nhật firmware theo UUID</h2>
-        <p class="muted">Chỉ con robot được chọn mới nhận lệnh OTA. Robot tự tải bản mới từ GitHub Release ở heartbeat kế tiếp, tự kiểm tra và tự quay về bản cũ nếu lỗi.</p>
-        <form id="ota-form">
-          <label class="form-field">UUID robot
-            <input id="ota-uuid" required placeholder="vd: 3f2a…" /></label>
-          <label class="form-field">Version đích
-            <input id="ota-version" required placeholder="vd: 0.2.0" /></label>
-          <button type="submit">Gán OTA</button>
-          <button type="button" class="btn-danger" id="ota-cancel">Huỷ OTA đã gán</button>
+        <p class="muted" id="lan-bridge-status" role="status">Bridge: chưa kiểm tra.</p>
+        <div class="plugin-toolbar">
+          <label class="form-field" style="margin:0">Tìm thiết bị
+            <input id="lan-search" type="search" placeholder="vd: TV, phòng khách, đèn…" /></label>
+          <label class="form-field" style="margin:0">Phòng
+            <select id="lan-room-filter"><option value="all">Tất cả các phòng</option></select></label>
+          <button type="button" class="btn-secondary" id="lan-refresh-top">↻ Tải lại</button>
+        </div>
+        <p class="muted" id="lan-summary" role="status"></p>
+        <ul class="device-grid" id="lan-device-list"><li>Chưa tải được thiết bị LAN.</li></ul>
+        <p id="lan-result" class="result-line" role="status"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="lan-discover">🔍 Thử dò thiết bị</button>
+          <button type="button" class="btn-secondary" id="lan-refresh">↻ Tải lại danh sách LAN</button>
+        </div>
+        <h3>Đăng ký thiết bị mới</h3>
+        <form id="lan-form">
+          <label class="form-field">Tên thiết bị
+            <input id="lan-name" required placeholder="vd: TV phòng khách" /></label>
+          <label class="form-field">Loại
+            <select id="lan-type">
+              <option value="tv">TV</option><option value="speaker">Loa</option>
+              <option value="light">Đèn</option><option value="ac">Điều hoà</option>
+              <option value="camera">Camera</option><option value="robot_vacuum">Robot hút bụi</option>
+              <option value="other">Khác</option>
+            </select></label>
+          <label class="form-field">Địa chỉ IP trong LAN
+            <input id="lan-ip" placeholder="vd: 192.168.1.50" /></label>
+          <label class="form-field">MAC (tuỳ chọn)
+            <input id="lan-mac" placeholder="vd: AA:BB:CC:DD:EE:FF" /></label>
+          <label class="form-field">Giao thức
+            <select id="lan-protocol">
+              <option value="http_api">HTTP API của hãng</option>
+              <option value="dlna">DLNA / Cast</option>
+              <option value="mqtt">MQTT</option>
+              <option value="home_assistant">Home Assistant</option>
+              <option value="ir_blaster">IR blaster</option>
+              <option value="manual">Chỉ ghi nhớ (chưa có giao thức)</option>
+            </select></label>
+          <label class="form-field">Phòng
+            <input id="lan-room" placeholder="vd: Phòng khách" /></label>
+          <button type="submit">Đăng ký thiết bị</button>
         </form>
-        <p id="ota-result" class="result-line" role="status"></p>
       </section>
 
+      </div>
+
+      <div class="tab-panel" data-panel="memory" role="tabpanel" hidden>
       <div class="grid-2">
         <section class="card" id="memory" style="margin:0">
           <h2>🧠 Robot tự học &amp; bộ nhớ</h2>
@@ -192,47 +257,23 @@
         </section>
       </div>
 
-      <section class="card" id="lan">
-        <h2>📺 Thiết bị trong nhà — TV, loa, đèn…</h2>
-        <div class="alert">
-          <strong>“Cùng Wi-Fi” thì quản lý được không?</strong>
-          <p>Được, nhưng <strong>không</strong> bằng cách web tự quét mạng. Trình duyệt trên GitHub Pages và server đám mây không nhìn thấy LAN riêng của nhà bạn (192.168.x.x). Cách đúng: đăng ký thiết bị ở đây (tên, IP/MAC, giao thức), Hub xếp lệnh vào hàng đợi, và một <strong>bridge chạy trong nhà</strong> (cloud-hub trên máy trong LAN hoặc agent nhỏ) mới thực sự gọi TV/loa theo giao thức của hãng.</p>
-        </div>
-        <ul class="device-grid" id="lan-device-list"><li>Chưa tải được thiết bị LAN.</li></ul>
-        <p id="lan-result" class="result-line" role="status"></p>
-        <div class="btn-row">
-          <button type="button" class="btn-secondary" id="lan-discover">🔍 Thử dò thiết bị</button>
-          <button type="button" class="btn-secondary" id="lan-refresh">↻ Tải lại danh sách LAN</button>
-        </div>
-        <h3>Đăng ký thiết bị mới</h3>
-        <form id="lan-form">
-          <label class="form-field">Tên thiết bị
-            <input id="lan-name" required placeholder="vd: TV phòng khách" /></label>
-          <label class="form-field">Loại
-            <select id="lan-type">
-              <option value="tv">TV</option><option value="speaker">Loa</option>
-              <option value="light">Đèn</option><option value="ac">Điều hoà</option>
-              <option value="camera">Camera</option><option value="robot_vacuum">Robot hút bụi</option>
-              <option value="other">Khác</option>
-            </select></label>
-          <label class="form-field">Địa chỉ IP trong LAN
-            <input id="lan-ip" placeholder="vd: 192.168.1.50" /></label>
-          <label class="form-field">MAC (tuỳ chọn)
-            <input id="lan-mac" placeholder="vd: AA:BB:CC:DD:EE:FF" /></label>
-          <label class="form-field">Giao thức
-            <select id="lan-protocol">
-              <option value="http_api">HTTP API của hãng</option>
-              <option value="dlna">DLNA / Cast</option>
-              <option value="mqtt">MQTT</option>
-              <option value="home_assistant">Home Assistant</option>
-              <option value="ir_blaster">IR blaster</option>
-              <option value="manual">Chỉ ghi nhớ (chưa có giao thức)</option>
-            </select></label>
-          <label class="form-field">Phòng
-            <input id="lan-room" placeholder="vd: Phòng khách" /></label>
-          <button type="submit">Đăng ký thiết bị</button>
+      </div>
+
+      <div class="tab-panel" data-panel="system" role="tabpanel" hidden>
+      <section class="card" id="ota">
+        <h2>⬆ Cập nhật firmware theo UUID</h2>
+        <p class="muted">Chỉ con robot được chọn mới nhận lệnh OTA. Robot tự tải bản mới từ GitHub Release ở heartbeat kế tiếp, tự kiểm tra và tự quay về bản cũ nếu lỗi.</p>
+        <form id="ota-form">
+          <label class="form-field">UUID robot
+            <input id="ota-uuid" required placeholder="vd: 3f2a…" /></label>
+          <label class="form-field">Version đích
+            <input id="ota-version" required placeholder="vd: 0.2.0" /></label>
+          <button type="submit">Gán OTA</button>
+          <button type="button" class="btn-danger" id="ota-cancel">Huỷ OTA đã gán</button>
         </form>
+        <p id="ota-result" class="result-line" role="status"></p>
       </section>
+
 
       <section class="card" id="hub-settings">
         <h2>🔌 Cài đặt kết nối Hub</h2>
@@ -249,11 +290,12 @@
         </ul>
       </section>
 
+
       <section class="card" id="wifi-help">
         <h2>📶 Đổi Wi-Fi tại nhà mới</h2>
         <p>Việc này <strong>không</strong> làm trên web. Giữ nút trên robot 5 giây → điện thoại nối SoftAP <code>IoT-Bot-XXXX</code> → portal tự mở ở <code>192.168.4.1</code> (trong firmware). Xem sơ đồ đầy đủ ở <a href="https://esp32-modules.github.io/project-plan/ops.html">trang Vận hành</a>.</p>
       </section>
-      </details>
+      </div>
     </main>
     <footer>
       <p>Repo <code>iot-bot-web</code> — cấu trúc trong <code>STRUCTURE.md</code> / <code>.cursor/rules/</code>. Tài liệu tổng:

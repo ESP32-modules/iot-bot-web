@@ -23,11 +23,16 @@ export const DEMO_LAN_DEVICES = [
   {
     id: "demo-tv-1", name: "TV living room", device_type: "tv",
     ip_address: "192.168.1.50", protocol: "http_api", room: "Living room",
-    status: "unknown", note: "Demo - no real bridge yet",
+    status: "unknown", power_state: "off", note: "Demo - no real bridge yet",
   },
   {
     id: "demo-spk-1", name: "Bedroom speaker", device_type: "speaker",
     ip_address: "192.168.1.63", protocol: "dlna", room: "Bedroom",
-    status: "unknown", note: "Demo - no real bridge yet",
+    status: "unknown", power_state: "on", note: "Demo - no real bridge yet",
+  },
+  {
+    id: "demo-light-1", name: "Đèn phòng ngủ", device_type: "light",
+    ip_address: "192.168.1.71", protocol: "mqtt", room: "Phòng ngủ",
+    status: "unknown", power_state: "off", note: "Demo - no real bridge yet",
   },
 ];

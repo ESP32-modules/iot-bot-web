@@ -41,6 +41,7 @@ iot-bot-web/
 │       ├── memory.js               # tự học/bộ nhớ theo người (demo: localStorage)
 │       └── schedules.js            # đặt lịch/hẹn giờ (demo: localStorage)
 │       ├── plugins.js       # kho plugin: cài/gỡ/bật-tắt/cấu hình theo robot (demo: localStorage)
+├── tabs.js            # tab Robot/Plugin/Điều khiển/Thiết bị nhà/Bộ nhớ/Hệ thống (hash + localStorage)
 └── assets/
     └── icons/.gitkeep              # icon PWA các cỡ khi có file thật
 ```

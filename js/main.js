@@ -8,7 +8,9 @@ import { bindMemory, loadMemory } from "./features/memory.js";
 import { bindOtaForm } from "./features/ota.js";
 import { bindPlugins, loadPlugins } from "./features/plugins.js";
 import { bindSchedules, loadSchedules } from "./features/schedules.js";
+import { bindTabs } from "./features/tabs.js";
 
+bindTabs();
 bindHubSettings();
 bindBotCommands();
 bindOtaForm();

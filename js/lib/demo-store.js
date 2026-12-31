@@ -41,6 +41,15 @@ export function loadDemoPlugins(uuid) {
   return data && typeof data === "object" && !Array.isArray(data) ? data : {};
 }
 
+export function loadDemoLanDevices() {
+  const data = read("lanDevices", null);
+  return Array.isArray(data) ? data : null;
+}
+
+export function saveDemoLanDevices(devices) {
+  write("lanDevices", devices);
+}
+
 export function saveDemoPlugins(uuid, plugins) {
   write(`plugins:${uuid}`, plugins);
 }

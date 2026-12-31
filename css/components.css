@@ -900,3 +900,42 @@ details.advanced-panel summary {
   color: var(--secondary);
   padding: 6px 0;
 }
+
+/* ---------- Tabs ---------- */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 4px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(6,10,20,.96), rgba(6,10,20,.82));
+  backdrop-filter: blur(8px);
+  scrollbar-width: thin;
+}
+.tab-btn {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--secondary);
+  font-weight: 700;
+  padding: 0 16px;
+}
+.tab-btn:hover { border-color: var(--accent); color: var(--ink); }
+.tab-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #081226;
+}
+.tab-panel[hidden] { display: none !important; }
+.tab-panel > .card { margin-top: 0; }
+.btn-linklike {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.lan-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.lan-power-on { color: var(--accent-2); font-weight:700; }
+.lan-power-off { color: var(--muted); font-weight:700; }
