@@ -1,7 +1,7 @@
 # PLAN — iot-bot-web
 
 ## 0. Base hiện tại (đã có)
-- [x] Trang tĩnh `index.html` + `styles.css` + `app.js`: đọc danh sách thiết bị từ Hub, hiện UUID/version/pin/trạng thái
+- [x] Cấu trúc theo `STRUCTURE.md`: `index.html` + `css/tokens|base|components.css` + `js/main.js` (lib `hub-api.js`, features `devices.js`/`ota.js`): đọc danh sách thiết bị từ Hub, hiện UUID/version/pin/trạng thái
 - [x] Form gán OTA: chọn 1 UUID → nhập version → gọi `POST /api/v1/devices/{uuid}/update` của cloud-hub
 - [x] PWA tối thiểu: `manifest.webmanifest` + `sw.js` (chỉ cache app-shell, không cache dữ liệu riêng tư)
 - [x] Cấu hình Hub bằng `localStorage.hubApiBase` (mặc định `http://127.0.0.1:8000`); Hub offline thì hiện trạng thái rõ ràng
