@@ -43,10 +43,25 @@ function errorMessage(err, fallback) {
   return fallback;
 }
 
+function isCore(plugin) {
+  return plugin.kind === "core";
+}
+
 function demoCatalogMerged(uuid) {
   const installed = loadDemoPlugins(uuid);
   return DEMO_PLUGIN_CATALOG.map((p) => {
     const s = installed[p.plugin_id];
+    if (isCore(p)) {
+      // Core features ship on every robot: always installed, on by
+      // default unless this robot explicitly turned them off.
+      return {
+        ...p,
+        installed: true,
+        enabled: s ? !!s.enabled : p.default_enabled !== false,
+        version_installed: (s && s.version_installed) || p.version,
+        config: (s && s.config) || {},
+      };
+    }
     return s
       ? { ...p, installed: true, enabled: !!s.enabled, version_installed: s.version_installed || p.version, config: s.config || {} }
       : { ...p, installed: false, enabled: false, version_installed: null, config: {} };
@@ -95,33 +110,41 @@ function renderSettings(plugin) {
 
 function renderCard(plugin) {
   const li = document.createElement("li");
-  li.className = `plugin-card${plugin.installed ? " is-installed" : ""}${plugin.enabled ? " is-enabled" : ""}`;
+  const core = isCore(plugin);
+  li.className = `plugin-card${core ? " is-core" : ""}${plugin.installed ? " is-installed" : ""}${plugin.enabled ? " is-enabled" : ""}`;
   const requires = (plugin.requires || []);
   const missing = missingDeps(plugin);
   const deps = dependentsOf(plugin.plugin_id);
-  const status = !plugin.installed
-    ? '<span class="pill">Chưa cài</span>'
-    : plugin.enabled
-      ? '<span class="pill on">Đang bật</span>'
-      : '<span class="pill warn">Đã cài</span>';
+  const nameOf = (id) => state.plugins.find((p) => p.plugin_id === id)?.name || id;
+  const status = core
+    ? '<span class="pill core">Mặc định trên robot</span>'
+    : !plugin.installed
+      ? '<span class="pill">Chưa cài</span>'
+      : plugin.enabled
+        ? '<span class="pill on">Đang bật</span>'
+        : '<span class="pill warn">Đã cài</span>';
   const perms = (plugin.permissions || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("");
   const reqLine = requires.length
-    ? `<p class="plugin-req">Cần bật trước: ${requires.map(esc).join(", ")}${
-        missing.length && !plugin.enabled ? ` <span class="req-missing">(thiếu: ${missing.map(esc).join(", ")})</span>` : ""}</p>`
+    ? `<p class="plugin-req">Cần bật trước: ${requires.map((id) => esc(nameOf(id))).join(", ")}${
+        missing.length && !plugin.enabled ? ` <span class="req-missing">(chưa bật: ${missing.map((id) => esc(nameOf(id))).join(", ")})</span>` : ""}</p>`
     : "";
   const depLine = deps.length
     ? `<p class="plugin-req">Đang được dùng bởi: ${deps.map((d) => esc(d.name)).join(", ")}</p>`
     : "";
 
-  let actions = "";
-  if (!plugin.installed) {
-    actions = `<button type="button" class="btn-primary plugin-btn" data-action="install" data-plugin="${esc(plugin.plugin_id)}">Cài đặt</button>`;
-  } else {
-    actions = `
+  const switchHtml = `
       <label class="switch" title="Bật/tắt ${esc(plugin.name)}">
         <input type="checkbox" data-action="toggle" data-plugin="${esc(plugin.plugin_id)}" ${plugin.enabled ? "checked" : ""} />
         <span class="switch-track"></span><span class="switch-label">${plugin.enabled ? "Đang bật" : "Đang tắt"}</span>
-      </label>
+      </label>`;
+  let actions = "";
+  if (core) {
+    // Built-in robot feature: toggle/configure only, never install/uninstall.
+    actions = switchHtml;
+  } else if (!plugin.installed) {
+    actions = `<button type="button" class="btn-primary plugin-btn" data-action="install" data-plugin="${esc(plugin.plugin_id)}">Cài đặt</button>`;
+  } else {
+    actions = `${switchHtml}
       <button type="button" class="btn-danger btn-small" data-action="uninstall" data-plugin="${esc(plugin.plugin_id)}">Gỡ</button>`;
   }
 
@@ -151,11 +174,13 @@ export function renderPlugins() {
       : "Chọn robot ở tab Robot trước nhé.";
   }
   const summary = document.getElementById("plugin-summary");
-  const installed = state.plugins.filter((p) => p.installed);
-  const enabled = installed.filter((p) => p.enabled);
+  const core = state.plugins.filter(isCore);
+  const optional = state.plugins.filter((p) => !isCore(p));
+  const optionalInstalled = optional.filter((p) => p.installed);
+  const enabled = state.plugins.filter((p) => p.installed && p.enabled);
   if (summary) {
     summary.textContent = state.plugins.length
-      ? `Kho có ${state.plugins.length} plugin · robot này đã cài ${installed.length} · đang bật ${enabled.length}`
+      ? `${core.length} tính năng mặc định trên robot · ${optionalInstalled.length}/${optional.length} plugin tuỳ chọn đã cài · đang bật ${enabled.length}`
       : "";
   }
 
@@ -175,7 +200,30 @@ export function renderPlugins() {
     listEl.innerHTML = "<li class='muted'>Không có plugin nào khớp bộ lọc. Xoá từ khoá tìm kiếm hoặc đổi danh mục.</li>";
     return;
   }
-  for (const plugin of filtered) listEl.appendChild(renderCard(plugin));
+  const groups = [
+    {
+      id: "core",
+      title: "✨ Tính năng mặc định trên robot",
+      note: "Đã có sẵn khi xuất xưởng — chỉ bật/tắt và cấu hình, không cần cài và không gỡ được.",
+      items: filtered.filter(isCore),
+    },
+    {
+      id: "plugin",
+      title: "🧩 Plugin tuỳ chọn",
+      note: "Chỉ cài khi cần. Camera canh nhà thuộc Điều khiển nhà thông minh.",
+      items: filtered.filter((p) => !isCore(p)),
+    },
+  ];
+  for (const group of groups) {
+    if (!group.items.length) continue;
+    const head = document.createElement("li");
+    head.className = "plugin-group-head";
+    head.innerHTML =
+      `<span class="plugin-group-title">${esc(group.title)}</span>` +
+      `<span class="plugin-group-note">${esc(group.note)}</span>`;
+    listEl.appendChild(head);
+    for (const plugin of group.items) listEl.appendChild(renderCard(plugin));
+  }
 }
 
 function fillCategories() {
@@ -264,6 +312,10 @@ async function doToggle(plugin, enabled) {
 
 async function doUninstall(plugin) {
   const uuid = currentUuid();
+  if (isCore(plugin)) {
+    setResult(`“${plugin.name}” là tính năng mặc định trên robot — chỉ tắt được, không gỡ được.`);
+    return;
+  }
   const deps = dependentsOf(plugin.plugin_id);
   if (deps.length) {
     setResult(`Chưa gỡ được “${plugin.name}”: đang có ${deps.map((d) => d.name).join(", ")} cần plugin này. Gỡ “${deps[0].name}” trước nhé.`);

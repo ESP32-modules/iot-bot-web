@@ -183,7 +183,38 @@ body .btn-row .btn-linklike {
   align-items: center;
 }
 
+/* Plugin tab: built-in features vs optional plugins */
+body .plugin-group-head {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  padding: 14px 4px 2px;
+}
+
+body .plugin-group-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+body .plugin-group-note {
+  font-size: 13px;
+  color: var(--secondary);
+}
+
+body .plugin-card.is-core {
+  border-color: rgba(120, 200, 255, 0.35);
+  background: linear-gradient(145deg, rgba(90, 180, 255, 0.16), rgba(255, 255, 255, 0.05));
+}
+
+body .pill.core {
+  background: rgba(10, 132, 255, 0.22);
+  color: #9fd0ff;
+  border-color: rgba(10, 132, 255, 0.45);
+}
+
 @media (max-width: 760px) {
+  body .pill.core { display: inline-flex; }
   body .device-card .rowline { padding-left: 58px; }
   body .device-card .muted,
   body .device-card .buuid,

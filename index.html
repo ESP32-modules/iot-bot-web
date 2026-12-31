@@ -7,17 +7,17 @@
     <meta name="description" content="Quản lý plugin cho robot IoT Companion Bot: chọn đúng con robot, cài/gỡ/bật-tắt plugin và cấu hình từng plugin qua Cloud Hub." />
     <meta name="theme-color" content="#0d1424" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="css/tokens.css?v=12" />
-    <link rel="stylesheet" href="css/base.css?v=12" />
-    <link rel="stylesheet" href="css/components.css?v=12" />
-    <link rel="stylesheet" href="css/ios26.css?v=12" />
-    <link rel="stylesheet" href="css/emotion.css?v=12" />
+    <link rel="stylesheet" href="css/tokens.css?v=13" />
+    <link rel="stylesheet" href="css/base.css?v=13" />
+    <link rel="stylesheet" href="css/components.css?v=13" />
+    <link rel="stylesheet" href="css/ios26.css?v=13" />
+    <link rel="stylesheet" href="css/emotion.css?v=13" />
   </head>
   <body>
     <header class="app-header">
       <p class="hero-kicker">IoT Companion Bot · Plugin Manager</p>
-      <h1>Quản lý plugin cho con robot của bạn.</h1>
-      <p class="hero-lead">Chọn bot → quản lý plugin của bot đó. Nhiều bot chung một workspace, mỗi bot ở một vị trí riêng.</p>
+      <h1>Quản lý tính năng & plugin cho robot.</h1>
+      <p class="hero-lead">Chọn bot → bật/tắt tính năng mặc định và cài plugin cho bot đó. Nhiều bot chung một workspace, mỗi bot ở một vị trí riêng.</p>
       <div class="hero-badges">
         <span class="badge badge-demo" id="mode-badge">Đang kiểm tra Hub…</span>
       </div>
@@ -70,7 +70,7 @@
         </div>
         <div class="btn-row" style="margin-top:12px">
           <button type="button" class="btn-secondary" id="devices-refresh">↻ Tải lại danh sách robot</button>
-          <a class="btn-secondary btn-linklike" href="#plugins" data-goto-tab="plugins">Quản lý plugin cho robot này →</a>
+          <a class="btn-secondary btn-linklike" href="#plugins" data-goto-tab="plugins">Tính năng & plugin cho robot này →</a>
           <a class="btn-secondary btn-linklike" href="#control" data-goto-tab="control">Điều khiển robot →</a>
         </div>
       </section>
@@ -78,21 +78,22 @@
 
       <div class="tab-panel" data-panel="plugins" role="tabpanel" hidden>
             <section class="card" id="plugins">
-        <h2>🧩 Kho plugin</h2>
-        <p class="muted" id="plugin-robot-label">Chọn một robot ở trên để quản lý plugin của robot đó.</p>
+        <h2>🧩 Tính năng & plugin</h2>
+        <p class="muted">Trò chuyện giọng nói, Điều khiển nhà thông minh và Báo thức khi mất Wi-Fi đã có sẵn trên robot. Camera canh nhà là plugin thuộc Điều khiển nhà thông minh.</p>
+        <p class="muted" id="plugin-robot-label">Chọn một robot ở trên để quản lý tính năng của robot đó.</p>
         <p class="muted" id="plugin-summary" role="status"></p>
         <div class="plugin-toolbar">
-          <label class="form-field" style="margin:0">Tìm plugin
+          <label class="form-field" style="margin:0">Tìm tính năng / plugin
             <input id="plugin-search" type="search" placeholder="vd: nhạc, camera, học tập…" /></label>
           <label class="form-field" style="margin:0">Danh mục
             <select id="plugin-category"><option value="all">Tất cả danh mục</option></select></label>
-          <button type="button" class="btn-secondary" id="plugin-refresh">↻ Tải lại plugin</button>
+          <button type="button" class="btn-secondary" id="plugin-refresh">↻ Tải lại</button>
         </div>
-        <ul class="plugin-grid" id="plugin-list"><li class="muted">Đang tải kho plugin…</li></ul>
+        <ul class="plugin-grid" id="plugin-list"><li class="muted">Đang tải tính năng và plugin…</li></ul>
         <p id="plugin-result" class="result-line" role="status"></p>
         <div class="alert">
-          <strong>Plugin hoạt động thế nào?</strong>
-          <p>Web chỉ gửi <em>mong muốn</em> (cài / bật / cấu hình / gỡ) lên Hub theo đúng UUID của robot. Hub lưu trạng thái đó và robot đồng bộ ở heartbeat kế tiếp. Một số plugin cần plugin khác bật trước (ví dụ “Gia sư học tập” cần “Trò chuyện bằng giọng nói”) — Hub sẽ chặn và báo rõ nếu thiếu.</p>
+          <strong>Tính năng mặc định và plugin khác nhau thế nào?</strong>
+          <p>Tính năng mặc định đã có trên robot nên chỉ bật/tắt và cấu hình được, không gỡ được. Plugin tuỳ chọn mới có nút Cài đặt/Gỡ. Web gửi trạng thái mong muốn lên Hub theo đúng UUID; robot đồng bộ ở heartbeat kế tiếp. Ví dụ: bật Camera canh nhà thì Điều khiển nhà thông minh phải đang bật, còn Gia sư học tập cần Trò chuyện bằng giọng nói.</p>
         </div>
       </section>
 
@@ -159,7 +160,7 @@
         <div class="alert">
           <strong>Điều khiển thiết bị cùng Wi-Fi thế nào?</strong>
           <ol class="hint-list">
-            <li><strong>Bật plugin “Nhà thông minh”</strong> cho robot ở tab 🧩 Plugin.</li>
+            <li><strong>Giữ “Điều khiển nhà thông minh” đang bật</strong> ở tab 🧩 Tính năng &amp; plugin. Muốn robot tự canh camera thì cài thêm plugin <strong>Camera canh nhà</strong> thuộc mục này.</li>
             <li><strong>Chạy bridge trong nhà:</strong> cloud-hub trên một máy đang nối cùng Wi-Fi (máy tính/Raspberry Pi) — bridge mới nhìn thấy TV/loa ở <code>192.168.x.x</code> và gọi đúng giao thức của hãng.</li>
             <li><strong>Đăng ký thiết bị</strong> ở form dưới (tên, IP/MAC, giao thức, phòng), rồi bấm lệnh: web → Hub xếp hàng → bridge thực thi trong LAN.</li>
           </ol>
