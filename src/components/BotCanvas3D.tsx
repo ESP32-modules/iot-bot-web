@@ -43,9 +43,9 @@ function extruded(w: number, h: number, d: number, r: number, bevel = 0.05): THR
 }
 
 const COLORS: Record<string, { bg: number; accent: number; warm: number; ink: number }> = {
-  light: { bg: 0xffffff, accent: 0x1f78ff, warm: 0xff8fbe, ink: 0x151515 },
+  light: { bg: 0xeaf1fe, accent: 0x2563eb, warm: 0xff8fbe, ink: 0x102a52 },
   dark: { bg: 0x101010, accent: 0x5ea2ff, warm: 0xff8fbe, ink: 0xf5f5f5 },
-  blue: { bg: 0xeaf1fe, accent: 0x2563eb, warm: 0xff8fbe, ink: 0x102a52 },
+  blum: { bg: 0xfff0f7, accent: 0xd94b90, warm: 0xff8fbe, ink: 0x582742 },
   midnight: { bg: 0x070b16, accent: 0x6ea8ff, warm: 0xff8fbe, ink: 0xe8efff },
 };
 

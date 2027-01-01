@@ -1,5 +1,5 @@
 /* Design tokens — unified with https://esp32-modules.github.io/documents/
-   Same 4 presets (light, dark, blue, midnight) and same color values.
+   Four presets: light (soft blue), dark, blum (pink), midnight.
    Selected via <html data-theme="..."> before first paint; shared localStorage key "bot-theme". */
 
 :root,
@@ -93,50 +93,6 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-grad: #ffffff;
-  --glow-1: rgba(31, 120, 255, 0.04);
-  --glow-2: rgba(31, 120, 255, 0.03);
-  --surface: rgba(255, 255, 255, 0.90);
-  --surface-2: rgba(255, 255, 255, 0.96);
-  --surface-3: rgba(250, 250, 250, 0.92);
-  --stroke: #ededed;
-  --stroke-soft: #f5f5f5;
-  --highlight: rgba(255, 255, 255, 1);
-  --shadow: 0 0 0 1px rgba(21, 21, 21, 0.06), 0 2px 4px rgba(21, 21, 21, 0.04);
-  --shadow-bar: 0 8px 26px rgba(21, 21, 21, 0.08);
-  --bar-bg: rgba(255, 255, 255, 0.90);
-  --topbar-bg: rgba(255, 255, 255, 0.92);
-
-  --ink: #151515;
-  --ink-strong: #151515;
-  --ink-inverse: #ffffff;
-  --secondary: #595959;
-  --muted: #757575;
-  --accent: #1f78ff;
-  --accent-text: #ffffff;
-  --accent-soft: #e5f0ff;
-  --accent-2: #179b56;
-  --warm: #d9538f;
-  --warm-2: #b83274;
-  --danger: #cc2f27;
-  --danger-bg: rgba(204, 47, 39, 0.08);
-  --danger-line: rgba(204, 47, 39, 0.24);
-  --green-tint: rgba(23, 155, 86, 0.12);
-  --track-rest: rgba(21, 21, 21, 0.12);
-  --fill-start: #149a56;
-  --fill-end: #4ed48a;
-  --green-line: rgba(23, 155, 86, 0.30);
-  --blue-tint: rgba(31, 120, 255, 0.12);
-  --yellow-tint: rgba(230, 160, 0, 0.16);
-  --switch-off: rgba(120, 120, 128, 0.30);
-  --switch-knob: #ffffff;
-  --glass-blur: blur(18px) saturate(140%);
-  --menu-bg: #ffffff;
-}
-
-:root[data-theme="blue"] {
-  color-scheme: light;
   --bg: #eaf1fe;
   --bg-grad: radial-gradient(620px 440px at 8% -8%, rgba(120, 185, 255, 0.35), transparent 64%), #eaf1fe;
   --glow-1: rgba(37, 99, 235, 0.12);
@@ -177,6 +133,51 @@
   --switch-knob: #ffffff;
   --glass-blur: blur(20px) saturate(160%);
   --menu-bg: #ffffff;
+}
+
+
+:root[data-theme="blum"] {
+  color-scheme: light;
+  --bg: #fff0f7;
+  --bg-grad: radial-gradient(620px 440px at 10% -8%, rgba(255, 172, 214, 0.38), transparent 64%), #fff0f7;
+  --glow-1: rgba(232, 93, 158, 0.12);
+  --glow-2: rgba(255, 140, 196, 0.10);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-2: rgba(255, 245, 250, 0.96);
+  --surface-3: rgba(255, 230, 242, 0.84);
+  --stroke: #f4cfe2;
+  --stroke-soft: #fae3ef;
+  --highlight: rgba(255, 255, 255, 1);
+  --shadow: 0 0 0 1px rgba(196, 62, 130, 0.10), 0 2px 4px rgba(110, 32, 74, 0.07);
+  --shadow-bar: 0 8px 26px rgba(110, 32, 74, 0.11);
+  --bar-bg: rgba(255, 255, 255, 0.88);
+  --topbar-bg: rgba(255, 240, 247, 0.90);
+
+  --ink: #582742;
+  --ink-strong: #4a1d36;
+  --ink-inverse: #ffffff;
+  --secondary: #8a5673;
+  --muted: #9d6c87;
+  --accent: #d94b90;
+  --accent-text: #ffffff;
+  --accent-soft: #ffe0ef;
+  --accent-2: #179b56;
+  --warm: #d9538f;
+  --warm-2: #b83274;
+  --danger: #cc2f27;
+  --danger-bg: rgba(204, 47, 39, 0.08);
+  --danger-line: rgba(204, 47, 39, 0.24);
+  --green-tint: rgba(23, 155, 86, 0.12);
+  --track-rest: rgba(217, 75, 144, 0.16);
+  --fill-start: #149a56;
+  --fill-end: #4ed48a;
+  --green-line: rgba(23, 155, 86, 0.30);
+  --blue-tint: rgba(217, 75, 144, 0.12);
+  --yellow-tint: rgba(230, 160, 0, 0.16);
+  --switch-off: rgba(138, 86, 115, 0.26);
+  --switch-knob: #ffffff;
+  --glass-blur: blur(20px) saturate(160%);
+  --menu-bg: #fff8fc;
 }
 
 /* Shared scale — never overridden per preset */

@@ -278,9 +278,9 @@ export function moodSpeech(lang: Lang, mood: Mood): string {
   return translate(lang, `moodLine.${mood}`);
 }
 
-export const THEMES: Theme[] = ["light", "dark", "blue", "midnight"];
+export const THEMES: Theme[] = ["light", "dark", "blum", "midnight"];
 export const THEME_SWATCH: Record<Theme, string> = {
-  light: "#ffffff", dark: "#101010", blue: "#eaf1fe", midnight: "#070b16",
+  light: "#eaf1fe", dark: "#101010", blum: "#ffeff6", midnight: "#070b16",
 };
 export const TAB_ORDER: TabId[] = ["be-cung", "suc-khoe", "ky-nang"];
 

@@ -14,7 +14,7 @@ export function useAppSettings() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
-    if (meta) meta.content = theme === "light" ? "#dcebff" : "#080b16";
+    if (meta) meta.content = theme === "light" ? "#eaf1fe" : theme === "blum" ? "#fff0f7" : theme === "dark" ? "#101010" : "#070b16";
     try { localStorage.setItem("bot-theme", theme); } catch { /* ignore */ }
   }, [theme]);
 

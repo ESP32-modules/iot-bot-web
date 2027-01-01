@@ -16,12 +16,16 @@
     <script>
       (() => {
         try {
-          const saved = localStorage.getItem("bot-theme");
-          const valid = ["light", "dark", "blue", "midnight"];
+          let saved = localStorage.getItem("bot-theme");
+          // Migrate presets after the white-Light -> Blue-as-Light + Blum change.
+          if (saved === "blue") saved = "light";
+          else if (saved === "light") saved = "blum";
+          const valid = ["light", "dark", "blum", "midnight"];
           const theme = valid.includes(saved) ? saved : "midnight";
           document.documentElement.dataset.theme = theme;
+          localStorage.setItem("bot-theme", theme);
           document.querySelector('meta[name="theme-color"]').content =
-            theme === "light" ? "#ffffff" : theme === "blue" ? "#eaf1fe" : theme === "dark" ? "#101010" : "#070b16";
+            theme === "light" ? "#eaf1fe" : theme === "blum" ? "#fff0f7" : theme === "dark" ? "#101010" : "#070b16";
         } catch {}
       })();
     </script>
