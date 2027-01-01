@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, moodSpeech, translate } from "../lib/i18n";
-import { speakText as speakLine, stopSpeech } from "../lib/speech";
+import { speakText as speakLine, stopSpeech, subscribeSpeechActivity } from "../lib/speech";
 import { playOneSong, stopSong } from "../lib/song-player";
 import { getLastSpeech } from "../lib/speech-state";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
@@ -111,7 +111,9 @@ export function PetView({
     },
   });
   const [bubble, setBubble] = useState("");
+  const [talking, setTalking] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
+  useEffect(() => subscribeSpeechActivity(setTalking), []);
   const moodBoxRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!moodOpen) return;
@@ -204,7 +206,7 @@ export function PetView({
             gazeY={gaze.y}
             poked={poked}
             reacting={reacting}
-            talking={Boolean(bubble)}
+            talking={talking}
             orbitYaw={orbit.yaw}
             orbitPitch={orbit.pitch}
           />

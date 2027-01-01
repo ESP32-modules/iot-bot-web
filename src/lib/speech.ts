@@ -15,7 +15,21 @@ let speakRate = 0.8;
 let listeners: Array<() => void> = [];
 let voicesReady = false;
 let gen = 0;
-let pending: number | null = null;
+let activityListeners: Array<(active: boolean) => void> = [];
+let speechActive = false;
+
+function emitActivity(active: boolean): void {
+  if (speechActive === active) return;
+  speechActive = active;
+  for (const cb of activityListeners) cb(active);
+}
+
+/** Subscribe to REAL audio playback state (fires on utterance onstart, not on tap). */
+export function subscribeSpeechActivity(cb: (active: boolean) => void): () => void {
+  activityListeners.push(cb);
+  cb(speechActive);
+  return () => { activityListeners = activityListeners.filter((l) => l !== cb); };
+}
 
 export function subscribeVoices(cb: () => void): () => void {
   listeners.push(cb);
@@ -95,7 +109,7 @@ export function hasVoiceFor(lang: Lang): boolean {
 /** Stop any current or queued speech immediately. */
 export function stopSpeech(): void {
   gen += 1;
-  if (pending != null) { window.clearTimeout(pending); pending = null; }
+  emitActivity(false);
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
   }
@@ -106,12 +120,21 @@ export function stopSpeech(): void {
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
   rememberSpeech(text, lang);
-  if (pending != null) { window.clearTimeout(pending); pending = null; }
   const myGen = ++gen;
   const voice = pickVoice(lang, text);
   const synth = window.speechSynthesis;
   if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-  speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
+  // If a previous utterance was running, cancel() tears down the audio stream;
+  // give the engine one macrotask to settle before speaking so it does not
+  // silently drop or stall the first 2–3 seconds on mobile browsers.
+  if (synth.speaking || synth.pending) {
+    try { synth.cancel(); } catch { /* ignore */ }
+    window.setTimeout(() => {
+      if (myGen === gen) speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
+    }, 40);
+  } else {
+    speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
+  }
   return true;
 }
 
@@ -126,12 +149,6 @@ function speakWith(
 ): boolean {
   try {
     const synth = window.speechSynthesis;
-    // Only cancel when something is actually playing/queued. Calling cancel()
-    // on an idle engine forces Windows/Edge to tear down and reopen the audio
-    // stream, which causes a noticeable lag and clips the first words.
-    if (synth.speaking || synth.pending) {
-      try { synth.cancel(); } catch { /* ignore */ }
-    }
     const makeUtt = () => {
       const u = new SpeechSynthesisUtterance(text);
       if (voice) u.voice = voice;
@@ -143,44 +160,59 @@ function speakWith(
     };
     let done = false;
     let started = false;
+    let retried = false;
+    let pollId = 0;
     const finish = () => {
       if (done || myGen !== gen) return;
       done = true;
+      window.clearInterval(pollId);
+      emitActivity(false);
       onEnd?.();
       onDone?.();
     };
     const attach = (u: SpeechSynthesisUtterance) => {
-      u.onstart = () => { started = true; if (onStart && myGen === gen) onStart(); };
+      u.onstart = () => {
+        if (done || myGen !== gen) return;
+        started = true;
+        emitActivity(true);
+        if (onStart) onStart();
+      };
       u.onend = finish;
       u.onerror = finish;
       return u;
     };
     const utt = attach(makeUtt());
     synth.speak(utt);
-    // Some Chrome/Edge builds silently drop an utterance right after cancel().
-    // Retry with a FRESH utterance — re-speaking the same object clips its start.
-    window.setTimeout(() => {
-      if (myGen === gen && !done && !started && !synth.speaking && !synth.pending) {
-        try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
+
+    // Fallback poll for engines that fire onend but not onstart.
+    pollId = window.setInterval(() => {
+      if (done || myGen !== gen) { window.clearInterval(pollId); return; }
+      if (!started && (synth.speaking || synth.pending)) {
+        started = true;
+        emitActivity(true);
+        if (onStart) onStart();
       }
-    }, 60);
-    // Safari/Chrome sometimes never fires onstart — retry once, without ending
-    // the utterance early. Never close while the engine is still speaking.
+    }, 120);
+
+    // At most ONE recovery, and only if the engine is truly idle after 300ms
+    // (no queued utterance that could later start mid-sentence).
     window.setTimeout(() => {
-      if (done || myGen !== gen || started) return;
+      if (done || myGen !== gen || started || retried) return;
       if (!synth.speaking && !synth.pending) {
+        retried = true;
         try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
       }
-    }, 900);
-    // Last-resort fallback only if onend never fires AND the engine is idle,
-    // after generous time for the configured speaking rate (default 0.8x).
+    }, 300);
+
+    // Safety net: only finish when no audio is playing/pending, after generous
+    // time for the configured rate. Never cut off a still-speaking utterance.
     const estimatedMs = Math.max(6000, (text.length / (9 * getSpeechRate())) * 1000 + 6000);
     window.setTimeout(() => {
       if (!done && myGen === gen && !synth.speaking && !synth.pending) finish();
     }, estimatedMs);
     return true;
   } catch {
-    if (myGen === gen) { onEnd?.(); onDone?.(); }
+    if (myGen === gen) { emitActivity(false); onEnd?.(); onDone?.(); }
     return false;
   }
 }
