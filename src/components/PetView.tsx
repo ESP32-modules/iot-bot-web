@@ -161,6 +161,7 @@ export function PetView({
           id="bot-stage"
           aria-label={device?.name || "Bé cưng"}
           {...handlers}
+          onDragStart={(e) => e.preventDefault()}
         >
           <BotCanvas3D
             mood={mood}

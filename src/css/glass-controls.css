@@ -98,7 +98,14 @@
 }
 
 /* Pointer gaze + tap-to-talk feedback on the bot stage */
-.bot-stage { cursor: pointer; touch-action: pan-y; }
+.bot-stage {
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bot-stage * { user-select: none; -webkit-user-select: none; }
 .bot-stage .bot-screen .eye::after {
   transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
   transition: transform .18s ease-out;
