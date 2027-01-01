@@ -56,26 +56,33 @@ function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
   const prefix = lang === "vi" ? "vi" : "en";
   const saved = getSelectedVoiceURI();
   if (saved) {
-    const exact = voices.find((v) => v.voiceURI === saved && v.lang.toLowerCase().startsWith(prefix));
+    const exact = voices.find((v) => v.voiceURI === saved);
     if (exact) return exact;
   }
   const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix));
-  if (!matching.length) return null;
-  return matching.find((v) => v.localService || /natural|premium|siri/i.test(v.name)) || matching[0];
+  if (matching.length) {
+    return matching.find((v) => v.localService || /natural|premium|siri/i.test(v.name)) || matching[0];
+  }
+  // Fallback: any voice is better than silence; keep utterance.lang for the correct accent.
+  return voices.find((v) => v.localService) || voices[0] || null;
 }
 
-/** Speak only when a voice matching the language exists — never read Vietnamese with an English voice. */
+/** Always speak; prefer a matching language voice, fall back to any available voice. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) return false;
-  const voice = pickVoice(lang);
-  if (!voice && !voicesReady) {
+  const synth = window.speechSynthesis;
+  let voice = pickVoice(lang);
+  if (!voice) {
+    // Voices load asynchronously on some browsers — retry shortly.
     window.setTimeout(() => {
       const v = pickVoice(lang);
       if (v) speakWith(v, text, onStart, onEnd);
-    }, 250);
+      else onEnd?.();
+    }, 300);
     return true;
   }
-  if (!voice) return false;
+  // Chrome occasionally pauses synthesis after cancel(); resume before speaking.
+  if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
   return speakWith(voice, text, onStart, onEnd);
 }
 
@@ -86,17 +93,38 @@ function speakWith(
   onEnd?: () => void,
 ): boolean {
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    synth.cancel();
     const utt = new SpeechSynthesisUtterance(text);
     utt.voice = voice;
-    utt.lang = voice.lang;
+    utt.lang = langOf(voice, text);
     utt.rate = 1.0;
-    utt.pitch = 1.04;
+    utt.pitch = 1.08;
+    utt.volume = 1;
+    let done = false;
+    const finish = () => { if (!done) { done = true; onEnd?.(); } };
     if (onStart) utt.onstart = onStart;
-    if (onEnd) utt.onend = onEnd;
-    window.speechSynthesis.speak(utt);
+    utt.onend = finish;
+    utt.onerror = finish;
+    synth.speak(utt);
+    // Safari/Chrome sometimes never fires onstart/onend — ensure the mood recovers.
+    window.setTimeout(() => {
+      if (!done && !synth.speaking) finish();
+    }, Math.max(1800, text.length * 180));
     return true;
   } catch {
+    onEnd?.();
     return false;
   }
+}
+
+export function hasVoiceFor(lang: Lang): boolean {
+  return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
+}
+
+function langOf(voice: SpeechSynthesisVoice, text: string): string {
+  if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text)) {
+    return voice.lang.toLowerCase().startsWith("vi") ? voice.lang : "vi-VN";
+  }
+  return voice.lang;
 }

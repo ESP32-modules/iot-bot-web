@@ -300,11 +300,20 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     mouth.rotation.z = Math.PI;
     mouth.position.set(0, 0.24, 0.89);
     root.add(mouth);
-    // Talking "O" mouth
-    const mouthO = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.035, 10, 24), mouthMat);
-    mouthO.position.set(0, 0.25, 0.89);
-    mouthO.visible = false;
-    root.add(mouthO);
+    // Talking mouth — soft open smile (smile arc + subtle lower lip), never a round "O"
+    const mouthTalk = new THREE.Group();
+    const talkArc = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 10, 24, Math.PI), mouthMat);
+    talkArc.rotation.z = Math.PI;
+    mouthTalk.add(talkArc);
+    const talkFill = new THREE.Mesh(
+      new THREE.CircleGeometry(0.13, 20, Math.PI, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0xff6da8, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+    );
+    talkFill.position.y = -0.01;
+    mouthTalk.add(talkFill);
+    mouthTalk.position.set(0, 0.28, 0.89);
+    mouthTalk.visible = false;
+    root.add(mouthTalk);
     // Tiny flat mouth (thinking / listening / sleepy)
     const mouthFlat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.03), mouthMat);
     mouthFlat.position.set(0, 0.25, 0.89);
@@ -548,12 +557,10 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
 
       // Mouth variants
       mouth.visible = expr.mouth === "smile";
-      mouthO.visible = expr.mouth === "o";
+      mouthTalk.visible = expr.mouth === "o";
       mouthFlat.visible = expr.mouth === "flat";
-      const talking = state.mood === "speak" ? 0.85 + Math.sin(t * 11) * 0.28 : state.mood === "listen" ? 0.9 : 0.6;
-      if (mouthO.visible) {
-        const os = 0.9 + talking * 0.55;
-        mouthO.scale.set(smooth(mouthO.scale.x, os, 14, dt), smooth(mouthO.scale.y, os, 14, dt), 1);
+      if (mouthTalk.visible) {
+        mouthTalk.scale.set(1, smooth(mouthTalk.scale.y, 0.85 + (state.mood === "speak" ? 0.35 + Math.sin(t * 9) * 0.18 : 0.15), 14, dt), 1);
       }
       if (mouth.visible) {
         mouth.scale.set(smooth(mouth.scale.x, isJoy ? 1.22 : 1, 10, dt),

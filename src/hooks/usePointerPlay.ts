@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { pokePool, translate } from "../lib/i18n";
-import { speakText } from "../lib/speech";
+import { hasVoiceFor, speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 
 interface Props {
@@ -107,9 +107,16 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       setPokeLine(line);
       setPoked(true);
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setPoked(false), 900);
+      timer.current = window.setTimeout(() => { setPoked(false); setPokeLine(""); }, 5000);
       onPoke?.();
-      speakText(line, lang);
+      if (lang === "vi" && !hasVoiceFor("vi")) {
+        const viIdx = pokePool("vi").indexOf(line);
+        const enLine = pokePool("en")[viIdx] || translate("en", "poke.center");
+        setPokeLine(enLine);
+        speakText(enLine, "en");
+      } else {
+        speakText(line, lang);
+      }
       return;
     }
 

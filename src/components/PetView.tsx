@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, translate } from "../lib/i18n";
+import { hasVoiceFor, speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
-import { speakText } from "../lib/speech";
+import { useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
 import { BatteryIcon, MicIcon, RefreshIcon } from "./Icons";
@@ -100,13 +101,25 @@ export function PetView({
   device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint, onPreviewMood,
 }: Props) {
   const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
+  const [bubble, setBubble] = useState("");
   const sayHint = (line: string) => {
-    speakText(line, lang);
+    const viHints = hintPool("vi");
+    const idx = viHints.indexOf(line);
+    const speakEn = lang === "vi" && !hasVoiceFor("vi");
+    const spoken = speakEn ? (hintPool("en")[idx] || translate("en", `poke.center`)) : line;
+    setBubble(spoken);
+    speakLine(spoken, speakEn ? "en" : lang);
     onHint?.(line);
+    window.setTimeout(() => setBubble(""), 3500);
   };
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
       <section className="card" id="control" style={{ marginTop: 0 }}>
+          {(pokeLine || bubble) && (
+            <div className="bot-speech" id="bot-speech" role="status" aria-live="polite">
+              {pokeLine || bubble}
+            </div>
+          )}
         <div
           ref={stageRef}
           className={`bot-stage be-pet${poked ? " is-poked" : ""}`}
