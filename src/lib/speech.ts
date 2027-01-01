@@ -91,13 +91,13 @@ export function hasVoiceFor(lang: Lang): boolean {
 
 /** Speak with the matching voice when available, otherwise let the browser's
  *  language engine read the text with the right utterance.lang (never silent). */
-export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
-  if (!text || !("speechSynthesis" in window)) { onEnd?.(); return false; }
+export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
+  if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
   const synth = window.speechSynthesis;
   const trySpeak = (): boolean => {
     const voice = pickVoice(lang, text);
     if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-    return speakWith(voice, text, lang, onStart, onEnd);
+    return speakWith(voice, text, lang, onStart, onEnd, onDone);
   };
   const first = trySpeak();
   if (first) return true;
@@ -112,6 +112,7 @@ function speakWith(
   lang: Lang,
   onStart?: () => void,
   onEnd?: () => void,
+  onDone?: () => void,
 ): boolean {
   try {
     const synth = window.speechSynthesis;
@@ -123,7 +124,7 @@ function speakWith(
     utt.pitch = 1.08;
     utt.volume = 1;
     let done = false;
-    const finish = () => { if (!done) { done = true; onEnd?.(); } };
+    const finish = () => { if (!done) { done = true; onEnd?.(); onDone?.(); } };
     if (onStart) utt.onstart = onStart;
     utt.onend = finish;
     utt.onerror = finish;

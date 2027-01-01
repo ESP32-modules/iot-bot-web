@@ -3,7 +3,7 @@ import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, translate } from "../lib/i18n";
 import { speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
 import { BatteryIcon, MicIcon, RefreshIcon, SmileIcon } from "./Icons";
@@ -112,13 +112,45 @@ export function PetView({
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, [moodOpen]);
+  const bubbleTimer = useRef<number>(0);
+  const showBubble = useCallback((line: string, untilDone?: (done: () => void) => void) => {
+    window.clearTimeout(bubbleTimer.current);
+    setBubble(line);
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      bubbleTimer.current = window.setTimeout(() => setBubble(""), 900);
+    };
+    if (untilDone) untilDone(finish);
+    else finish();
+  }, []);
+  // Poke line: hold the bubble until speech actually finishes (no fixed 5s cutoff).
+  useEffect(() => {
+    if (!pokeLine) return;
+    window.clearTimeout(bubbleTimer.current);
+    let settled = false;
+    let poll = 0;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.clearInterval(poll);
+      bubbleTimer.current = window.setTimeout(() => setBubble(""), 900);
+    };
+    const startPoll = window.setTimeout(() => {
+      poll = window.setInterval(() => {
+        if (!window.speechSynthesis.speaking) finish();
+      }, 120);
+    }, 400);
+    const guard = window.setTimeout(finish, 15000);
+    return () => { window.clearTimeout(startPoll); window.clearInterval(poll); window.clearTimeout(guard); };
+  }, [pokeLine]);
+
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
-    setBubble(reply);
-    speakLine(reply, lang);
+    showBubble(reply, (done) => speakLine(reply, lang, undefined, undefined, done));
     onHint?.(line);
-    window.setTimeout(() => setBubble(""), 5000);
   };
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
