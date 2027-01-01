@@ -521,3 +521,6 @@ body .bot-screen.bot-screen[data-mood="speak"] .bot-mouth {
 .skill-chevron { flex: none; display: inline-flex; color: var(--muted); }
 .skill-chevron svg { width: 18px; height: 18px; }
 .skills-empty-icon svg { width: 26px; height: 26px; color: var(--accent); }
+/* Skills home: single glass surface, no outer card border */
+.skills-card { margin-top: 0; }
+.skills-card .skill-list { margin-top: 0; }

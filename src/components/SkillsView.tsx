@@ -124,7 +124,7 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
     <div className="tab-panel" data-panel="ky-nang" role="tabpanel">
       {!detail ? (
         <div className="skills-home" id="skills-home">
-          <section className="card" id="skills">
+          <section className="skills-card" id="skills">
             <ul className="skill-list" id="skill-list">
               {SKILLS.map(({ key, icon: Icon, detail: target }) => (
                 <li key={key}>
