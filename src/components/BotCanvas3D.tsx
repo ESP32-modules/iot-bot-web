@@ -245,9 +245,47 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       root.add(hubCap);
     }
 
-    // Face: expressive eyes, brows, cheeks and mouth on the OLED plane (z = 0.88)
-    const eyes: THREE.Mesh[] = [];
-    // Closed eyes for sleep only — soft downward curves, never the default look
+    // Face: glossy anime-style eyes with sparkle highlights, soft brows, cheeks and mouth
+    const eyes: THREE.Group[] = [];
+    const eyeWhiteMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4f9ff, emissive: 0x9fc4ff, emissiveIntensity: 0.6,
+      roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06,
+    });
+    const irisMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1b2b4a, emissive: 0x35588f, emissiveIntensity: 0.45,
+      roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04,
+    });
+    const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (const sx of [-1, 1]) {
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(sx * 0.56, 0.62, 0.88);
+
+      // Rounded oval sclera (flattened sphere, not a box)
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 18), eyeWhiteMat.clone());
+      sclera.scale.set(0.92, 1.04, 0.16);
+      eyeGroup.add(sclera);
+
+      // Dark glossy iris/pupil with a subtle highlight
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 16), irisMat.clone());
+      iris.scale.set(0.95, 1.0, 0.14);
+      iris.position.set(-sx * 0.02, -0.01, 0.045);
+      eyeGroup.add(iris);
+
+      // Big sparkle (upper-left) + tiny sparkle (lower-right)
+      const glintBig = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), glintMat);
+      glintBig.scale.set(1, 1, 0.3);
+      glintBig.position.set(-0.065, 0.062, 0.072);
+      eyeGroup.add(glintBig);
+      const glintSmall = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), glintMat);
+      glintSmall.scale.set(1, 1, 0.3);
+      glintSmall.position.set(0.06, -0.055, 0.072);
+      eyeGroup.add(glintSmall);
+
+      root.add(eyeGroup);
+      eyes.push(eyeGroup);
+    }
+
+    // Closed eyes for sleep only — soft curved lids
     const sleepEyes: THREE.Mesh[] = [];
     const closedMat = new THREE.MeshStandardMaterial({
       color: 0xeaf3ff, emissive: 0x9fc4ff, emissiveIntensity: 0.75, roughness: 0.25,
@@ -257,30 +295,26 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         new THREE.TorusGeometry(0.2, 0.032, 8, 16, Math.PI),
         closedMat,
       );
-      lid.rotation.z = Math.PI; // smile-shaped closed lids
+      lid.rotation.z = Math.PI;
       lid.position.set(sx * 0.56, 0.68, 0.89);
       lid.visible = false;
       root.add(lid);
       sleepEyes.push(lid);
     }
-    const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const pupils: THREE.Mesh[] = [];
-    for (const sx of [-1, 1]) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), pupilMat);
-      p.position.set(sx * 0.56 - 0.09, 0.76, 0.91);
-      root.add(p);
-      pupils.push(p);
-    }
+
+    // Soft rounded brow arcs instead of straight bars
     const browMat = new THREE.MeshStandardMaterial({
-      color: 0xffa6ca, emissive: 0xff8fbe, emissiveIntensity: 0.55, roughness: 0.4,
+      color: 0xffb8d6, emissive: 0xff8fbe, emissiveIntensity: 0.5, roughness: 0.4,
     });
     const brows: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.055, 0.03), browMat);
-      brow.position.set(sx * 0.56, 1.02, 0.89);
+      const brow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.028, 8, 16, Math.PI * 0.78), browMat);
+      brow.rotation.z = Math.PI * 0.11;
+      brow.position.set(sx * 0.56, 1.03, 0.89);
       root.add(brow);
       brows.push(brow);
     }
+
     const cheekMat = new THREE.MeshStandardMaterial({
       color: 0xff9ec4, emissive: 0xff6da8, emissiveIntensity: 0.35, roughness: 0.6,
     });
@@ -533,28 +567,29 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       for (const eye of eyes) {
         eye.visible = !sleeping;
         eye.scale.y = smooth(eye.scale.y, targetEyeScale, 20, dt);
-        const eMat = eye.material as THREE.MeshStandardMaterial;
+        const sclera = eye.children[0] as THREE.Mesh;
+        const eMat = sclera.material as THREE.MeshPhysicalMaterial;
         eMat.emissiveIntensity = smooth(
           eMat.emissiveIntensity,
-          state.mood === "listen" || state.mood === "speak" ? 1.3 : happy ? 1.15 : 0.85,
+          state.mood === "listen" || state.mood === "speak" ? 0.9 : happy ? 0.8 : 0.55,
           8, dt,
         );
-        const targetColor = (state.mood === "full" || state.mood === "charging") ? 0x7cf5b3 : 0xeaf3ff;
+        const targetColor = (state.mood === "full" || state.mood === "charging") ? 0xdcffec : 0xf4f9ff;
         eMat.color.lerp(tmpColor.setHex(targetColor), 1 - Math.exp(-8 * dt));
+        // Move iris + sparkles gently with gaze
+        for (let i = 1; i <= 3; i += 1) {
+          const part = eye.children[i];
+          const base = (part.userData.baseX ??= part.position.x) as number;
+          part.position.x = smooth(part.position.x, base + (state.gazeX * 0.045 + autoGazeX * 0.03 * idleFactor), 10, dt);
+          part.position.y = smooth(part.position.y, (part.userData.baseY ??= part.position.y) - (state.gazeY * 0.03 + autoGazeY * 0.02 * idleFactor), 10, dt);
+        }
       }
       // Brows: cheerful lift when happy, curious tilt when thinking, relaxed when asleep
       brows.forEach((b, i) => {
         const sx = i === 0 ? -1 : 1;
         b.position.y = smooth(b.position.y, isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
-        b.rotation.z = smooth(b.rotation.z, thinking ? -sx * 0.28 : isJoy ? sx * 0.14 : 0, 10, dt);
+        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
       });
-      for (const p of pupils) {
-        const baseX = (p.userData.baseX ??= p.position.x) as number;
-        p.visible = !sleeping;
-        p.position.x = smooth(p.position.x, baseX + (state.gazeX * 0.12 + autoGazeX * 0.08 * idleFactor), 12, dt);
-        p.position.y = smooth(p.position.y, 0.76 - state.gazeY * 0.05 - autoGazeY * 0.04 * idleFactor, 12, dt);
-      }
-
       // Mouth variants
       mouth.visible = expr.mouth === "smile";
       mouthTalk.visible = expr.mouth === "o";
