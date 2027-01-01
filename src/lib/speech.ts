@@ -28,7 +28,6 @@ interface QueueItem {
   onDone?: () => void;
 }
 const queue: QueueItem[] = [];
-let draining = false;
 let drainTimer = 0;
 
 function emitActivity(active: boolean): void {
@@ -152,28 +151,26 @@ export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?
 }
 
 function drainQueue(): void {
-  if (draining) return;
-  draining = true;
   window.clearTimeout(drainTimer);
+  const synth = window.speechSynthesis;
 
-  const step = () => {
-    const synth = window.speechSynthesis;
-    if (synth.speaking || synth.pending || speakingNow) {
-      drainTimer = window.setTimeout(step, 90);
-      return;
-    }
-    const item = queue.shift();
-    if (!item) { draining = false; return; }
-    // Quiet beat lets the audio sink settle between consecutive sentences.
-    drainTimer = window.setTimeout(() => {
-      draining = false;
-      speakNow(item);
-      // Keep a single drain loop alive until the queue empties, independent of
-      // whether onend fired synchronously during speakNow().
-      if (queue.length) drainQueue();
-    }, 100);
-  };
-  step();
+  // Engine still busy: poll until idle, then pick up the next queued item.
+  if (synth.speaking || synth.pending || speakingNow) {
+    drainTimer = window.setTimeout(drainQueue, 90);
+    return;
+  }
+  const item = queue.shift();
+  if (!item) return;
+
+  // Quiet beat lets the audio sink settle between consecutive sentences.
+  const gen = queueGen;
+  drainTimer = window.setTimeout(() => {
+    if (gen !== queueGen) return;
+    speakNow(item);
+    // Re-check after speakNow: if the engine rejected/finished immediately,
+    // pick up remaining items on the next beat.
+    drainTimer = window.setTimeout(drainQueue, 120);
+  }, 100);
 }
 
 function speakNow(item: QueueItem): void {
@@ -200,9 +197,7 @@ function speakNow(item: QueueItem): void {
     if (currentUtt === utt) currentUtt = null;
     emitActivity(false);
     if (gen === queueGen) { onEnd?.(); onDone?.(); }
-    // Retry drain twice: some engines emit onend before the engine reports idle.
-    window.setTimeout(drainQueue, 120);
-    window.setTimeout(drainQueue, 500);
+    window.setTimeout(drainQueue, 150);
   };
   utt.onstart = () => {
     if (done) return;
