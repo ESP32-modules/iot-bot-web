@@ -69,7 +69,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
     camera.position.set(0, 0.35, 9.2);
     camera.lookAt(0, 0.05, 0);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -89,8 +89,12 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
     warmFill.position.set(-2, -1, 4);
     scene.add(warmFill);
 
+    // Actor carries locomotion (walk left/right, stand up / sit down) while
+    // root keeps the user's orbit/gaze rotation untouched.
+    const actor = new THREE.Group();
+    scene.add(actor);
     const root = new THREE.Group();
-    scene.add(root);
+    actor.add(root);
 
     // Chassis — pink glossy rounded box with real depth (1.35 units)
     const shellMat = new THREE.MeshPhysicalMaterial({
@@ -557,6 +561,13 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
     let autoHeadY = 0, autoHeadZ = 0, autoGazeX = 0, autoGazeY = 0, autoBounce = 0;
     let doubleBlinkAt = -1;
 
+    // Game-like companion locomotion: patrol left/right, stand up & sit down.
+    let patrolDir = 1;
+    let patrolTarget = 0.9;
+    let patrolPhase: "stand" | "walk" | "sit" = "stand";
+    let nextPatrol = 2.2;
+    let gait = 0;
+
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
@@ -577,7 +588,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
       const isExhausted = state.mood === "exhausted";
       const isCharging = state.mood === "charging";
       const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : isCharging ? 0.15 : isExhausted ? 0.35 : 1;
-
+      const isJoy = state.mood === "happy" || state.mood === "cuddle" || state.poke > 0.35;
       // Autonomous leg motion: gentle alternating step in place, livelier when
       // happy/talking, resting when asleep / tired / recharging.
       const restingLegs = state.mood === "sleep" || state.mood === "empty"
@@ -586,23 +597,70 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
         : state.mood === "happy" || state.mood === "full" || state.mood === "angry" || state.talking
           ? 1.0 : 0.55;
       const legSpeed = state.mood === "angry" ? 6.5 : state.talking ? 4.8 : 3.2;
+
+
+      const breathe = Math.sin(t * (isCharging ? 1.0 : isExhausted ? 0.85 : 1.6)) * (isCharging ? 0.028 : isExhausted ? 0.055 : 0.035);
+
+      // Patrol state machine: stand → walk → sit/bob → walk back → stand …
+      const canMove = !restingLegs && idleFactor > 0.3;
+      if (canMove && t >= nextPatrol) {
+        if (patrolPhase === "stand") {
+          patrolPhase = "walk";
+          patrolDir = patrolTarget > 0 ? -1 : 1;
+          patrolTarget = patrolDir * (0.7 + Math.random() * 0.75);
+          nextPatrol = t + 2.6 + Math.random() * 1.8;
+        } else if (patrolPhase === "walk") {
+          patrolPhase = Math.random() < 0.55 ? "sit" : "stand";
+          nextPatrol = t + 1.1 + Math.random() * 1.4;
+        } else {
+          patrolPhase = "walk";
+          patrolDir = patrolTarget > 0 ? -1 : 1;
+          patrolTarget = patrolDir * (0.55 + Math.random() * 0.9);
+          nextPatrol = t + 2.4 + Math.random() * 1.6;
+        }
+      }
+      if (!canMove) {
+        patrolPhase = "sit";
+        patrolTarget = 0;
+        nextPatrol = t + 1.5;
+      }
+
+      const dx = patrolTarget - actor.position.x;
+      const walking = canMove && patrolPhase === "walk" && Math.abs(dx) > 0.06;
+      if (walking) {
+        actor.position.x = smooth(actor.position.x, patrolTarget, 2.6, dt);
+        gait += dt * (state.mood === "angry" ? 10 : 8.2);
+      } else {
+        gait += dt * 1.5;
+      }
+      // Sitting lowers the whole bot; a little spring on stand-up & poke.
+      const sitAmount = patrolPhase === "sit" && canMove ? 0.28 : restingLegs ? 0.42 : 0;
+      const stepBob = walking ? Math.abs(Math.sin(gait)) * 0.13 : 0;
+      const joyHop = isJoy ? Math.abs(Math.sin(t * 5.2)) * 0.12 : 0;
+      actor.position.y = smooth(actor.position.y, -sitAmount + stepBob + joyHop, 9, dt);
+
       legGroups.forEach((leg, i) => {
-        const phase = t * legSpeed + i * Math.PI;
-        const step = Math.sin(phase) * 0.16 * legLiveliness + state.poke * (i === 0 ? 0.12 : -0.12);
+        const phase = (walking ? gait : t * legSpeed * 0.6) + i * Math.PI;
+        const amp = walking ? 0.34 : 0.16 * legLiveliness;
+        const step = Math.sin(phase) * amp + state.poke * (i === 0 ? 0.12 : -0.12);
         leg.position.y = smooth(leg.position.y, -1.35 + Math.max(0, step) * 0.55, 12, dt);
         leg.rotation.x = smooth(leg.rotation.x, Math.cos(phase) * 0.13 * legLiveliness, 10, dt);
         leg.rotation.z = smooth(leg.rotation.z, Math.sin(phase) * 0.045 * legLiveliness, 10, dt);
         // Spin the hub around its own axle (local Y before the X tilt).
-      legHubs[i].rotation.order = "YXZ";
-      legHubs[i].rotation.y = smooth(legHubs[i].rotation.y, t * (restingLegs ? 0.08 : 1.2) * legLiveliness, 8, dt);
+        // Spin the hub around its own axle (local Y before the X tilt).
+        legHubs[i].rotation.order = "YXZ";
+        legHubs[i].rotation.y = smooth(legHubs[i].rotation.y, walking ? gait * 1.6 : t * (restingLegs ? 0.08 : 1.2) * legLiveliness, 8, dt);
       });
-      const breathe = Math.sin(t * (isCharging ? 1.0 : isExhausted ? 0.85 : 1.6)) * (isCharging ? 0.028 : isExhausted ? 0.055 : 0.035);
 
-      const targetY = state.orbitYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
+      // Turn toward walking direction, blended with user's orbit.
+      const walkYaw = walking ? patrolDir * 0.42 : 0;
+      const walkLean = walking ? -patrolDir * 0.08 : 0;
+
+      const targetY = state.orbitYaw + walkYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
       const targetX = state.orbitPitch - state.gazeY * 0.08 + autoHeadY * idleFactor;
       root.rotation.y = smooth(root.rotation.y, targetY, 9, dt);
-      root.rotation.x = smooth(root.rotation.x, targetX, 9, dt);
-      root.rotation.z = smooth(root.rotation.z, (state.mood === "cuddle" ? 0.12 : autoHeadZ * idleFactor) + Math.sin(t * 0.9) * 0.015, 8, dt);
+      root.rotation.x = smooth(root.rotation.x, targetX + (patrolPhase === "sit" ? 0.1 : 0), 9, dt);
+      root.rotation.z = smooth(root.rotation.z, (state.mood === "cuddle" ? 0.12 : autoHeadZ * idleFactor) + walkLean + Math.sin(t * 0.9) * 0.015, 8, dt);
       root.position.y = smooth(root.position.y, breathe + state.poke * 0.11 + autoBounce * idleFactor, 10, dt);
       const s = smooth(root.scale.x, 1 + state.poke * 0.05 + autoBounce * 0.12 * idleFactor, 12, dt);
       root.scale.set(s, s, s);
@@ -623,7 +681,6 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
       const cuddle = expr.eyes === "cuddle";
       const pout = state.mood === "pout";
       const exhausted = expr.eyes === "exhausted";
-      const isJoy = happy || cuddle || state.poke > 0.35;
 
       for (const lid of sleepEyes) lid.visible = sleeping || cuddle;
 
