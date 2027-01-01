@@ -443,7 +443,8 @@ body {
 }
 
 main {
-  flex: 1 1 auto;
+  width: 100%;
+  flex: 1 0 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -455,6 +456,11 @@ main {
 body nav.tab-bar {
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
+
+/* Cards always fill their tab panel, never shrink to content width */
+.tab-panel > .card,
+.tab-panel > .meter,
+.tab-panel > .bot-stage { width: 100%; }
 
 /* Popovers stay anchored to the fixed shell, not a scrolling document */
 .theme-menu,
