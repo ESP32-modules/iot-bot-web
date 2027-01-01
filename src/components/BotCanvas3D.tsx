@@ -231,20 +231,26 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
     const hubMat = new THREE.MeshPhysicalMaterial({
       color: 0xff8fbe, roughness: 0.24, metalness: 0.1, clearcoat: 0.9,
     });
+    const legGroups: THREE.Group[] = [];
+    const legHubs: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
+      const leg = new THREE.Group();
+      leg.position.set(sx * 1.17, -1.35, 0.28);
       const track = new THREE.Mesh(extruded(1.22, 1.05, 0.9, 0.28, 0.06), trackMat);
-      track.position.set(sx * 1.17, -1.35, 0.28);
-      root.add(track);
+      leg.add(track);
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 28), hubMat);
       hub.rotation.x = Math.PI / 2;
-      hub.position.set(sx * 1.17, -1.35, 0.8);
-      root.add(hub);
+      hub.position.set(0, 0, 0.52);
+      leg.add(hub);
       const hubCap = new THREE.Mesh(
         new THREE.SphereGeometry(0.11, 20, 16),
         new THREE.MeshStandardMaterial({ color: 0xfff4f8, roughness: 0.25 }),
       );
-      hubCap.position.set(sx * 1.17, -1.35, 0.88);
-      root.add(hubCap);
+      hubCap.position.set(0, 0, 0.60);
+      leg.add(hubCap);
+      root.add(leg);
+      legGroups.push(leg);
+      legHubs.push(hub);
     }
 
     // Face: glossy anime-style eyes with sparkle highlights, soft brows, cheeks and mouth
@@ -571,6 +577,25 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
       const isExhausted = state.mood === "exhausted";
       const isCharging = state.mood === "charging";
       const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : isCharging ? 0.15 : isExhausted ? 0.35 : 1;
+
+      // Autonomous leg motion: gentle alternating step in place, livelier when
+      // happy/talking, resting when asleep / tired / recharging.
+      const restingLegs = state.mood === "sleep" || state.mood === "empty"
+        || isCharging || isExhausted || state.mood === "cuddle";
+      const legLiveliness = restingLegs ? 0
+        : state.mood === "happy" || state.mood === "full" || state.mood === "angry" || state.talking
+          ? 1.0 : 0.55;
+      const legSpeed = state.mood === "angry" ? 6.5 : state.talking ? 4.8 : 3.2;
+      legGroups.forEach((leg, i) => {
+        const phase = t * legSpeed + i * Math.PI;
+        const step = Math.sin(phase) * 0.16 * legLiveliness + state.poke * (i === 0 ? 0.12 : -0.12);
+        leg.position.y = smooth(leg.position.y, -1.35 + Math.max(0, step) * 0.55, 12, dt);
+        leg.rotation.x = smooth(leg.rotation.x, Math.cos(phase) * 0.13 * legLiveliness, 10, dt);
+        leg.rotation.z = smooth(leg.rotation.z, Math.sin(phase) * 0.045 * legLiveliness, 10, dt);
+        // Spin the hub around its own axle (local Y before the X tilt).
+      legHubs[i].rotation.order = "YXZ";
+      legHubs[i].rotation.y = smooth(legHubs[i].rotation.y, t * (restingLegs ? 0.08 : 1.2) * legLiveliness, 8, dt);
+      });
       const breathe = Math.sin(t * (isCharging ? 1.0 : isExhausted ? 0.85 : 1.6)) * (isCharging ? 0.028 : isExhausted ? 0.055 : 0.035);
 
       const targetY = state.orbitYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
