@@ -3,7 +3,7 @@ import { deleteLanDevice, deleteSchedule, fetchLanDevices, listSchedules } from 
 import { DEMO_LAN_DEVICES, loadDemoLanDevices, loadDemoSchedules, saveDemoLanDevices, saveDemoSchedules } from "../lib/demo";
 import { translate } from "../lib/i18n";
 import type { LanDevice, Schedule } from "../lib/types";
-import { BrainIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, HomeIcon, MicIcon, MusicIcon, RefreshIcon, SmileIcon, SparkIcon } from "./Icons";
+import { BrainIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, HomeIcon, MicIcon, MusicIcon, RefreshIcon, SmileIcon } from "./Icons";
 import { ActionButton } from "./ActionButton";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -125,12 +125,6 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       {!detail ? (
         <div className="skills-home" id="skills-home">
           <section className="card" id="skills">
-            <div className="card-head">
-              <div className="card-head-text">
-                <h2><SparkIcon size={18} /><span>{t("skill")}</span></h2>
-                <p className="card-sub">{tr("skills.hint")}</p>
-              </div>
-            </div>
             <ul className="skill-list" id="skill-list">
               {SKILLS.map(({ key, icon: Icon, detail: target }) => (
                 <li key={key}>

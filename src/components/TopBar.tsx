@@ -18,6 +18,8 @@ interface Props {
   onActivateTab: (tab: TabId) => void;
   leading?: ReactNode;
   quickActions?: ReactNode;
+  pageTitle?: string;
+  pageSubtitle?: string;
 }
 
 const ALIASES: Record<string, TabId> = {
@@ -34,6 +36,7 @@ export function resolveTab(name: string): TabId {
 
 export function TopBar({
   online, lang, theme, t, onToggleLang, onPickTheme, activeTab, onActivateTab, leading, quickActions,
+  pageTitle, pageSubtitle,
 }: Props) {
   const [menu, setMenu] = useState<"theme" | "voice" | null>(null);
   const [voices, setVoices] = useState(() => listVoices(lang));
@@ -117,7 +120,10 @@ export function TopBar({
           </>
         ) : (
           <>
-            <span className="topbar-name" id="topbar-name">{t("tab.be")}</span>
+            <div className="topbar-page">
+              <span className="topbar-name" id="topbar-name">{pageTitle || t("tab.be")}</span>
+              {pageSubtitle && <span className="topbar-sub">{pageSubtitle}</span>}
+            </div>
             <span className={`badge ${online ? "badge-wifi" : "badge-offline"}`} id="mode-badge">
               {t(online ? "status.wifi" : "status.offline")}
             </span>

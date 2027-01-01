@@ -67,7 +67,12 @@ export default function App() {
         quickActions={activeTab === "be-cung"
           ? petQuickActions(device, conversation.listening, conversation.toggleMic)
           : undefined}
-      />      <main>
+        pageTitle={activeTab === "be-cung" ? undefined
+          : activeTab === "suc-khoe" ? t("health.title")
+          : t("skill")}
+        pageSubtitle={activeTab === "ky-nang" ? t("skills.hint") : undefined}
+      />
+      <main>
         <div hidden={activeTab !== "be-cung"}>
           <PetView
             device={device}

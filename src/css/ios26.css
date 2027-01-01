@@ -469,3 +469,21 @@ body nav.tab-bar {
 .settings-popover {
   position: fixed;
 }
+
+/* Unified page title in top bar — no duplicate heading inside tab cards */
+.topbar-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.topbar-page .topbar-name { max-width: none; }
+.topbar-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

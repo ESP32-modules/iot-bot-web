@@ -4,7 +4,7 @@ import { formatBytes } from "../lib/demo";
 import { translate } from "../lib/i18n";
 import type { BotDevice, UpdateInfo } from "../lib/types";
 import { ActionButton } from "./ActionButton";
-import { DownloadIcon, HeartIcon, SearchIcon, SparkIcon } from "./Icons";
+import { DownloadIcon, SearchIcon, SparkIcon } from "./Icons";
 
 interface Props {
   device: BotDevice | null;
@@ -131,11 +131,6 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
   return (
     <div className="tab-panel" data-panel="suc-khoe" role="tabpanel">
       <section className="card" id="health">
-        <div className="card-head">
-          <div className="card-head-text">
-            <h2><HeartIcon size={18} />{tr("health.title")}</h2>
-          </div>
-        </div>
         <div className="stage-side health-meters">
           <div className="meter">
             <div className="meter-head"><span>{t("battery")}</span><strong id="meter-battery-text">{device?.battery_pct != null ? `${device.battery_pct}%` : "?"}</strong></div>
