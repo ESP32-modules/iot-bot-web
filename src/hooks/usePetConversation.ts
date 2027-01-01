@@ -4,7 +4,21 @@ import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
-export const PREVIEW_MOODS: Mood[] = ["happy", "sleep", "think", "speak", "listen", "angry", "idle"];
+export const PREVIEW_MOODS: Mood[] = ["happy", "sleep", "think", "speak", "listen", "angry", "exhausted", "idle"];
+
+/** Base expression derived strictly from live device status. */
+export function statusMood(device: BotDevice | null, demo: boolean, online: boolean): Mood {
+  const pct = device?.battery_pct;
+  if (!device && !demo) return "sleep";
+  if (!online) return "offline";
+  if (device?.target_version) return "update";
+  if (pct != null) {
+    if (pct <= 5) return "exhausted";
+    if (pct <= 20) return "low";
+    if (pct >= 95) return "full";
+  }
+  return "happy";
+}
 
 export function usePetConversation(device: BotDevice | null, demo: boolean, online: boolean, lang: Lang = "vi") {
   const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
@@ -52,22 +66,36 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     window.setTimeout(() => setReacting(false), 500);
   }, [lang, setStageMood]);
 
-  // Idle mood derived from real device state, never overriding active conversation.
+  // Status-driven base expression: updates immediately when battery/connectivity changes.
   useEffect(() => {
     if (Date.now() < lockUntil.current) return;
-    let next: Mood = "happy";
-    if (!device && !demo) next = "sleep";
-    else if (!online) next = "offline";
-    else if (device?.target_version) next = "update";
-    else if ((device?.battery_pct ?? 100) === 0) next = "empty";
-    else if ((device?.battery_pct ?? 100) <= 20) next = "low";
-    else if ((device?.battery_pct ?? 100) >= 95) next = "full";
+    const next = statusMood(device, demo, online);
     setMood(next);
     setMoodLabel(next === "update"
       ? tr("pet.wait.update", { version: device?.target_version || "" })
       : moodCopy(lang, next));
     document.body.dataset.botMood = next;
   }, [device, demo, online, lang]);
+
+  // When status changes (e.g. battery drops to 5%), release any temporary mood lock
+  // so the exhausted expression takes over immediately.
+  useEffect(() => {
+    lockUntil.current = 0;
+    const next = statusMood(device, demo, online);
+    setMood(next);
+    setMoodLabel(next === "update"
+      ? tr("pet.wait.update", { version: device?.target_version || "" })
+      : moodCopy(lang, next));
+    document.body.dataset.botMood = next;
+  }, [device?.battery_pct, device?.target_version, online, demo]);
+
+  const restoreMood = useCallback(() => {
+    const next = statusMood(device, demo, online);
+    setStageMood(next, next === "update"
+      ? tr("pet.wait.update", { version: device?.target_version || "" })
+      : moodCopy(lang, next));
+    lockUntil.current = 0;
+  }, [device, demo, lang, online, setStageMood, tr]);
 
   const speak = useCallback((text: string) => {
     speakingRef.current = true;
@@ -78,7 +106,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
         setStageMood("listen", tr("mood.listen"));
         resumeListening();
       } else {
-        setStageMood("happy", tr("mood.happy"));
+        restoreMood();
       }
     };
     const ok = speakText(text, lang,
@@ -87,7 +115,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     if (!ok) {
       window.setTimeout(finish, 1400);
     }
-  }, [lang, pauseListening, resumeListening, setStageMood, tr]);
+  }, [lang, pauseListening, resumeListening, restoreMood, setStageMood, tr]);
 
   const askAI = useCallback(async (heard: string) => {
     if (!device?.uuid || demo) {
@@ -130,6 +158,8 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   handleSpokenRef.current = handleSpoken;
   const setStageMoodRef = useRef(setStageMood);
   setStageMoodRef.current = setStageMood;
+  const restoreMoodRef = useRef(restoreMood);
+  restoreMoodRef.current = restoreMood;
 
   useEffect(() => {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -186,7 +216,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
       if (!micOn) {
         wantListenRef.current = false;
         manualStopRef.current = false;
-        setStageMoodRef.current("happy", trRef.current("mood.happy"));
+        restoreMoodRef.current();
       }
     };
 
@@ -198,7 +228,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
         setListening(false);
         pauseListenRef.current = false;
         try { recognition.stop(); } catch { /* already stopped */ }
-        setStageMoodRef.current("happy", trRef.current("mood.happy"));
+        restoreMoodRef.current();
       } else {
         manualStopRef.current = false;
         wantListenRef.current = true;
@@ -225,8 +255,8 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
 
   const afterSpeak = useCallback(() => {
     if (wantListenRef.current && !manualStopRef.current) setStageMood("listen", tr("mood.listen"));
-    else setStageMood("happy", tr("mood.happy"));
-  }, [setStageMood, tr]);
+    else restoreMood();
+  }, [restoreMood, setStageMood, tr]);
 
   const poke = useCallback(() => {
     react();
@@ -246,7 +276,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
 
   const previewMood = useCallback((next: Mood) => {
     setStageMood(next, moodCopy(lang, next));
-    window.setTimeout(afterSpeak, 2600);
+    window.setTimeout(afterSpeak, 3200);
   }, [afterSpeak, lang, setStageMood]);
 
   return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint, previewMood,

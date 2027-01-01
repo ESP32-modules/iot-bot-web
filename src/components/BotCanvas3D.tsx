@@ -422,6 +422,16 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       soundRings.push(ring);
     }
 
+    // Exhausted: tiny sweat drop + droopy spark dimming
+    const sweatMat = new THREE.MeshStandardMaterial({
+      color: 0xa8d4ff, emissive: 0x6ea8ff, emissiveIntensity: 0.8, roughness: 0.2, transparent: true,
+    });
+    const sweat = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), sweatMat);
+    sweat.scale.set(0.7, 1.3, 0.6);
+    sweat.position.set(1.22, 1.05, 0.95);
+    sweat.visible = false;
+    root.add(sweat);
+
     // Angry puff clouds — two small round puffs rising beside the head
     const puffMat = new THREE.MeshStandardMaterial({
       color: 0xffb3b3, emissive: 0xff6b6b, emissiveIntensity: 0.7, roughness: 0.4, transparent: true,
@@ -484,7 +494,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     const smooth = (cur: number, target: number, rate: number, dt: number) =>
       cur + (target - cur) * (1 - Math.exp(-rate * dt));
     const tmpColor = new THREE.Color();
-    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think" | "angry"; mouth: "smile" | "o" | "flat" | "pout" }> = {
+    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think" | "angry" | "exhausted"; mouth: "smile" | "o" | "flat" | "pout" }> = {
       idle:     { eyes: "open",  mouth: "smile" },
       happy:    { eyes: "happy", mouth: "smile" },
       full:     { eyes: "happy", mouth: "smile" },
@@ -498,6 +508,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       update:   { eyes: "think", mouth: "o" },
       sleep:    { eyes: "sleep", mouth: "flat" },
       angry:    { eyes: "angry", mouth: "pout" },
+      exhausted:{ eyes: "exhausted", mouth: "flat" },
       offline:  { eyes: "open",  mouth: "smile" },
     };
     // Autonomous "living" micro-motion targets refreshed every few seconds
@@ -522,8 +533,9 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         autoBounce = Math.random() < 0.35 ? 0.08 : 0;
         if (Math.random() < 0.28) doubleBlinkAt = t + 0.35;
       }
-      const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : 1;
-      const breathe = Math.sin(t * 1.6) * 0.035;
+      const isExhausted = state.mood === "exhausted";
+      const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : isExhausted ? 0.35 : 1;
+      const breathe = Math.sin(t * (isExhausted ? 0.85 : 1.6)) * (isExhausted ? 0.055 : 0.035);
 
       const targetY = state.orbitYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
       const targetX = state.orbitPitch - state.gazeY * 0.08 + autoHeadY * idleFactor;
@@ -547,6 +559,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       const squint = state.poke > 0.45 && !sleeping && expr.eyes !== "think";
       const thinking = expr.eyes === "think";
       const angry = expr.eyes === "angry";
+      const exhausted = expr.eyes === "exhausted";
       const isJoy = happy || state.poke > 0.35;
 
       for (const lid of sleepEyes) lid.visible = sleeping;
@@ -560,7 +573,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       // Sleepy slow blink, otherwise always open
       if (sleeping) blink = 0.96 - 0.06 * Math.sin(t * 1.1);
       if (squint) blink *= 0.28;
-      const eyeH = sleeping ? 0.48 : angry ? 0.42 : thinking ? 0.36 : state.mood === "listen" ? 0.54 : happy ? 0.52 : 0.48;
+      const eyeH = sleeping ? 0.48 : exhausted ? 0.30 : angry ? 0.42 : thinking ? 0.36 : state.mood === "listen" ? 0.54 : happy ? 0.52 : 0.48;
       const targetEyeScale = (eyeH * blink) / 0.48;
       for (const eye of eyes) {
         eye.visible = !sleeping;
@@ -569,7 +582,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         const eMat = sclera.material as THREE.MeshPhysicalMaterial;
         eMat.emissiveIntensity = smooth(
           eMat.emissiveIntensity,
-          state.mood === "listen" || state.mood === "speak" ? 0.9 : happy ? 0.8 : 0.55,
+          exhausted ? 0.18 : state.mood === "listen" || state.mood === "speak" ? 0.9 : happy ? 0.8 : 0.55,
           8, dt,
         );
         const targetColor = (state.mood === "full" || state.mood === "charging") ? 0xdcffec : 0xf4f9ff;
@@ -585,8 +598,8 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       // Brows: cheerful lift when happy, curious tilt when thinking, relaxed when asleep
       brows.forEach((b, i) => {
         const sx = i === 0 ? -1 : 1;
-        b.position.y = smooth(b.position.y, angry ? 0.93 : isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
-        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
+        b.position.y = smooth(b.position.y, angry ? 0.93 : exhausted ? 0.90 : isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
+        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : exhausted ? -sx * 0.28 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
       });
       // Mouth variants
       mouth.visible = expr.mouth === "smile";
@@ -600,12 +613,17 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         mouth.scale.set(smooth(mouth.scale.x, isJoy ? 1.22 : 1, 10, dt),
                         smooth(mouth.scale.y, isJoy ? 1.15 : 1, 10, dt), 1);
       }
-      mouthMat.emissiveIntensity = smooth(mouthMat.emissiveIntensity, expr.mouth === "o" ? 0.9 : isJoy ? 0.75 : 0.45, 8, dt);
+      mouthMat.emissiveIntensity = smooth(mouthMat.emissiveIntensity, exhausted ? 0.12 : expr.mouth === "o" ? 0.9 : isJoy ? 0.75 : 0.45, 8, dt);
       for (const c of cheeks) c.visible = isJoy || angry || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
       for (const c of cheeks) {
         (c.material as THREE.MeshStandardMaterial).color.lerp(
           tmpColor.setHex(angry ? 0xff6b7a : 0xff9ec4), 1 - Math.exp(-10 * dt),
         );
+      }
+      sweat.visible = exhausted;
+      if (exhausted) {
+        sweat.position.y = 1.02 + Math.sin(t * 2.2) * 0.06;
+        sweatMat.opacity = 0.55 + 0.35 * Math.sin(t * 2.2);
       }
       puffs.forEach((p, i) => {
         p.visible = angry;

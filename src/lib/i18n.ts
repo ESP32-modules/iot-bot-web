@@ -40,9 +40,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Hôm nay bé muốn đi đâu cùng bạn? Bé sẵn sàng nè!",
       "Tí-tí... bé đang sạc cảm xúc, chờ một chút nha hehe!"
     ],
-    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "idle"],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "exhausted", "idle"],
     "mood.happy.short": "Vui", "mood.sleep.short": "Ngủ", "mood.think.short": "Nghĩ",
-    "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ", "mood.angry.short": "Giận",
+    "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ", "mood.angry.short": "Giận", "mood.exhausted.short": "Kiệt sức",
     "hint.replies": [
       "Hôm nay mình thức dậy, nắng rất đẹp, mình nghe nhạc rồi đợi bạn bấm vào nè. Còn bạn, hôm nay có vui không?",
       "Lạ lắm nè... mình hát nha: Tít tít tí, bé cưng xinh, hôm nay lại thêm một nụ cười~ Hehe, được không?",
@@ -86,7 +86,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.charging": "Đang sạc", "mood.think": "Em đang nghĩ…",
     "mood.listen": "Em đang lắng nghe…", "mood.speak": "Đang nói…",
     "mood.schedule": "Đã đặt lịch", "mood.update": "Đang cập nhật",
-    "mood.sleep": "Đang ngủ", "mood.angry": "Bé đang bĩu môi…", "mood.offline": "Đang chờ nối Wi-Fi",
+    "mood.sleep": "Đang ngủ", "mood.angry": "Bé đang bĩu môi…", "mood.exhausted": "Bé kiệt sức rồi… cần sạc nha", "mood.offline": "Đang chờ nối Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Đã kết nối Wi-Fi",
     "wifi.connect": "Kết nối Wi-Fi",
     "conn.wifi": "Đã kết nối Wi-Fi", "conn.offline": "Kết nối Wi-Fi",
@@ -151,9 +151,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Where should we go today? I'm ready whenever you are!",
       "Bzzzt... recharging my feelings, one moment hehe!"
     ],
-    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "idle"],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "exhausted", "idle"],
     "mood.happy.short": "Happy", "mood.sleep.short": "Sleep", "mood.think.short": "Think",
-    "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle", "mood.angry.short": "Angry",
+    "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle", "mood.angry.short": "Angry", "mood.exhausted.short": "Exhausted",
     "hint.replies": [
       "Today I woke up to lovely sunshine, listened to music and waited for you to tap me. How was your day?",
       "Here goes: Tee tee tee, little bot so bright, another smile today feels just right~ Hehe, how was that?",
@@ -197,7 +197,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.charging": "Charging", "mood.think": "Thinking…",
     "mood.listen": "Listening…", "mood.speak": "Speaking…",
     "mood.schedule": "Scheduled", "mood.update": "Updating",
-    "mood.sleep": "Sleeping", "mood.angry": "Pouting…", "mood.offline": "Waiting for Wi-Fi",
+    "mood.sleep": "Sleeping", "mood.angry": "Pouting…", "mood.exhausted": "Exhausted… needs a charge", "mood.offline": "Waiting for Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Wi-Fi connected",
     "wifi.connect": "Connect Wi-Fi",
     "conn.wifi": "Wi-Fi connected", "conn.offline": "Connect Wi-Fi",
