@@ -17,6 +17,26 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   const sessionId = useRef("");
   const queue = useRef<Promise<void>>(Promise.resolve());
   const lockUntil = useRef(0);
+  const wantListenRef = useRef(false);
+  const manualStopRef = useRef(false);
+  const pauseListenRef = useRef(false);
+  const recognitionRef = useRef<any>(null);
+  const speakingRef = useRef(false);
+
+  // Pause recognition only while the bot speaks (so it doesn't hear itself),
+  // then resume automatically — the mic stays ON the whole time.
+  const pauseListening = useCallback(() => {
+    pauseListenRef.current = true;
+    if (wantListenRef.current && !manualStopRef.current) {
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+    }
+  }, []);
+  const resumeListening = useCallback(() => {
+    pauseListenRef.current = false;
+    if (wantListenRef.current && !manualStopRef.current) {
+      try { recognitionRef.current?.start(); } catch { /* ignore */ }
+    }
+  }, []);
 
   const setStageMood = useCallback((next: Mood, label?: string) => {
     lockUntil.current = Date.now() + 15000;
@@ -49,10 +69,24 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [device, demo, online, lang]);
 
   const speak = useCallback((text: string) => {
-    speakText(text, lang,
+    speakingRef.current = true;
+    pauseListening();
+    const finish = () => {
+      speakingRef.current = false;
+      if (wantListenRef.current && !manualStopRef.current) {
+        setStageMood("listen", tr("mood.listen"));
+        resumeListening();
+      } else {
+        setStageMood("happy", tr("mood.happy"));
+      }
+    };
+    const ok = speakText(text, lang,
       () => setStageMood("speak", tr("mood.speak")),
-      () => setStageMood("happy", tr("mood.happy")));
-  }, [lang, setStageMood, tr]);
+      finish);
+    if (!ok) {
+      window.setTimeout(finish, 1400);
+    }
+  }, [lang, pauseListening, resumeListening, setStageMood, tr]);
 
   const askAI = useCallback(async (heard: string) => {
     if (!device?.uuid || demo) {
@@ -88,10 +122,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [askAI]);
 
   // One recognition instance for the whole session.
-  // wantListeningRef + manualStopRef stop the automatic restart loop completely.
-  const recognitionRef = useRef<any>(null);
-  const wantListeningRef = useRef(false);
-  const manualStopRef = useRef(false);
+  // wantListenRef + manualStopRef control the mic; pauseListenRef only pauses while speaking.
   const trRef = useRef(tr);
   trRef.current = tr;
   const handleSpokenRef = useRef(handleSpoken);
@@ -133,7 +164,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     };
     recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        wantListeningRef.current = false;
+        wantListenRef.current = false;
         manualStopRef.current = true;
         setListening(false);
         setMicError(trRef.current("pet.mic.denied"));
@@ -145,29 +176,34 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
       }
     };
     recognition.onend = () => {
-      setListening(false);
-      // Auto-restart ONLY while the user wants to listen and did not manually stop.
-      if (wantListeningRef.current && !manualStopRef.current) {
+      const micOn = wantListenRef.current && !manualStopRef.current;
+      setListening(micOn && !pauseListenRef.current);
+      // Restart while the mic is ON, except during the brief speaking pause.
+      if (micOn && !pauseListenRef.current) {
         try { recognition.start(); return; } catch { /* fall through */ }
       }
-      wantListeningRef.current = false;
-      manualStopRef.current = false;
-      setStageMoodRef.current("happy", trRef.current("mood.happy"));
+      if (!micOn) {
+        wantListenRef.current = false;
+        manualStopRef.current = false;
+        setStageMoodRef.current("happy", trRef.current("mood.happy"));
+      }
     };
 
     const toggle = () => {
-      if (wantListeningRef.current) {
+      if (wantListenRef.current) {
         // Turning OFF: set both flags BEFORE stop() so onend never restarts.
-        wantListeningRef.current = false;
+        wantListenRef.current = false;
         manualStopRef.current = true;
         setListening(false);
+        pauseListenRef.current = false;
         try { recognition.stop(); } catch { /* already stopped */ }
         setStageMoodRef.current("happy", trRef.current("mood.happy"));
       } else {
         manualStopRef.current = false;
-        wantListeningRef.current = true;
+        wantListenRef.current = true;
+        setStageMoodRef.current("listen", trRef.current("mood.listen"));
         try { recognition.start(); } catch {
-          wantListeningRef.current = false;
+          wantListenRef.current = false;
           setMicError(trRef.current("pet.mic.busy"));
         }
       }
@@ -175,7 +211,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     window.addEventListener("iotBotToggleMic", toggle);
     return () => {
       window.removeEventListener("iotBotToggleMic", toggle);
-      wantListeningRef.current = false;
+      wantListenRef.current = false;
       manualStopRef.current = true;
       try { recognition.abort?.(); } catch { /* ignore */ }
       recognitionRef.current = null;
@@ -186,21 +222,26 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     if (recognitionRef.current) recognitionRef.current.lang = lang === "en" ? "en-US" : "vi-VN";
   }, [lang]);
 
+  const afterSpeak = useCallback(() => {
+    if (wantListenRef.current && !manualStopRef.current) setStageMood("listen", tr("mood.listen"));
+    else setStageMood("happy", tr("mood.happy"));
+  }, [setStageMood, tr]);
+
   const poke = useCallback(() => {
     react();
     setStageMood("speak", tr("mood.speak"));
-    window.setTimeout(() => setStageMood("happy", tr("mood.happy")), 1100);
-  }, [react, setStageMood, tr]);
+    window.setTimeout(afterSpeak, 1100);
+  }, [afterSpeak, react, setStageMood, tr]);
 
   const handleHint = useCallback((text: string) => {
     react();
     setStageMood("speak", tr("mood.speak"));
-    window.setTimeout(() => setStageMood("happy", tr("mood.happy")), 1400);
+    window.setTimeout(afterSpeak, 1400);
     if (device?.uuid && !demo) {
       setTranscript(`“${text}”`);
       queue.current = queue.current.then(() => askAI(text)).catch(() => {});
     }
-  }, [askAI, demo, device, react, setStageMood, tr]);
+  }, [afterSpeak, askAI, demo, device, react, setStageMood, tr]);
 
   return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };

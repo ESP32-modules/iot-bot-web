@@ -1,0 +1,19 @@
+---
+description: React + Vite + TypeScript structure, style rules and PWA constraints for plugin-bot
+globs: **/*.{ts,tsx,css,html}
+alwaysApply: false
+---
+
+# Plugin-Bot — Structure & Style
+
+- Follow `PLAN.md` and `STRUCTURE.md` in this repo before adding files: plan/structure first, code second.
+- Stack chốt: **React 19 + TypeScript + Vite + Three.js** — không quay lại HTML tĩnh/ESM thuần. Mọi màn hình là component trong `src/components/`, mọi state dùng hook trong `src/hooks/`, mọi lời gọi Hub nằm ở `src/lib/hub-api.ts`.
+- Thin entry: `src/main.tsx` chỉ mount `<App />`. `src/App.tsx` chỉ điều phối tab/router và props; không nhét logic nghiệp vụ hay fetch trực tiếp vào component.
+- Copy: **mọi chuỗi UI nằm trong `src/lib/i18n.ts`** (VI + EN), không hardcode text trong TSX. Status badge chỉ 1 trạng thái ngắn (`Offline`, `Wi-Fi connected`, `Ready`), không lộ URL/host/debug string.
+- Icons: inline SVG thống nhất trong `src/components/Icons.tsx`, `stroke="currentColor"`, không emoji làm icon chrome. Tuân thủ `rules/ui-design.mdc` (Liquid Glass tokens trong `src/css/tokens.css`, `.card-head` title trái / actions phải, touch target ≥44px).
+- CSS layers: `tokens.css` → `base.css` → `components.css` → `glass-controls.css` / `emotion.css` / `pet.css` / `ios26.css`. Không hard-code màu/shadow trong component CSS; dùng biến token.
+- Secrets: **không** DeepSeek key, **không** `device_token` gốc, không gọi thẳng ESP32. Mọi lệnh đi qua `cloud-hub` REST/WS theo `device_uuid`; web chỉ lưu `hubApiBase` trong localStorage.
+- PWA: `public/manifest.webmanifest` + `public/sw.js`. Cache app-shell, **không cache Hub API/dữ liệu riêng**; bump `CACHE_VERSION` mỗi lần đổi static (kèm `?v=N` nếu cần) để điện thoại không dính cache cũ.
+- Offline/AP: khi bot bật AP (`192.168.4.1`), phone mất Internet → trang cấu hình Wi-Fi phải do **firmware phục vụ** hoặc PWA đã cài sẵn offline. `plugin-bot` sở hữu màn hình "Đổi Wi-Fi / Mạng đã lưu" khi bot online qua Hub, nút Add to Home Screen và hướng dẫn vào SoftAP.
+- Kiểm tra trước commit: `npm run build` (`tsc --noEmit && vite build`) xanh, không trùng/thiếu i18n key, mobile 393×852 không horizontal overflow, mọi theme đọc được.
+- Cập nhật `PLAN.md`, `STRUCTURE.md` và `backlog/plugin-bot.md` khi thêm tính năng.

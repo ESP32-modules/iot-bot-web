@@ -83,9 +83,9 @@ export function petQuickActions(
         type="button"
         className={`voice-mic top-mic${listening ? " is-listening" : " is-muted"}`}
         id="voice-btn"
-        aria-label={listening ? "Tắt micro" : "Bật micro để trò chuyện với robot"}
+        aria-label={listening ? "Tắt micro" : "Bật micro để lắng nghe robot"}
         aria-pressed={listening}
-        title="Micro — bấm để mở/tắt"
+        title="Micro — bật để lắng nghe, bé vẫn nói bình thường"
         onClick={onToggleMic}
       >
         <MicIcon size={18} />
