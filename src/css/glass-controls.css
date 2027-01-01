@@ -120,3 +120,10 @@
   pointer-events: none;
 }
 .bot-canvas-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+
+.bot-stage-spin {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+}

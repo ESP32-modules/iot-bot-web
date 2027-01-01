@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
+import { translate } from "../lib/i18n";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
-import { BatteryIcon, MicIcon } from "./Icons";
+import { BatteryIcon, MicIcon, RefreshIcon } from "./Icons";
+import { ActionButton } from "./ActionButton";
 
 interface Props {
   device: BotDevice | null;
@@ -93,7 +95,7 @@ export function petQuickActions(
 export function PetView({
   device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke,
 }: Props) {
-  const { stageRef, gaze, poked, pokeLine, handlers } = usePointerPlay({ lang, onPoke });
+  const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
       <section className="card" id="control" style={{ marginTop: 0 }}>
@@ -110,7 +112,14 @@ export function PetView({
             gazeY={gaze.y}
             poked={poked}
             reacting={reacting}
+            orbitYaw={orbit.yaw}
+            orbitPitch={orbit.pitch}
           />
+          <div className="bot-stage-spin">
+            <ActionButton small icon={<RefreshIcon size={15} />} onClick={spin}>
+              {translate(lang, "spin")}
+            </ActionButton>
+          </div>
           <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
         </div>
 

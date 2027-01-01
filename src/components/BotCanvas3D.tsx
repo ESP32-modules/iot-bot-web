@@ -8,6 +8,8 @@ interface Props {
   gazeY: number; // -1..1
   poked: boolean;
   reacting: boolean;
+  orbitYaw: number;
+  orbitPitch: number;
 }
 
 /** Rounded box silhouette via extruded rounded rectangle. */
@@ -46,12 +48,13 @@ const COLORS: Record<string, { bg: number; accent: number; warm: number; ink: nu
   midnight: { bg: 0x070b16, accent: 0x6ea8ff, warm: 0xff8fbe, ink: 0xe8efff },
 };
 
-export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting }: Props) {
+export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orbitPitch }: Props) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<{
     setMood: (m: Mood) => void;
     setGaze: (x: number, y: number) => void;
     setPoke: (p: boolean) => void;
+    setOrbit: (yaw: number, pitch: number) => void;
     setTheme: (name: string) => void;
   } | null>(null);
 
@@ -229,6 +232,8 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting }: Props) {
       mood: "offline" as Mood,
       gazeX: 0, gazeY: 0,
       poke: 0, react: 0,
+      orbitYaw: 0, orbitPitch: 0,
+      yaw: 0, pitch: 0,
       theme: "midnight",
     };
 
@@ -236,6 +241,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting }: Props) {
       setMood: (m) => { state.mood = m; },
       setGaze: (x, y) => { state.gazeX = x; state.gazeY = y; },
       setPoke: (p) => { if (p) state.poke = 1; },
+      setOrbit: (yaw, pitch) => { state.orbitYaw = yaw; state.orbitPitch = pitch; },
       setTheme: (name) => {
         state.theme = name;
         const c = COLORS[name] || COLORS.midnight;
@@ -264,10 +270,10 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting }: Props) {
       const t = clock.getElapsedTime();
       state.poke *= 0.90;
       const breathe = Math.sin(t * 1.8) * 0.035;
-      const targetY = state.gazeX * 0.38;
-      const targetX = -state.gazeY * 0.14;
-      root.rotation.y += (targetY - root.rotation.y) * 0.09;
-      root.rotation.x += (targetX - root.rotation.x) * 0.09;
+      const targetY = state.orbitYaw + state.gazeX * 0.16;
+      const targetX = state.orbitPitch - state.gazeY * 0.08;
+      root.rotation.y += (targetY - root.rotation.y) * 0.16;
+      root.rotation.x += (targetX - root.rotation.x) * 0.16;
       root.position.y = breathe + state.poke * 0.12;
       const s = 1 + state.poke * 0.06;
       root.scale.set(s, s, s);
@@ -310,6 +316,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting }: Props) {
   useEffect(() => { apiRef.current?.setMood(mood); }, [mood]);
   useEffect(() => { apiRef.current?.setGaze(gazeX, gazeY); }, [gazeX, gazeY]);
   useEffect(() => { apiRef.current?.setPoke(poked); }, [poked, reacting]);
+  useEffect(() => { apiRef.current?.setOrbit(orbitYaw, orbitPitch); }, [orbitYaw, orbitPitch]);
   useEffect(() => {
     const name = document.documentElement.dataset.theme || "midnight";
     apiRef.current?.setTheme(name);
