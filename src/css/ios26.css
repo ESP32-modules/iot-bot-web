@@ -1,0 +1,369 @@
+/* iOS 26 Liquid Glass — unified surface language for all 5 presets.
+   Loaded after components.css; every color/shadow comes from tokens.css. */
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* Ambient glow behind content */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(480px 320px at 16% 6%, var(--glow-1), transparent 66%),
+    radial-gradient(520px 360px at 88% 92%, var(--glow-2), transparent 66%);
+}
+
+header, main { position: relative; z-index: 1; }
+
+/* Top bar: thin, quiet, no text truncation */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 52px;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--stroke-soft);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.topbar .hub-status { display: none; }
+.topbar-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+.topbar-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.topbar:not(.topbar-rich) .badge { margin-left: auto; }
+.topbar-rich { padding: 8px 12px; gap: 10px; min-height: 60px; }
+.topbar-leading { min-width: 0; flex: 1; display: flex; align-items: center; }
+.topbar-leading .be-head { width: 100%; flex: 1; }
+.topbar-rich .be-pinbar { gap: 6px; }
+
+/* Glass surfaces */
+.card,
+.device-card,
+.plugin-card,
+.mini-row,
+.meter,
+.bot-stage,
+.log-panel,
+.alert {
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius);
+}
+
+.card { padding: 18px; }
+.card h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink-strong); }
+.card h3 { font-size: 15px; color: var(--ink-strong); }
+.card .muted, .muted { color: var(--secondary); }
+.result-line { color: var(--secondary); }
+
+/* Inputs */
+input, select {
+  background: var(--surface-3);
+  color: var(--ink);
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius-sm);
+  min-height: 46px;
+  padding: 0 13px;
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+input::placeholder { color: var(--muted); }
+select option { color: #111; background: #fff; }
+code {
+  background: var(--surface-3);
+  border: 1px solid var(--stroke-soft);
+  color: var(--ink);
+  border-radius: 7px;
+}
+
+/* Buttons — one shared Liquid Glass recipe across all variants */
+button { border-radius: 999px; }
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  color: var(--ink-strong);
+  font-weight: 600;
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-danger:hover { background: var(--surface-3); }
+.btn-primary:disabled { opacity: 0.55; box-shadow: none; }
+.btn-danger { color: var(--danger); }
+a, .btn-linklike { color: var(--ink); text-decoration: underline; text-decoration-color: var(--stroke); }
+
+.pill {
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  color: var(--secondary);
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 3px 10px;
+}
+.pill.on, .pill.core {
+  background: var(--green-tint);
+  color: var(--accent-2);
+  border-color: var(--green-line);
+}
+.badge-live { background: var(--green-tint); color: var(--accent-2); }
+.badge-demo { background: var(--yellow-tint); color: var(--muted); }
+
+.switch-track {
+  width: 51px;
+  height: 31px;
+  background: var(--switch-off);
+  border: none;
+}
+.switch-track::after {
+  width: 27px;
+  height: 27px;
+  top: 2px;
+  left: 2px;
+  background: var(--switch-knob);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.20);
+}
+.switch input:checked + .switch-track { background: var(--accent-2); border: none; }
+.switch input:checked + .switch-track::after { transform: translateX(20px); }
+
+.plugin-icon {
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+}
+.plugin-settings { border-top: 1px solid var(--stroke-soft); }
+.plugin-settings summary, details summary { color: var(--ink); }
+
+/* Floating glass tab bar — 3 equal items */
+body nav.tab-bar {
+  position: fixed;
+  top: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: min(560px, calc(100% - 20px));
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px;
+  border-radius: 28px;
+  overflow: visible;
+  background: var(--bar-bg);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow-bar), inset 0 1px 0 var(--highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  z-index: 60;
+}
+body .tab-btn {
+  min-width: 0;
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+body .tab-btn .tab-icon { font-size: 20px; line-height: 1; filter: grayscale(0.25); }
+body .tab-btn .tab-label { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+body .tab-btn.is-active {
+  background: var(--surface-2);
+  color: var(--ink-strong);
+  box-shadow: 0 2px 10px var(--shadow), inset 0 1px 0 var(--highlight), inset 0 -1px 0 var(--stroke-soft);
+  border: 1px solid var(--stroke);
+}
+body .tab-btn.is-active .tab-icon { filter: none; }
+body .tab-btn.is-active .tab-label { font-weight: 800; }
+body .tab-btn:active { transform: scale(0.95); }
+
+main { padding-bottom: calc(var(--tabbar-h) + 48px); }
+
+/* Compact skill tiles: 2 columns on mobile */
+body .plugin-grid,
+body .device-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  body .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+}
+@media (min-width: 761px) {
+  body .plugin-grid,
+  body .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+body .card,
+body .plugin-card,
+body .device-card,
+body .plugin-toolbar > *,
+body .form-field { min-width: 0; }
+body .plugin-card,
+body .device-card { overflow-wrap: anywhere; }
+body input, body select { max-width: 100%; min-width: 0; }
+
+/* Top-bar controls */
+body .theme-toggle,
+body .lang-toggle {
+  flex: none;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+body .theme-toggle { width: 36px; }
+body .theme-toggle .ui-icon,
+body .tab-btn .ui-icon,
+body h2 .ui-icon,
+body h3 .ui-icon,
+body .btn .ui-icon { display: inline-block; vertical-align: middle; flex: none; }
+body h2 .ui-icon, body h3 .ui-icon { margin-right: 7px; color: var(--accent); }
+body .lang-toggle { min-width: 38px; }
+
+/* Backdrop scrim: separates the open theme popover from page content */
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(4, 8, 20, 0.28);
+}
+.menu-scrim[hidden] { display: none; }
+
+/* Preset picker popover */
+.theme-menu {
+  position: fixed;
+  top: 58px;
+  right: 12px;
+  width: 186px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--menu-bg);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow-bar), inset 0 1px 0 var(--highlight);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  z-index: 200;
+  display: grid;
+  gap: 2px;
+}
+.theme-menu[hidden] { display: none; }
+.theme-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.theme-menu button .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--stroke); flex: none; }
+.theme-menu button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
+.theme-menu button.is-active::after { content: "✓"; margin-left: auto; color: var(--ink); font-weight: 800; }
+
+/* Card header pattern: title/subtitle left, actions right */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-head-text { min-width: 0; flex: 1 1 150px; }
+.card-head-text h2 { margin: 0; display: flex; align-items: center; }
+.card-sub,
+.card-head-text .muted,
+.card-head-text .ota-status {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+.card-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-actions .btn-small { min-height: 36px; padding: 0 14px; font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 360px) {
+  .card-head { flex-direction: column; align-items: stretch; }
+  .card-actions { justify-content: flex-end; }
+}
+
+/* Lucide icon polish: consistent 24x24 grid, crisp strokes, calm color */
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  shape-rendering: geometricPrecision;
+}
+.plugin-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex: none;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--stroke);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+.plugin-icon svg { width: 20px; height: 20px; stroke-width: 2; }
+.skills-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--stroke);
+}

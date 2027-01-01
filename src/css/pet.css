@@ -1,0 +1,533 @@
+/* Pet v2 — refined glass pin, calm mic button, 2D/3D depth, and emotion states.
+   Loaded last; all colors come from tokens.css. */
+
+/* Pin: slim glass capsule, % outside the bar, no chunky box */
+body .be-pinbar { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+body .pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px 0 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  box-shadow: inset 0 1px 0 var(--highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--secondary);
+}
+body .pin-glyph { flex: none; opacity: 0.85; }
+body .pin-track {
+  display: block;
+  width: 46px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--stroke-soft);
+  overflow: hidden;
+  position: relative;
+}
+body .pin-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-2), color-mix(in srgb, var(--accent-2) 60%, #ffffff));
+  transition: width 0.5s ease, background 0.3s ease;
+}
+body .pin-pill.is-low .pin-fill,
+body .pin-fill.low { background: linear-gradient(90deg, #f5a623, #ffd166); }
+body .pin-pill.is-crit .pin-fill,
+body .pin-fill.crit { background: linear-gradient(90deg, var(--danger), #ff9a8b); }
+body .pin-pill strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+  min-width: 26px;
+  text-align: right;
+}
+body .be-battery-shell, body .be-battery { display: none; }
+
+/* Mic: quiet liquid-glass circle, no grey plastic look */
+body .voice-mic.top-mic {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--secondary);
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  box-shadow: inset 0 1px 0 var(--highlight), 0 3px 10px var(--shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: color .2s ease, transform .15s ease, box-shadow .2s ease;
+}
+body .voice-mic.top-mic .ui-icon { display: block; }
+body .voice-mic.top-mic:active { transform: scale(0.93); }
+body .voice-mic.top-mic.is-listening {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft), inset 0 1px 0 var(--highlight);
+  animation: none;
+}
+
+/* Skills tab: quiet iOS-style settings list */
+body .bot-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 12px 14px;
+  min-height: 344px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 900px;
+  background:
+    radial-gradient(280px 200px at 50% 32%, var(--glow-1), transparent 72%),
+    radial-gradient(240px 130px at 50% 96%, var(--glow-2), transparent 70%),
+    linear-gradient(180deg, var(--surface-3) 0%, var(--surface-3) 62%, color-mix(in srgb, var(--surface-3) 72%, #000000) 100%);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+/* Floor line gives the robot real ground contact and perspective */
+body .bot-stage::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 68%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--stroke) 18%, var(--stroke) 82%, transparent);
+  opacity: .7;
+}
+body .bot-body {
+  position: relative;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.22,.9,.3,1);
+}
+
+/* Chassis: pink + cream rounded tank shell, sculpted with top light + side falloff */
+body .bot-chassis {
+  position: relative;
+  width: 196px;
+  height: 162px;
+  margin-top: 12px;
+  border-radius: 38px 38px 30px 30px;
+  background:
+    radial-gradient(95% 65% at 28% 6%, rgba(255,255,255,.95), transparent 55%),
+    linear-gradient(112deg, #ffd0e2 0%, #ff9ec4 32%, #f37eae 68%, #cf5a91 100%);
+  border: 2px solid rgba(255,255,255,.95);
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, .34),
+    0 8px 0 #d76b9e,
+    0 10px 0 #b95084,
+    inset 0 3px 0 rgba(255,255,255,.9),
+    inset 8px 0 14px rgba(255,255,255,.25),
+    inset -12px 0 20px rgba(140, 40, 90, .35),
+    inset 0 -10px 16px rgba(140, 40, 90, .28);
+  transform: translateZ(18px);
+}
+/* Soft side rim highlights read as rounded plastic thickness */
+body .bot-chassis::before,
+body .bot-chassis::after {
+  content: "";
+  position: absolute;
+  top: 30px; bottom: 24px;
+  width: 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+body .bot-chassis::before { left: 4px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.08)); }
+body .bot-chassis::after { right: 4px; background: linear-gradient(180deg, rgba(150,50,100,.28), rgba(110,30,75,.45)); }
+
+/* Two triangular pink ears on top of the shell */
+body .bot-ears {
+  position: absolute;
+  top: -24px;
+  left: 20px;
+  right: 20px;
+  height: 42px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 0;
+}
+body .bot-ears .ear {
+  display: block;
+  width: 46px;
+  height: 42px;
+  background: linear-gradient(150deg, #ffd5e6, #ff9ec4 60%, #e878ab);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.6);
+}
+body .bot-ears .ear::after {
+  content: "";
+  position: absolute;
+  left: 36%; right: 36%; bottom: 6px; top: 34%;
+  background: #fff1f6;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+body .bot-ears .ear-left { transform: rotate(-8deg); }
+body .bot-ears .ear-right { transform: rotate(8deg); }
+
+/* Top cream cap + side panels give the box real 3D volume */
+body .bot-top {
+  position: absolute;
+  top: 7px; left: 14px; right: 14px;
+  height: 32px;
+  border-radius: 26px 26px 14px 14px;
+  background: linear-gradient(180deg, #ffffff, #eef1f8);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 6px rgba(160,120,145,.18), 0 3px 6px rgba(160,50,100,.24);
+  z-index: 1;
+}
+body .bot-side {
+  position: absolute;
+  top: 44px; bottom: 30px;
+  width: 18px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ffffff, #e2e8f4 70%, #c6cfe2);
+  box-shadow: inset 0 2px 0 #fff, 0 6px 12px rgba(0,0,0,.28);
+  z-index: 1;
+}
+body .bot-side-left { left: -6px; }
+body .bot-side-right { right: -6px; background: linear-gradient(90deg, #dbe2f0, #f7f9fd 60%, #ffffff); }
+
+/* Lower cream bumper between the tracks */
+body .bot-lower {
+  position: absolute;
+  left: 34px; right: 34px; bottom: -9px;
+  height: 28px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff, #dfe6f3 75%, #c2ccdf);
+  box-shadow: inset 0 2px 0 #fff, 0 8px 14px rgba(0,0,0,.32);
+  z-index: 3;
+}
+
+/* Dark glossy face screen with white bezel */
+body .bot-screen {
+  position: absolute;
+  top: 30px; left: 20px; right: 20px;
+  height: 96px;
+  border-radius: 18px;
+  border: 5px solid #fff6fa;
+  background:
+    radial-gradient(120% 90% at 25% 8%, rgba(255,255,255,.12), transparent 45%),
+    linear-gradient(180deg, #1d2232, #0c101c);
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.7),
+    0 3px 0 rgba(220, 90, 150, .35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 2;
+  transform: translateZ(22px);
+}
+body .bot-brow {
+  position: absolute;
+  top: -9px; left: 50%; transform: translateX(-50%);
+  width: 56px; height: 7px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(180,60,115,.25);
+}
+body .bot-eyes {
+  display: flex;
+  gap: 34px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+body .bot-screen .eye {
+  display: block;
+  width: 30px;
+  height: var(--eye-h) !important;
+  border-radius: 6px;
+  background: var(--eye-bg) !important;
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.18), 0 0 10px var(--glow-2);
+  animation: blink 5.2s infinite;
+  transition: height .25s ease, background .25s ease, opacity .25s ease;
+}
+/* Dark OLED screen needs bright eyes, not dark lenses */
+body .bot-screen { --eye-h: 30px; --eye-bg: linear-gradient(180deg, #f4f8ff, #9fb2d6) !important; }
+body .bot-screen.bot-screen[data-mood="think"] { --eye-h: 14px; }
+body .bot-screen.bot-screen[data-mood="listen"] { --eye-h: 34px; }
+body .bot-screen.bot-screen[data-mood="schedule"] { --eye-h: 22px; }
+body .bot-screen.bot-screen[data-mood="low"] { --eye-h: 12px; }
+body .bot-screen.bot-screen[data-mood="empty"] { --eye-h: 6px; }
+body .bot-screen.bot-screen[data-mood="sleep"] { --eye-h: 6px; }
+body .bot-screen.bot-screen[data-mood="offline"] { --eye-h: 28px; }
+body .bot-screen.bot-screen[data-mood="update"] { --eye-h: 16px; }
+body .bot-screen.bot-screen[data-mood="full"] { --eye-bg: linear-gradient(180deg, #7cf5b3, #25b972) !important; }
+body .bot-screen .eye::after {
+  content: "";
+  position: absolute;
+  top: 4px; left: 5px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.85);
+}
+body .bot-screen .bot-cheeks {
+  position: absolute;
+  left: 14px; right: 14px; top: 62%;
+  display: flex; justify-content: space-between;
+  pointer-events: none;
+}
+body .bot-screen .bot-cheeks span {
+  width: 16px; height: 8px; border-radius: 999px;
+  background: rgba(255, 150, 185, .55);
+}
+body .bot-screen .bot-mouth {
+  width: 22px;
+  height: 9px;
+  border-bottom: 3px solid #ff9ec4;
+  border-radius: 0 0 999px 999px;
+}
+
+/* Wide tank tracks with grooved tread + pink hub wheel */
+body .bot-tracks {
+  display: flex;
+  justify-content: space-between;
+  width: 250px;
+  margin: -18px auto 0;
+  position: relative;
+  z-index: 4;
+  transform: translateZ(26px);
+}
+body .bot-tracks .track {
+  display: block;
+  position: relative;
+  width: 82px;
+  height: 68px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55), transparent 26%, rgba(90,110,145,.25) 100%),
+    repeating-linear-gradient(180deg, #d4dceb 0 4px, #ffffff 4px 11px),
+    linear-gradient(180deg, #ffffff, #dce3f0);
+  border: 2px solid #eef2fa;
+  box-shadow:
+    0 14px 24px rgba(0,0,0,.34),
+    0 5px 0 #b9c3d8,
+    0 8px 0 #8f9bb2,
+    inset 0 3px 0 #fff,
+    inset -8px 0 14px rgba(110,130,165,.28);
+}
+body .bot-tracks .track i {
+  position: absolute;
+  top: 14px; bottom: 14px;
+  width: 7px;
+  border-radius: 999px;
+  background: rgba(150, 165, 190, .45);
+}
+body .bot-tracks .track i:nth-child(1) { left: 10px; }
+body .bot-tracks .track i:nth-child(2) { left: 24px; }
+body .bot-tracks .track i:nth-child(3) { right: 10px; }
+body .bot-tracks .track b {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #ffe4ef, #ff9ec4 55%, #d46399 100%);
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 4px 10px rgba(0,0,0,.30),
+    inset 0 2px 3px rgba(255,255,255,.9),
+    inset 0 -3px 5px rgba(150,45,100,.35);
+}
+body .bot-tracks .track b::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff6fa;
+}
+body .bot-shadow {
+  width: 250px;
+  height: 28px;
+  margin: 16px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,0,0,.52), rgba(0,0,0,.20) 45%, transparent 74%);
+  filter: blur(6px);
+}
+
+/* ---- Emotion states ---- */
+body .bot-screen.bot-screen[data-mood="happy"] .bot-cheeks span,
+body .bot-screen.bot-screen[data-mood="full"] .bot-cheeks span { opacity: 1 !important; }
+body .bot-screen.bot-screen[data-mood="full"] .eye {
+  background: radial-gradient(circle at 35% 28%, #5be8a0, #1c9d5c 70%);
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.35), 0 0 14px var(--green-line);
+}
+body .bot-screen.bot-screen[data-mood="full"] .bot-mouth { border-bottom-color: var(--accent-2); }
+
+/* think: eyes look up, small thoughtful mouth */
+body .bot-screen.bot-screen[data-mood="think"] .eye { height: 14px !important; border-radius: 999px; transform: translateY(-3px); }
+body .bot-screen.bot-screen[data-mood="think"] .eye::after { top: 2px; }
+body .bot-screen.bot-screen[data-mood="think"] .bot-mouth {
+  width: 16px; height: 6px; border-bottom: 0; border-radius: 999px;
+  background: var(--accent); transform: translateX(8px);
+}
+
+/* listening: wide awake, soft blue glow */
+body .bot-screen.bot-screen[data-mood="listen"] .eye { height: 34px !important; box-shadow: inset 0 2px 3px rgba(255,255,255,.4), 0 0 18px var(--accent); }
+body .bot-screen.bot-screen[data-mood="listen"] .bot-mouth { width: 20px; height: 20px; border-bottom: 0; border-radius: 50%; background: var(--accent); }
+
+/* schedule: round clock eyes + small "o" mouth */
+body .bot-screen.bot-screen[data-mood="schedule"] .eye { height: 22px !important; width: 22px; border-radius: 50%; }
+body .bot-screen.bot-screen[data-mood="schedule"] .bot-mouth {
+  width: 14px; height: 14px; border-bottom: 0; border-radius: 50%;
+  background: var(--warm-2);
+}
+
+/* charging: green eyes + breathing dot */
+body .bot-screen.bot-screen[data-mood="charging"] .eye,
+body .bot-screen.bot-screen[data-mood="charging"] .bot-mouth {
+  background: var(--accent-2); border-bottom-color: var(--accent-2);
+}
+
+/* low battery: droopy eyes, flat amber mouth */
+body .bot-screen.bot-screen[data-mood="low"] .eye { height: 12px !important; border-radius: 999px; opacity: .8; }
+body .bot-screen.bot-screen[data-mood="low"] .eye::after { display: none; }
+body .bot-screen.bot-screen[data-mood="low"] .bot-mouth {
+  width: 24px; height: 5px; border-bottom: 0; border-radius: 999px; background: #f5a623;
+}
+
+/* empty / sleep: closed eyes, dim screen */
+body .bot-screen.bot-screen[data-mood="empty"] .eye,
+body .bot-screen.bot-screen[data-mood="sleep"] .eye {
+  height: 6px; opacity: .55; animation: none; box-shadow: none;
+}
+body .bot-screen.bot-screen[data-mood="empty"] .eye::after,
+body .bot-screen.bot-screen[data-mood="sleep"] .eye::after { display: none; }
+body .bot-screen.bot-screen[data-mood="empty"] .bot-mouth,
+body .bot-screen.bot-screen[data-mood="sleep"] .bot-mouth {
+  width: 22px; height: 5px; border-bottom: 0; border-radius: 999px; background: var(--muted);
+}
+/* offline: bot is awake and usable, just waiting for Wi-Fi */
+body .bot-screen.bot-screen[data-mood="offline"] .eye {
+  height: 28px; opacity: .95;
+}
+body .bot-screen.bot-screen[data-mood="offline"] .bot-mouth {
+  width: 20px; height: 7px;
+}
+body .bot-screen.bot-screen[data-mood="empty"] { filter: saturate(.4) brightness(.88); }
+
+/* update: pulsing eyes */
+body .bot-screen.bot-screen[data-mood="update"] .eye { height: 16px !important; border-radius: 999px; animation: mood-pulse 1.2s ease-in-out infinite; }
+body .bot-screen.bot-screen[data-mood="update"] .bot-mouth { width: 18px; height: 6px; border-bottom: 0; border-radius: 999px; background: var(--accent); }
+
+@keyframes mood-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Caption under the figure: quiet, readable in every theme */
+body .bot-mood {
+  font-size: 12.5px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--secondary);
+  text-shadow: none;
+  margin: 10px 0 2px;
+}
+
+/* speak: animated open mouth + pulsing blue dot */
+body .bot-screen.bot-screen[data-mood="speak"] .bot-mouth {
+  width: 20px;
+  height: 12px;
+  border-bottom: 0;
+  border-radius: 999px;
+  background: #ff9ec4;
+  animation: speak-mouth .45s ease-in-out infinite alternate;
+}
+@keyframes speak-mouth {
+  from { height: 5px; }
+  to { height: 13px; }
+}
+
+.be-location.is-connect-hint {
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 2px;
+}
+
+/* Skills tab: quiet iOS-style settings list */
+.card-head .card-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+/* Quiet iOS-style back link — no outline pill, no bright border */
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 4px;
+  margin: 0 0 10px -4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.detail-back:hover { color: var(--ink-strong); }
+.detail-back:active { transform: scale(0.97); box-shadow: none; }
+.detail-back .ui-icon { flex: none; color: currentColor; }
+.skill-count {
+  font-size: 12px; font-weight: 700; color: var(--secondary);
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--stroke-soft);
+}
+.skill-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+}
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  min-width: 0;
+  padding: 8px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink-strong);
+  text-align: left;
+  border-bottom: 1px solid var(--stroke-soft);
+  transition: background-color .15s ease;
+}
+.skill-row:last-child { border-bottom: 0; }
+.skill-row:hover,
+.skill-row:active { background: var(--surface-3); box-shadow: none; transform: none; }
+.skill-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke-soft);
+  color: var(--secondary);
+}
+.skill-icon svg { width: 18px; height: 18px; }
+.skill-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink-strong); line-height: 1.3; }
+.skill-chevron { flex: none; display: inline-flex; color: var(--muted); }
+.skill-chevron svg { width: 18px; height: 18px; }
+.skills-empty-icon svg { width: 26px; height: 26px; color: var(--accent); }

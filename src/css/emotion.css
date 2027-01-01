@@ -1,0 +1,452 @@
+/* Emotional polish layer: warm, alive, clear hierarchy. Loaded last. */
+
+
+/* Robot tab: full-width stage, not a cramped 300px sidebar */
+body .stage {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body .stage-side {
+  gap: 14px;
+}
+
+/* Two meters side by side */
+body .stage-side .meter {
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+
+@media (min-width: 640px) {
+  body .stage-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body .stage-side .detail-panel,
+  body .stage-side .device-grid,
+  body .stage-side .bot-profile,
+  body .stage-side > label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Device cards: full-width friendly bot rows */
+body .device-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px;
+}
+
+body .device-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: border-color 0.18s ease;
+}
+body .device-card .rowline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+body .device-card .rowline strong { font-size: 15px; font-weight: 700; color: var(--ink-strong); }
+body .device-card .muted { font-size: 12.5px; }
+body .lan-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+
+/* Voice-only bot: the figure stays put. The face has a gentle blink
+   (scaleY on the eyes only, in components.css) — no floating/breathing
+   transform on the screen, no hover gestures, so it never looks unstable.
+   A command only triggers a short reaction bounce on .bot-body. */
+@keyframes bot-react {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+body .voice-mic.is-reacting { animation: bot-react 0.45s cubic-bezier(.3,1.4,.5,1); }
+
+/* Be status strip: just battery + bot name on top of the voice panel */
+body .be-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(560px, 100%);
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke-soft);
+}
+
+body .be-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+body .be-battery { width: 72px; height: 9px; margin: 0; }
+
+body .be-name {
+  font-size: 15px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+body .bot-mood {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 18px var(--glow-1);
+}
+
+body .bot-name { font-size: 22px; }
+
+/* Direct AI conversation: one mic toggle (mute/unmute), nothing else */
+body .voice-panel {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+
+body .voice-mic {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  font-size: 42px;
+  line-height: 1;
+  padding: 0;
+  color: var(--ink-strong);
+  background: radial-gradient(circle at 35% 30%, var(--warm), var(--warm-2) 65%, var(--warm-2));
+  border: 3px solid var(--highlight);
+  box-shadow: 0 14px 36px var(--glow-1), inset 0 2px 0 var(--highlight);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .voice-mic:active { transform: scale(0.94); }
+
+/* Muted state: greyed out; listening state below pulses pink */
+body .voice-mic.is-muted {
+  background: radial-gradient(circle at 35% 30%, #9aa3b8, #5b6478 65%, #3c4356);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 2px 0 var(--highlight);
+}
+
+body .voice-reply {
+  margin: 0;
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffd3e4;
+}
+
+body .voice-mic.is-listening {
+  animation: voice-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes voice-pulse {
+  0%, 100% { box-shadow: 0 14px 36px var(--glow-1), 0 0 0 0 rgba(255, 120, 180, 0.55); }
+  50% { box-shadow: 0 14px 36px rgba(232, 67, 147, 0.6), 0 0 0 18px rgba(255, 120, 180, 0); }
+}
+
+body .voice-mic:disabled { opacity: 0.45; animation: none; }
+
+body .voice-status {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffd3e4;
+}
+
+body .voice-transcript {
+  margin: 0;
+  min-height: 24px;
+  font-size: 15px;
+  color: var(--secondary);
+  font-style: italic;
+}
+
+/* No example phrases, no typed command form, no command button row:
+   the single mic toggle above is the whole control surface. */
+
+/* ---- Mobile cleanup (iPhone 15 Pro Max, 430px) ----
+   Loaded last, body specificity wins over the earlier layers. One pass,
+   no section-by-section patches: header, Robot tab, Control tab, tab bar. */
+@media (max-width: 760px) {
+  body .pill.core { display: inline-flex; }
+
+  /* Header: keep title + status only */
+  body .app-header { padding-top: 16px; }
+  body .app-header h1 { font-size: 23px; line-height: 1.15; }
+  body .hero-lead { display: none; }
+  body .hub-status { font-size: 12px; margin: 6px 0 0; }
+
+  /* Cards: tighter padding, smaller titles */
+  body .card { padding: 14px; border-radius: 24px; }
+  body .card h2 { font-size: 18px; margin-bottom: 6px; }
+
+  /* Long intro paragraphs are desktop-only; ids/status lines stay */
+  body #remote > .muted,
+  body #control > .muted { display: none; }
+
+  /* Robot tab: battery + storage meters in ONE row (430px fits 2 cols) */
+  body .stage-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body .stage-side .meter { padding: 10px 12px; border-radius: 16px; }
+  body .stage-side .detail-panel,
+  body .stage-side .device-grid,
+  body .stage-side .bot-profile,
+  body .stage-side > label { grid-column: 1 / -1; }
+  body .detail-panel { font-size: 12.5px; padding: 10px 12px; }
+
+  /* Device cards: no big cat icon stealing width, no 62px indent */
+  body .device-card { padding: 14px; border-radius: 20px; }
+  body .device-card::before { display: none; }
+  body .device-card .rowline,
+  body .device-card .muted,
+  body .device-card .buuid { padding-left: 0; }
+  body .device-card .bname { font-size: 16px; }
+  body .device-card .battery { margin-left: 0; height: 8px; }
+  body .device-card.is-selected::after { top: 10px; bottom: auto; }
+
+  /* Be cung tab: compact stage, mic above, conversation log below */
+  body .bot-name { font-size: 18px; }
+  body .voice-mic { width: 80px; height: 80px; font-size: 36px; }
+  body .voice-status { font-size: 15px; }
+  body .voice-panel { gap: 10px; }
+  body .remote-grid { gap: 14px; }
+
+  /* Command log was hidden on mobile: show it, compact + scrollable */
+  body .log-panel {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 12px;
+  }
+  body .log-list { max-height: 170px; overflow-y: auto; font-size: 12.5px; }
+
+  /* Bottom tab bar: 3 tabs only (Be cung / Suc khoe / Ky nang) —
+     icon + label always visible, roomy touch targets */
+  body nav.tab-bar {
+    width: calc(100% - 16px);
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 5px;
+    gap: 2px;
+  }
+  body .tab-btn { min-height: 52px; flex-direction: column; gap: 2px; }
+  body .tab-icon { font-size: 19px; line-height: 1; }
+  body .tab-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+/* Compact pet on Be cung tab: fixed size, never moves or jumps */
+body .bot-body.is-reacting { animation: bot-react 0.45s cubic-bezier(.3,1.4,.5,1); }
+body .be-pet .bot-name { font-size: 18px; }
+
+/* Top pin: % inside the battery body + mini mic beside it */
+body .be-pinbar { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+body .be-battery-shell {
+  position: relative;
+  display: inline-block;
+  width: 62px;
+  height: 22px;
+  border: 2px solid var(--ink-strong);
+  border-radius: 7px;
+  background: var(--stroke-soft);
+  overflow: hidden;
+}
+body .be-battery-shell::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 10px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink-strong);
+}
+body .be-battery-shell .battery-fill { height: 100%; }
+body .be-battery-shell strong {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+body .be-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+body .be-identity { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+body .be-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink-strong); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body .be-location { margin: 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body .be-pinbar .voice-mic.top-mic {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 18px;
+  border-radius: 999px;
+  flex: none;
+}
+body .voice-transcript:empty, body .voice-reply:empty { display: none; }
+body .voice-transcript { font-size: 13px; color: var(--secondary, var(--secondary)); margin: 6px 0 0; }
+body .voice-reply { font-size: 13px; font-weight: 700; margin: 2px 0 8px; }
+
+/* Skills empty state: clear CTA to Plugin / Knowledge tab */
+body .skills-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 22px 14px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  border: 1px dashed var(--glow-2);
+}
+body .skills-empty-icon { font-size: 32px; }
+body .skills-empty strong { font-size: 14px; }
+body .skills-empty > span:last-child { font-size: 12.5px; color: var(--secondary); }
+body .skills-empty .btn-linklike {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--warm);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* Ky nang subtabs: Marketplace | Da cai — active tab unmistakable */
+body .plugin-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin: 10px 0 14px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke-soft);
+}
+body .plugin-subtab {
+  min-height: 46px;
+  border-radius: 13px;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body .plugin-subtab.is-active {
+  background: var(--accent);
+  color: var(--ink-strong);
+  box-shadow: 0 6px 16px var(--glow-1);
+}
+body .plugin-count { font-weight: 800; opacity: 0.95; }
+
+/* Compact skill app-grid: small tiles, icon + name + one-tap action */
+body .plugin-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px;
+}
+body .plugin-group-head { display: none; }
+body .plugin-card {
+  padding: 10px 8px 9px;
+  gap: 6px;
+  border-radius: 16px;
+  align-items: center;
+  text-align: center;
+}
+body .plugin-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+body .plugin-icon {
+  font-size: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+body .plugin-title .bname {
+  font-size: 12.5px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body .plugin-title .buuid,
+body .plugin-desc,
+body .plugin-meta,
+body .plugin-req,
+body .plugin-card .pill,
+body .plugin-settings { display: none; }
+body .plugin-actions {
+  width: 100%;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+body .plugin-actions .btn-primary,
+body .plugin-actions .btn-danger {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+body .plugin-actions .switch {
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+}
+body .plugin-actions .switch-label { font-size: 11px; }
+
+/* One-tap update card */
+body .ota-status { font-size: 15px; font-weight: 700; margin: 6px 0 12px; }
+body .ota-update-btn { width: auto; min-height: 46px; padding: 10px 26px; font-size: 15px; }
+
+body .lang-toggle {
+  flex: none;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface-2);
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
