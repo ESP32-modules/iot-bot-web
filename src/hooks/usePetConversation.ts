@@ -261,9 +261,10 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
 
   const poke = useCallback(() => {
     react();
-    setStageMood("speak", tr("mood.speak"));
-    window.setTimeout(afterSpeak, 1100);
-  }, [afterSpeak, react, setStageMood, tr]);
+    const text = tr("mood.poke");
+    setStageMood("speak", text);
+    speak(text);
+  }, [react, setStageMood, speak, tr]);
 
   const handleHint = useCallback((text: string) => {
     react();
@@ -276,9 +277,10 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [afterSpeak, askAI, demo, device, react, setStageMood, tr]);
 
   const previewMood = useCallback((next: Mood) => {
-    setStageMood(next, moodCopy(lang, next));
-    window.setTimeout(afterSpeak, 3200);
-  }, [afterSpeak, lang, setStageMood]);
+    const text = moodCopy(lang, next);
+    setStageMood(next, text);
+    speak(text);
+  }, [setStageMood, speak]);
 
   return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint, previewMood,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };

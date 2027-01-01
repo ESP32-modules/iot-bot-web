@@ -69,6 +69,8 @@ export function setSpeechRate(rate: number): void {
   emit();
 }
 
+/** Pick the best voice for this language; when none exists, let the engine
+ *  speak with utterance.lang so Vietnamese is still read (never silent). */
 function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   const voices = getVoices();
   const prefix = lang === "vi" ? "vi" : "en";
@@ -79,8 +81,6 @@ function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
     const savedMatch = saved && matching.find((v) => v.voiceURI === saved);
     return savedMatch || matching.find((v) => v.localService || /natural|premium|siri|hoài|nam minh/i.test(v.name)) || matching[0];
   }
-  // No matching voice: keep utterance.lang so the engine attempts the right accent,
-  // never silently substitute an English sentence for a Vietnamese one.
   return null;
 }
 
@@ -89,15 +89,15 @@ export function hasVoiceFor(lang: Lang): boolean {
   return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
 }
 
-/** Speak with the matching voice. Never let an English voice spell out Vietnamese text. */
+/** Speak with the matching voice when available, otherwise let the browser's
+ *  language engine read the text with the right utterance.lang (never silent). */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); return false; }
   const synth = window.speechSynthesis;
   const trySpeak = (): boolean => {
     const voice = pickVoice(lang, text);
-    if (!voice) { onEnd?.(); return false; }
     if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-    return speakWith(voice, text, onStart, onEnd);
+    return speakWith(voice, text, lang, onStart, onEnd);
   };
   const first = trySpeak();
   if (first) return true;
@@ -107,8 +107,9 @@ export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?
 }
 
 function speakWith(
-  voice: SpeechSynthesisVoice,
+  voice: SpeechSynthesisVoice | null,
   text: string,
+  lang: Lang,
   onStart?: () => void,
   onEnd?: () => void,
 ): boolean {
@@ -116,8 +117,8 @@ function speakWith(
     const synth = window.speechSynthesis;
     synth.cancel();
     const utt = new SpeechSynthesisUtterance(text);
-    utt.voice = voice;
-    utt.lang = langOf(voice, text);
+    if (voice) utt.voice = voice;
+    utt.lang = langOf(voice, text, lang);
     utt.rate = getSpeechRate();
     utt.pitch = 1.08;
     utt.volume = 1;
@@ -138,9 +139,9 @@ function speakWith(
   }
 }
 
-function langOf(voice: SpeechSynthesisVoice, text: string): string {
+function langOf(voice: SpeechSynthesisVoice | null, text: string, lang: Lang): string {
   if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text)) {
-    return voice.lang.toLowerCase().startsWith("vi") ? voice.lang : "vi-VN";
+    return voice?.lang.toLowerCase().startsWith("vi") ? voice.lang : "vi-VN";
   }
-  return voice.lang;
+  return voice?.lang || (lang === "vi" ? "vi-VN" : "en-US");
 }

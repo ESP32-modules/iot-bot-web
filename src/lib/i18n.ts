@@ -51,7 +51,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Mình là Bé cưng đây! Robot nhỏ xíu của riêng bạn, thích nghe chuyện, thích trà đào và thích được chạm nè~",
       "Đã ghi nhận nè! Sáng mai mình sẽ reo đúng giờ... nếu bạn nhớ bật loa cho mình nghen hehe!"
     ],
-    "voice.speed": "Tốc độ đọc", "voice.noVi": "Chưa có giọng Việt trên máy này. Bé sẽ không đọc bằng giọng Anh; cài giọng tiếng Việt cho trình duyệt rồi mở lại app nhé.",
+    "voice.speed": "Tốc độ đọc", "voice.noVi": "Máy chưa có giọng Việt riêng — bé vẫn đọc bằng giọng mặc định của hệ thống. Cài giọng tiếng Việt để bé nói tự nhiên hơn nhé.",
     "hints": [
       "Kể cho t nghe hôm nay m ntn",
       "Hát cho t nghe 1 đoạn",
@@ -84,7 +84,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory.body": "Bé tự học từ những gì bạn nói hằng ngày và lưu trong bộ nhớ của mình. Không cần dạy bằng form — cứ trò chuyện tự nhiên, bé sẽ nhớ dần.",
     "mood.idle": "Đang chờ lệnh", "mood.happy": "Đang chờ lệnh",
     "mood.full": "Đầy năng lượng", "mood.low": "Pin yếu", "mood.empty": "Hết pin",
-    "mood.charging": "Bé đang nạp năng lượng… tí nữa lại đầy nhé~", "mood.think": "Em đang nghĩ…",
+    "mood.charging": "Bé đang nạp năng lượng… tí nữa lại đầy nhé~", "mood.poke": "Úi! Bé thấy bạn rồi nè~", "mood.think": "Em đang nghĩ…",
     "mood.listen": "Em đang lắng nghe…", "mood.speak": "Đang nói…",
     "mood.schedule": "Đã đặt lịch", "mood.update": "Đang cập nhật",
     "mood.sleep": "Đang ngủ", "mood.angry": "Bé đang dỗi nè… xin ôm một cái là hết dỗi~", "mood.pout": "Bé bĩu môi rồi… vuốt ve nhẹ nhàng nha", "mood.cuddle": "Bé đang ôm nũng nè~", "mood.exhausted": "Bé mệt rồi… cần sạc nha", "mood.offline": "Đang chờ nối Wi-Fi",
@@ -163,7 +163,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "I'm Little Bot, your very own tiny robot! I love stories, tea and gentle taps~",
       "Noted! I'll ring right on time tomorrow morning — just remember to keep my speaker on, hehe!"
     ],
-    "voice.speed": "Speaking speed", "voice.noVi": "No Vietnamese voice on this device. The bot will not read in English; install a Vietnamese voice for your browser and reopen the app.",
+    "voice.speed": "Speaking speed", "voice.noVi": "No dedicated Vietnamese voice on this device — the bot still speaks using the system default voice. Install a Vietnamese voice for a more natural sound.",
     "hints": [
       "Tell me about your day",
       "Sing me a song",
@@ -196,7 +196,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory.body": "Your bot learns from everyday conversations and keeps what it learns in its own memory. No forms to fill in — just talk naturally.",
     "mood.idle": "Standing by", "mood.happy": "Standing by",
     "mood.full": "Full of energy", "mood.low": "Low battery", "mood.empty": "Battery empty",
-    "mood.charging": "Recharging energy… full again soon~", "mood.think": "Thinking…",
+    "mood.charging": "Recharging energy… full again soon~", "mood.poke": "Eep! I see you~", "mood.think": "Thinking…",
     "mood.listen": "Listening…", "mood.speak": "Speaking…",
     "mood.schedule": "Scheduled", "mood.update": "Updating",
     "mood.sleep": "Sleeping", "mood.angry": "Pouting in a huff… a hug will fix it~", "mood.pout": "Little sulky pout… pat me gently", "mood.cuddle": "Snuggling close~", "mood.exhausted": "Tired out… needs a charge", "mood.offline": "Waiting for Wi-Fi",
