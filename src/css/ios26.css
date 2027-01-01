@@ -412,3 +412,54 @@ body .lang-toggle { min-width: 38px; }
 .voice-list button .voice-lang { flex: none; font-size: 11px; color: var(--muted); }
 .voice-list button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
 .voice-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* ---------- Native-feeling fixed app shell ----------
+   Prevent document rubber-band / URL-bar viewport jumps on mobile:
+   the shell fills the visual viewport, only <main> scrolls internally. */
+html,
+body {
+  height: 100%;
+  height: var(--app-height, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  flex: none;
+  position: relative;
+  top: auto;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+}
+
+main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+body nav.tab-bar {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Popovers stay anchored to the fixed shell, not a scrolling document */
+.theme-menu,
+#voice-menu,
+.menu-scrim,
+.settings-popover {
+  position: fixed;
+}

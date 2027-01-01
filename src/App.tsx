@@ -4,6 +4,7 @@ import { PetView, petIdentityText, petQuickActions } from "./components/PetView"
 import { HealthView } from "./components/HealthView";
 import { SkillsView } from "./components/SkillsView";
 import { useAppSettings } from "./hooks/useAppSettings";
+import { useStableViewport } from "./hooks/useStableViewport";
 import { useBotDevice } from "./hooks/useBotDevice";
 import { usePetConversation } from "./hooks/usePetConversation";
 import type { TabId } from "./lib/types";
@@ -21,6 +22,7 @@ function initialTab(): TabId {
 }
 
 export default function App() {
+  useStableViewport();
   const { lang, theme, t, toggleLang, pickTheme } = useAppSettings();
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const { device, online, demo, reconnect } = useBotDevice(lang);
@@ -30,7 +32,7 @@ export default function App() {
     setActiveTab(tab);
     try { localStorage.setItem(TAB_KEY, tab); } catch { /* ignore */ }
     if (history.replaceState) history.replaceState(null, "", `#${tab}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   useEffect(() => {
