@@ -1,11 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { BotIcon, HeartIcon, BookIcon, SunIcon } from "./Icons";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { BotIcon, HeartIcon, BookIcon, SunIcon, VolumeIcon } from "./Icons";
 import { THEME_SWATCH } from "../lib/i18n";
-import type { TabId, Theme } from "../lib/types";
+import {
+  ensureVoices, subscribeVoices, listVoices, getSelectedVoiceURI, setSelectedVoiceURI,
+  speakText,
+} from "../lib/speech";
+import type { Lang, TabId, Theme } from "../lib/types";
 
 interface Props {
   online: boolean;
-  lang: "vi" | "en";
+  lang: Lang;
   theme: Theme;
   t: (key: string) => string;
   onToggleLang: () => void;
@@ -31,17 +35,43 @@ export function resolveTab(name: string): TabId {
 export function TopBar({
   online, lang, theme, t, onToggleLang, onPickTheme, activeTab, onActivateTab, leading, quickActions,
 }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menu, setMenu] = useState<"theme" | "voice" | null>(null);
+  const [voices, setVoices] = useState(() => listVoices(lang));
+  const [selected, setSelected] = useState(() => getSelectedVoiceURI());
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    ensureVoices();
+    return subscribeVoices(() => {
+      setVoices(listVoices(lang));
+      setSelected(getSelectedVoiceURI());
+      setTick((n) => n + 1);
+    });
+  }, [lang]);
+
+  useEffect(() => { setVoices(listVoices(lang)); }, [lang, tick]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!menuOpen) return;
-      if (!target.closest("#theme-menu") && !target.closest("#theme-toggle")) setMenuOpen(false);
+      if (!menu) return;
+      if (!target.closest(".popover") && !target.closest(".popover-toggle")) setMenu(null);
     };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
-  }, [menuOpen]);
+  }, [menu]);
+
+  const activeVoice = useMemo(
+    () => voices.find((v) => selected && v.uri === selected) || null,
+    [voices, selected],
+  );
+
+  const pickVoice = (uri: string) => {
+    setSelectedVoiceURI(uri);
+    setSelected(uri);
+    speakText(t("voice.preview"), lang);
+    setMenu(null);
+  };
 
   const actions = (
     <div className="topbar-actions">
@@ -51,11 +81,23 @@ export function TopBar({
       </button>
       <button
         type="button"
-        className="theme-toggle"
+        className="theme-toggle popover-toggle"
+        id="voice-toggle"
+        aria-label={t("voice.title")}
+        title={t("voice.title")}
+        aria-expanded={menu === "voice"}
+        onClick={(e) => { e.stopPropagation(); setMenu((v) => (v === "voice" ? null : "voice")); }}
+      >
+        <VolumeIcon size={17} />
+      </button>
+      <button
+        type="button"
+        className="theme-toggle popover-toggle"
         id="theme-toggle"
         aria-label="Theme"
         title="Theme"
-        onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
+        aria-expanded={menu === "theme"}
+        onClick={(e) => { e.stopPropagation(); setMenu((v) => (v === "theme" ? null : "theme")); }}
       >
         <SunIcon size={17} />
       </button>
@@ -64,7 +106,7 @@ export function TopBar({
 
   return (
     <>
-      <div className="menu-scrim" id="menu-scrim" hidden={!menuOpen} onClick={() => setMenuOpen(false)} />
+      <div className="menu-scrim" id="menu-scrim" hidden={!menu} onClick={() => setMenu(null)} />
       <div className={`topbar${leading ? " topbar-rich" : ""}`} aria-label="Thanh trên">
         {leading ? (
           <>
@@ -81,19 +123,43 @@ export function TopBar({
           </>
         )}
       </div>
-      <div className="theme-menu" id="theme-menu" hidden={!menuOpen}>
+      <div className="popover theme-menu" id="theme-menu" hidden={menu !== "theme"}>
         {(Object.keys(THEME_SWATCH) as Theme[]).map((preset) => (
           <button
             type="button"
             key={preset}
             data-theme-pick={preset}
             className={theme === preset ? "is-active" : ""}
-            onClick={() => { onPickTheme(preset); setMenuOpen(false); }}
+            onClick={() => { onPickTheme(preset); setMenu(null); }}
           >
             <span className="swatch" style={{ background: THEME_SWATCH[preset] }} />
             {preset.charAt(0).toUpperCase() + preset.slice(1)}
           </button>
         ))}
+      </div>
+      <div className="popover voice-menu" id="voice-menu" hidden={menu !== "voice"}>
+        <div className="popover-head">
+          <span>{t("voice.title")}</span>
+          <span className="popover-sub">{activeVoice ? activeVoice.lang : t("voice.auto")}</span>
+        </div>
+        <div className="voice-list">
+          <button type="button" className={!selected ? "is-active" : ""} onClick={() => pickVoice("")}>
+            {t("voice.auto")}
+          </button>
+          {voices.map((v) => (
+            <button
+              type="button"
+              key={v.uri}
+              className={selected === v.uri ? "is-active" : ""}
+              data-voice-pick={v.uri}
+              onClick={() => pickVoice(v.uri)}
+            >
+              <span className="voice-name">{v.name}</span>
+              <span className="voice-lang">{v.lang}</span>
+            </button>
+          ))}
+          {voices.length === 0 && <div className="voice-empty">{t("voice.empty")}</div>}
+        </div>
       </div>
       <nav className="tab-bar" role="tablist" aria-label="Các mục quản lý">
         <button type="button" className={`tab-btn${activeTab === "be-cung" ? " is-active" : ""}`} role="tab"

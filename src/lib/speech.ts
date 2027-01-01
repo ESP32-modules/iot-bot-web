@@ -1,63 +1,100 @@
 import type { Lang } from "./types";
 
+export interface VoiceOption {
+  uri: string;
+  name: string;
+  lang: string;
+  local: boolean;
+}
+
+const STORAGE_KEY = "iotBotVoiceURI";
+let listeners: Array<() => void> = [];
 let voicesReady = false;
 
-function getVoices(): SpeechSynthesisVoice[] {
+export function subscribeVoices(cb: () => void): () => void {
+  listeners.push(cb);
+  return () => { listeners = listeners.filter((l) => l !== cb); };
+}
+
+function emit() { for (const l of listeners) l(); }
+
+export function getVoices(): SpeechSynthesisVoice[] {
   if (!("speechSynthesis" in window)) return [];
-  const voices = window.speechSynthesis.getVoices();
-  if (voices.length) voicesReady = true;
-  return voices;
+  const v = window.speechSynthesis.getVoices();
+  if (v.length && !voicesReady) {
+    voicesReady = true;
+    emit();
+  }
+  return v;
 }
 
-function pickVoice(voices: SpeechSynthesisVoice[], lang: Lang): SpeechSynthesisVoice | null {
+export function ensureVoices(): void {
+  if (!("speechSynthesis" in window)) return;
+  getVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", () => { getVoices(); });
+}
+
+export function listVoices(lang: Lang): VoiceOption[] {
   const prefix = lang === "vi" ? "vi" : "en";
-  // Exact Vietnamese / English voice first
-  const exact = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-  if (!exact) return null;
-  // Prefer a natural/local voice over a network/compact one when available
-  const better = voices.find((v) =>
-    v.lang.toLowerCase().startsWith(prefix) && (v.localService || /natural|premium|siri/i.test(v.name)),
-  );
-  return better || exact;
+  return getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith(prefix))
+    .map((v) => ({ uri: v.voiceURI, name: v.name, lang: v.lang, local: v.localService }))
+    .sort((a, b) => Number(b.local) - Number(a.local) || a.name.localeCompare(b.name));
 }
 
-/** Speak only when a matching voice exists — never read Vietnamese with an English voice. */
+export function getSelectedVoiceURI(): string {
+  try { return localStorage.getItem(STORAGE_KEY) || ""; } catch { return ""; }
+}
+
+export function setSelectedVoiceURI(uri: string): void {
+  try { localStorage.setItem(STORAGE_KEY, uri); } catch { /* ignore */ }
+  emit();
+}
+
+function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
+  const voices = getVoices();
+  const prefix = lang === "vi" ? "vi" : "en";
+  const saved = getSelectedVoiceURI();
+  if (saved) {
+    const exact = voices.find((v) => v.voiceURI === saved && v.lang.toLowerCase().startsWith(prefix));
+    if (exact) return exact;
+  }
+  const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix));
+  if (!matching.length) return null;
+  return matching.find((v) => v.localService || /natural|premium|siri/i.test(v.name)) || matching[0];
+}
+
+/** Speak only when a voice matching the language exists — never read Vietnamese with an English voice. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) return false;
-  let voices = getVoices();
-  if (!voicesReady) {
-    window.speechSynthesis.addEventListener("voiceschanged", () => {
-      getVoices();
-    }, { once: true });
-  }
-  const voice = pickVoice(voices, lang);
-  // If voices haven't loaded yet, retry briefly once
+  const voice = pickVoice(lang);
   if (!voice && !voicesReady) {
     window.setTimeout(() => {
-      const v = pickVoice(getVoices(), lang);
-      if (v) {
-        const u = new SpeechSynthesisUtterance(text);
-        u.voice = v;
-        u.lang = v.lang;
-        u.rate = 1.02;
-        if (onStart) u.onstart = onStart;
-        if (onEnd) u.onend = onEnd;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
+      const v = pickVoice(lang);
+      if (v) speakWith(v, text, onStart, onEnd);
     }, 250);
     return true;
   }
   if (!voice) return false;
+  return speakWith(voice, text, onStart, onEnd);
+}
+
+function speakWith(
+  voice: SpeechSynthesisVoice,
+  text: string,
+  onStart?: () => void,
+  onEnd?: () => void,
+): boolean {
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.voice = voice;
-    utter.lang = voice.lang;
-    utter.rate = 1.02;
-    if (onStart) utter.onstart = onStart;
-    if (onEnd) utter.onend = onEnd;
-    window.speechSynthesis.speak(utter);
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.voice = voice;
+    utt.lang = voice.lang;
+    utt.rate = 1.0;
+    utt.pitch = 1.04;
+    if (onStart) utt.onstart = onStart;
+    if (onEnd) utt.onend = onEnd;
+    window.speechSynthesis.speak(utt);
     return true;
   } catch {
     return false;

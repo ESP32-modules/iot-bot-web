@@ -1,6 +1,6 @@
 import type { Lang, Theme, TabId, Mood } from "./types";
 
-export const DICT: Record<Lang, Record<string, string>> = {
+export const DICT: Record<Lang, Record<string, string | string[]>> = {
   vi: {
     "tab.be": "Bé cưng", "tab.health": "Sức khỏe", "tab.skills": "Kỹ năng",
     "pet.idle": "Đang chờ lệnh", "pet.wait.update": "Chờ cập nhật {version}",
@@ -12,7 +12,24 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "pet.mic.off": "Chưa được mở micro…",
     "poke.left": "Này, mình ở đây nè!",
     "poke.center": "Ú, bé thấy bạn rồi!",
-    "poke.right": "Bấm micro rồi mình nói chuyện nhé!", "spin": "Xoay 360°",
+    "poke.right": "Bấm micro rồi mình nói chuyện nhé!", "spin": "Đặt lại góc nhìn",
+    "voice.title": "Giọng nói", "voice.auto": "Mặc định", "voice.empty": "Chưa có giọng", "voice.preview": "Chào bạn, mình là bé cưng nè!",
+    "poke.pool": [
+      "Này, mình ở đây nè!",
+      "Ú, bé thấy bạn rồi!",
+      "Bấm micro rồi mình nói chuyện nhé!",
+      "Úi... chạm nhẹ thôi nha, bé giật mình đó!",
+      "Hehe, xoay bé một vòng nha... à nhầm, xoay 360 độ nè!",
+      "Bé đang chờ bạn kể chuyện vui nè~",
+      "Hôm nay bạn uống trà đào chưa? Bé thích mùi trà đào lắm!",
+      "Bé vừa đếm được... à quên mất rồi, đếm lại từ đầu nha!",
+      "Pin bé đầy, tim bé cũng đầy nè!",
+      "Bấm vào micro rồi cứ nói tự nhiên, bé nghe lắm nha!",
+      "Ú, đừng ve vào tai bé... bé dễ cười lắm!",
+      "Bé có thể nhớ tên bạn nếu bạn nói với bé đó~",
+      "Chào bạn mới! À không, chào lại bạn cũ nè hehe!",
+      "Bé đang tập nói hay hơn... nghe bé thử nè!"
+    ],
     "back": "Kỹ năng",
     "battery": "Pin", "storage": "Thẻ nhớ (microSD)",
     "update": "Cập nhật bé cưng", "update.checking": "Đang kiểm tra bản mới…",
@@ -78,7 +95,24 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "pet.mic.off": "Microphone is off…",
     "poke.left": "Hey, I'm right here!",
     "poke.center": "Hi! I see you!",
-    "poke.right": "Tap the mic and let's talk!", "spin": "Spin 360°",
+    "poke.right": "Tap the mic and let's talk!", "spin": "Reset view",
+    "voice.title": "Voice", "voice.auto": "Default", "voice.empty": "No voices found", "voice.preview": "Hi there, I am your little bot!",
+    "poke.pool": [
+      "Hey, I'm right here!",
+      "Hi! I see you!",
+      "Tap the mic and let's talk!",
+      "Oops... gentle taps only, you startled me!",
+      "Hehe, give me a spin — 360 degrees, please!",
+      "I'm waiting for you to tell me something fun~",
+      "Did you have tea today? I really like the smell of it!",
+      "I just counted... oops, forgot already. Let's start over!",
+      "My battery is full, and so is my heart!",
+      "Tap the mic and just talk — I'm all ears!",
+      "Hey, don't tickle my ears... I giggle easily!",
+      "Tell me your name and I'll remember it, promise~",
+      "Hello again! Wait, it's still you — hehe!",
+      "I've been practicing my speaking... listen to this!"
+    ],
     "back": "Skills",
     "battery": "Battery", "storage": "microSD storage",
     "update": "Update firmware", "update.checking": "Checking for updates…",
@@ -162,9 +196,16 @@ export function readTheme(): Theme {
 }
 
 export function translate(lang: Lang, key: string, vars?: Record<string, string>): string {
-  let text = DICT[lang]?.[key] ?? DICT.vi[key] ?? key;
+  const raw = DICT[lang]?.[key] ?? DICT.vi[key] ?? key;
+  if (Array.isArray(raw)) return raw[0] ?? "";
+  let text = raw as string;
   if (vars) {
     for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(v);
   }
   return text;
+}
+
+export function pokePool(lang: Lang): string[] {
+  const pool = DICT[lang]?.["poke.pool"] ?? DICT.vi["poke.pool"];
+  return Array.isArray(pool) ? pool as string[] : [];
 }

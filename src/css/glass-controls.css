@@ -127,3 +127,58 @@
   bottom: 10px;
   z-index: 2;
 }
+
+/* Voice picker popover — loaded last so base/menu rules cannot override position */
+#voice-menu.popover {
+  position: fixed !important;
+  top: 58px !important;
+  right: 12px !important;
+  left: auto !important;
+  width: min(244px, calc(100vw - 24px)) !important;
+  max-height: min(60vh, 380px) !important;
+  overflow: hidden auto !important;
+  z-index: 200 !important;
+  padding: 6px !important;
+  border-radius: 20px !important;
+  background: var(--menu-bg, var(--surface)) !important;
+  border: 1px solid var(--stroke) !important;
+  box-shadow: var(--shadow-bar), inset 0 1px 0 var(--highlight) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  display: grid !important;
+  align-content: start !important;
+  gap: 2px !important;
+}
+#voice-menu.popover[hidden] { display: none !important; }
+#voice-menu .popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  border-bottom: 1px solid var(--stroke-soft);
+  margin-bottom: 4px;
+}
+#voice-menu .popover-sub { font-weight: 600; color: var(--muted); font-size: 11px; }
+#voice-menu .voice-list { display: grid; gap: 2px; }
+#voice-menu .voice-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+#voice-menu .voice-list button .voice-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#voice-menu .voice-list button .voice-lang { flex: none; font-size: 11px; color: var(--muted); }
+#voice-menu .voice-list button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
+#voice-menu .voice-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }

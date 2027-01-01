@@ -245,24 +245,52 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       root.add(hubCap);
     }
 
-    // Face: eyes, cheeks, mouth on the OLED plane (z = 0.88)
+    // Face: expressive eyes, brows, cheeks and mouth on the OLED plane (z = 0.88)
     const eyeMat = new THREE.MeshStandardMaterial({
       color: 0xeaf3ff, emissive: 0x9fc4ff, emissiveIntensity: 0.9, roughness: 0.2,
     });
     const eyes: THREE.Mesh[] = [];
+    const happyEyes: THREE.Mesh[] = [];
+    const closedMat = new THREE.MeshStandardMaterial({
+      color: 0xeaf3ff, emissive: 0x9fc4ff, emissiveIntensity: 0.9, roughness: 0.25,
+    });
     for (const sx of [-1, 1]) {
+      // Open eye (rounded rectangle)
       const eye = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.48, 0.04), eyeMat.clone());
       eye.position.set(sx * 0.56, 0.62, 0.88);
-      scene.add(eye);
+      root.add(eye);
       eyes.push(eye);
+
+      // Smiling "^" eye — two angled bars forming a caret
+      const arc = new THREE.Group();
+      for (const side of [-1, 1]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.07, 0.04), closedMat);
+        bar.rotation.z = side * 0.55;
+        bar.position.set(side * 0.11, 0, 0);
+        arc.add(bar);
+      }
+      arc.position.set(sx * 0.56, 0.64, 0.89);
+      arc.visible = false;
+      root.add(arc);
+      happyEyes.push(arc as unknown as THREE.Mesh);
     }
     const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const pupils: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
       const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), pupilMat);
       p.position.set(sx * 0.56 - 0.09, 0.76, 0.91);
-      scene.add(p);
+      root.add(p);
       pupils.push(p);
+    }
+    const browMat = new THREE.MeshStandardMaterial({
+      color: 0xffa6ca, emissive: 0xff8fbe, emissiveIntensity: 0.55, roughness: 0.4,
+    });
+    const brows: THREE.Mesh[] = [];
+    for (const sx of [-1, 1]) {
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.055, 0.03), browMat);
+      brow.position.set(sx * 0.56, 1.02, 0.89);
+      root.add(brow);
+      brows.push(brow);
     }
     const cheekMat = new THREE.MeshStandardMaterial({
       color: 0xff9ec4, emissive: 0xff6da8, emissiveIntensity: 0.35, roughness: 0.6,
@@ -272,38 +300,54 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), cheekMat);
       cheek.scale.set(1.5, 0.6, 0.4);
       cheek.position.set(sx * 0.85, 0.25, 0.88);
-      scene.add(cheek);
+      root.add(cheek);
       cheeks.push(cheek);
     }
     const mouthMat = new THREE.MeshStandardMaterial({
       color: 0xff9ec4, emissive: 0xff6da8, emissiveIntensity: 0.5, roughness: 0.4,
     });
+    // Happy smile (arc)
     const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 10, 24, Math.PI), mouthMat);
     mouth.rotation.z = Math.PI;
     mouth.position.set(0, 0.24, 0.89);
-    scene.add(mouth);
+    root.add(mouth);
+    // Talking "O" mouth
+    const mouthO = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.035, 10, 24), mouthMat);
+    mouthO.position.set(0, 0.25, 0.89);
+    mouthO.visible = false;
+    root.add(mouthO);
+    // Tiny flat mouth (thinking / listening / sleepy)
+    const mouthFlat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.03), mouthMat);
+    mouthFlat.position.set(0, 0.25, 0.89);
+    mouthFlat.visible = false;
+    root.add(mouthFlat);
 
-    // Face sits on root so it turns together with the chassis
-    for (const obj of [...eyes, ...pupils, ...cheeks, mouth]) {
-      scene.remove(obj);
-      root.add(obj);
-    }
+    // Ears reference for idle twitch
+    const ears: THREE.Mesh[] = [];
+    root.children.forEach((c) => {
+      if (c instanceof THREE.Mesh && c.geometry instanceof THREE.ConeGeometry) ears.push(c);
+    });
 
-    // Ground shadow — soft radial gradient sprite
+    // Ground shadow — soft radial blob right under the tracks (no visible plane edge)
     const shCanvas = document.createElement("canvas");
     shCanvas.width = shCanvas.height = 128;
     const ctx = shCanvas.getContext("2d")!;
-    const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-    grad.addColorStop(0, "rgba(0,0,0,0.38)");
+    const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 60);
+    grad.addColorStop(0, "rgba(0,0,0,0.34)");
+    grad.addColorStop(0.65, "rgba(0,0,0,0.12)");
     grad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
     const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.2, 1.6),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shCanvas), transparent: true, depthWrite: false }),
+      new THREE.PlaneGeometry(3.8, 0.75),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(shCanvas), transparent: true,
+        depthWrite: false, depthTest: false, opacity: 0.9,
+      }),
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(0, -1.98, 0.2);
+    shadow.position.set(0, -1.90, 0.28);
+    shadow.renderOrder = -1;
     root.add(shadow);
 
     const state = {
@@ -344,52 +388,128 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     ro.observe(mount);
 
     let raf = 0;
+    let last = performance.now();
     const clock = new THREE.Clock();
-    const render = () => {
+    const smooth = (cur: number, target: number, rate: number, dt: number) =>
+      cur + (target - cur) * (1 - Math.exp(-rate * dt));
+    const tmpColor = new THREE.Color();
+    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think"; mouth: "smile" | "o" | "flat" }> = {
+      idle:     { eyes: "open",  mouth: "smile" },
+      happy:    { eyes: "happy", mouth: "smile" },
+      full:     { eyes: "happy", mouth: "smile" },
+      low:      { eyes: "think", mouth: "flat" },
+      empty:    { eyes: "sleep", mouth: "flat" },
+      charging: { eyes: "happy", mouth: "smile" },
+      think:    { eyes: "think", mouth: "flat" },
+      listen:   { eyes: "open",  mouth: "o" },
+      speak:    { eyes: "open",  mouth: "o" },
+      schedule: { eyes: "happy", mouth: "smile" },
+      update:   { eyes: "think", mouth: "o" },
+      sleep:    { eyes: "sleep", mouth: "flat" },
+      offline:  { eyes: "open",  mouth: "smile" },
+    };
+    // Autonomous "living" micro-motion targets refreshed every few seconds
+    let nextAutonomy = 1.5;
+    let autoHeadY = 0, autoHeadZ = 0, autoGazeX = 0, autoGazeY = 0, autoBounce = 0;
+    let doubleBlinkAt = -1;
+
+    const render = (now: number) => {
       raf = requestAnimationFrame(render);
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
       const t = clock.getElapsedTime();
-      state.poke *= 0.90;
-      const breathe = Math.sin(t * 1.8) * 0.035;
-      const targetY = state.orbitYaw + state.gazeX * 0.16;
-      const targetX = state.orbitPitch - state.gazeY * 0.08;
-      root.rotation.y += (targetY - root.rotation.y) * 0.16;
-      root.rotation.x += (targetX - root.rotation.x) * 0.16;
-      root.position.y = breathe + state.poke * 0.12;
-      const s = 1 + state.poke * 0.06;
+      state.poke *= Math.exp(-5.5 * dt);
+
+      // Autonomous personality: occasional curious tilt, glance, shrug and double-blink
+      if (t >= nextAutonomy) {
+        nextAutonomy = t + 1.8 + Math.random() * 2.8;
+        autoHeadY = (Math.random() - 0.5) * 0.14;
+        autoHeadZ = (Math.random() - 0.5) * 0.09;
+        autoGazeX = (Math.random() - 0.5) * 0.42;
+        autoGazeY = (Math.random() - 0.5) * 0.25;
+        autoBounce = Math.random() < 0.35 ? 0.08 : 0;
+        if (Math.random() < 0.28) doubleBlinkAt = t + 0.35;
+      }
+      const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : 1;
+      const breathe = Math.sin(t * 1.6) * 0.035;
+
+      const targetY = state.orbitYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
+      const targetX = state.orbitPitch - state.gazeY * 0.08 + autoHeadY * idleFactor;
+      root.rotation.y = smooth(root.rotation.y, targetY, 9, dt);
+      root.rotation.x = smooth(root.rotation.x, targetX, 9, dt);
+      root.rotation.z = smooth(root.rotation.z, autoHeadZ * idleFactor + Math.sin(t * 0.9) * 0.015, 8, dt);
+      root.position.y = smooth(root.position.y, breathe + state.poke * 0.11 + autoBounce * idleFactor, 10, dt);
+      const s = smooth(root.scale.x, 1 + state.poke * 0.05 + autoBounce * 0.12 * idleFactor, 12, dt);
       root.scale.set(s, s, s);
 
-      const eyeH = ({
-        idle: 0.48, happy: 0.48, full: 0.48, low: 0.22, empty: 0.08,
-        charging: 0.4, think: 0.2, listen: 0.54, speak: 0.48,
-        schedule: 0.34, update: 0.24, sleep: 0.08, offline: 0.44,
-      } as Record<Mood, number>)[state.mood] ?? 0.48;
-      const blink = (Math.sin(t * 1.3) > 0.995) ? 0.08 : 1;
+      // Ear twitch when poked or during idle curiosity
+      ears.forEach((ear, i) => {
+        const baseZ = (i === 0 ? 0.22 : -0.22);
+        ear.rotation.z = smooth(ear.rotation.z, baseZ + Math.sin(t * 1.3 + i * 2) * 0.03 * idleFactor + state.poke * 0.12, 10, dt);
+      });
+
+      const expr = MOOD_EXPRESSION[state.mood] ?? MOOD_EXPRESSION.idle;
+      const happy = expr.eyes === "happy" || state.poke > 0.25;
+      const sleeping = expr.eyes === "sleep" || state.mood === "sleep";
+      const thinking = expr.eyes === "think" || state.mood === "think" || state.mood === "low";
+      for (const h of happyEyes) h.visible = happy && !sleeping;
+
+      // Blink curve: smooth periodic blink + occasional double-blink
+      const blinkPhase = (t + 1.7) % 4.6;
+      let blink = blinkPhase < 0.16 ? 1 - 0.9 * Math.sin((blinkPhase / 0.16) * Math.PI) : 1;
+      if (doubleBlinkAt > 0 && t >= doubleBlinkAt && t < doubleBlinkAt + 0.3) {
+        blink = Math.min(blink, 1 - 0.88 * Math.sin(((t - doubleBlinkAt) / 0.3) * Math.PI));
+      }
+      if (sleeping) blink = 0.08;
+      const eyeH = sleeping ? 0.08 : thinking ? 0.34 : state.mood === "listen" ? 0.54 : 0.48;
+      const targetEyeScale = (eyeH * blink) / 0.48;
       for (const eye of eyes) {
-        eye.scale.y += ((eyeH * blink) / 0.48 - eye.scale.y) * 0.25;
+        eye.visible = !happy && !sleeping;
+        eye.scale.y = smooth(eye.scale.y, targetEyeScale, 18, dt);
         const eMat = eye.material as THREE.MeshStandardMaterial;
-        eMat.emissiveIntensity = state.mood === "listen" || state.mood === "speak" ? 1.35 : 0.85;
-        if (state.mood === "full" || state.mood === "charging") eMat.color.setHex(0x7cf5b3);
-        else eMat.color.setHex(0xeaf3ff);
+        eMat.emissiveIntensity = smooth(
+          eMat.emissiveIntensity,
+          state.mood === "listen" || state.mood === "speak" ? 1.3 : 0.85,
+          8, dt,
+        );
+        const targetColor = (state.mood === "full" || state.mood === "charging") ? 0x7cf5b3 : 0xeaf3ff;
+        eMat.color.lerp(tmpColor.setHex(targetColor), 1 - Math.exp(-8 * dt));
       }
+      // Brows lift when happy/speaking, tilt inward when thinking
+      brows.forEach((b, i) => {
+        const sx = i === 0 ? -1 : 1;
+        b.position.y = smooth(b.position.y, happy ? 1.09 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
+        b.rotation.z = smooth(b.rotation.z, thinking ? -sx * 0.28 : happy ? sx * 0.1 : 0, 10, dt);
+      });
       for (const p of pupils) {
-        p.position.x = p.userData.baseX ?? (p.userData.baseX = p.position.x);
-        p.position.x += (state.gazeX * 0.12 - (p.position.x - p.userData.baseX)) * 0.2;
+        const baseX = (p.userData.baseX ??= p.position.x) as number;
+        p.visible = !happy && !sleeping;
+        p.position.x = smooth(p.position.x, baseX + (state.gazeX * 0.12 + autoGazeX * 0.08 * idleFactor), 12, dt);
+        p.position.y = smooth(p.position.y, 0.76 - state.gazeY * 0.05 - autoGazeY * 0.04 * idleFactor, 12, dt);
       }
-      const mouthOpen = state.mood === "speak" ? 0.7 + Math.sin(t * 14) * 0.3 : state.mood === "listen" ? 1 : 0;
-      mouth.scale.set(1, mouthOpen > 0 ? 1 + mouthOpen * 0.6 : 1, 1);
-      mouthMat.emissiveIntensity = mouthOpen > 0 ? 0.9 : 0.45;
-      for (const c of cheeks) c.visible = state.mood === "happy" || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
+
+      // Mouth variants
+      mouth.visible = expr.mouth === "smile" || (state.poke > 0.25 && expr.mouth !== "o");
+      mouthO.visible = expr.mouth === "o";
+      mouthFlat.visible = expr.mouth === "flat";
+      const talking = state.mood === "speak" ? 0.8 + Math.sin(t * 11) * 0.25 : state.mood === "listen" ? 0.9 : 0.6;
+      if (mouthO.visible) {
+        const os = 0.9 + talking * 0.55;
+        mouthO.scale.set(smooth(mouthO.scale.x, os, 14, dt), smooth(mouthO.scale.y, os, 14, dt), 1);
+      }
+      mouthMat.emissiveIntensity = smooth(mouthMat.emissiveIntensity, expr.mouth === "o" ? 0.9 : 0.45, 8, dt);
+      for (const c of cheeks) c.visible = happy || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
       const ledHex = state.mood === "full" || state.mood === "charging" ? 0x5ee0a4
         : state.mood === "low" || state.mood === "empty" ? 0xff9f43
         : state.mood === "listen" || state.mood === "speak" ? 0xff8fbe
         : state.accentCurrent;
-      backLedMat.color.setHex(ledHex);
-      backLedMat.emissive.setHex(ledHex);
-      backLedMat.emissiveIntensity = 0.8 + Math.sin(t * 2.4) * 0.25;
+      backLedMat.color.lerp(tmpColor.setHex(ledHex), 1 - Math.exp(-6 * dt));
+      backLedMat.emissive.copy(backLedMat.color);
+      backLedMat.emissiveIntensity = 0.85 + Math.sin(t * 2.2) * 0.2;
 
       renderer.render(scene, camera);
     };
-    render();
+    raf = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(raf);

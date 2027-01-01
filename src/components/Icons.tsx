@@ -84,3 +84,6 @@ export const CalendarIcon = (p: IconProps) => (
 export const SearchIcon = (p: IconProps) => (
   <Svg {...p}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Svg>
 );
+export const VolumeIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M11 5 6 9H2v6h4l5 4" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></Svg>
+);

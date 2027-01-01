@@ -367,3 +367,48 @@ body .lang-toggle { min-width: 38px; }
   background: var(--accent-soft);
   border: 1px solid var(--stroke);
 }
+
+/* Voice picker popover */
+#voice-menu {
+  top: 58px;
+  right: 56px;
+  width: 244px;
+  max-height: min(60vh, 380px);
+  overflow: hidden auto;
+}
+.popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  border-bottom: 1px solid var(--stroke-soft);
+  margin-bottom: 4px;
+}
+.popover-sub {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 11px;
+}
+.voice-list { display: grid; gap: 2px; }
+.voice-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.voice-list button .voice-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-list button .voice-lang { flex: none; font-size: 11px; color: var(--muted); }
+.voice-list button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
+.voice-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }

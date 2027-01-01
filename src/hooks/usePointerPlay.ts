@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { translate } from "../lib/i18n";
+import { pokePool, translate } from "../lib/i18n";
 import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 
@@ -33,7 +33,16 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
   const orbitRef = useRef(orbit);
   orbitRef.current = orbit;
 
+  const lastLine = useRef("");
   const tr = useCallback((key: string) => translate(lang, key), [lang]);
+
+  const randomLine = useCallback(() => {
+    const pool = pokePool(lang);
+    const choices = pool.length > 1 ? pool.filter((x) => x !== lastLine.current) : pool;
+    const line = choices[Math.floor(Math.random() * choices.length)] || tr("poke.center");
+    lastLine.current = line;
+    return line;
+  }, [lang, tr]);
 
   const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
@@ -54,7 +63,7 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       d.vx = dx * 0.012;
       d.vy = dy * 0.006;
       d.yaw += d.vx;
-      d.pitch = Math.max(-0.55, Math.min(0.55, d.pitch + d.vy));
+      d.pitch = Math.max(-1.15, Math.min(1.15, d.pitch + d.vy));
       setOrbit({ yaw: d.yaw, pitch: d.pitch });
       setGaze({ x: 0, y: 0 });
       return;
@@ -92,7 +101,8 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       const el = stageRef.current;
       const r = el?.getBoundingClientRect();
       const side = r && r.width > 0 ? (e.clientX - r.left) / r.width : 0.5;
-      const line = side < 0.33 ? tr("poke.left") : side > 0.67 ? tr("poke.right") : tr("poke.center");
+      const line = randomLine();
+      void side;
       setPokeLine(line);
       setPoked(true);
       window.clearTimeout(timer.current);
@@ -102,47 +112,42 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       return;
     }
 
-    // Drag -> coast with inertia, then settle
-    let yaw = d.yaw, pitch = d.pitch, vx = d.vx, vy = d.vy;
-    const step = () => {
-      vx *= 0.92;
-      vy *= 0.92;
-      yaw += vx;
-      pitch = Math.max(-0.55, Math.min(0.55, pitch + vy));
-      setOrbit({ yaw, pitch });
-      if (Math.abs(vx) > 0.001 || Math.abs(vy) > 0.001) {
-        inertia.current = window.setTimeout(step, 16);
-      } else {
-        // Snap gently back to front so the face is always ready
-        const snap = () => {
-          const cur = orbitRef.current;
-          const norm = Math.atan2(Math.sin(cur.yaw), Math.cos(cur.yaw));
-          const ny = norm * 0.82;
-          const np = cur.pitch * 0.82;
-          setOrbit({ yaw: ny, pitch: np });
-          if (Math.abs(ny) > 0.005 || Math.abs(np) > 0.005) {
-            inertia.current = window.setTimeout(snap, 16);
-          }
-        };
-        snap();
-      }
+    // Drag -> coast with smooth rAF inertia. Angle stays locked where the user leaves it.
+    const coaster = (fromYaw: number, fromPitch: number, vx0: number, vy0: number) => {
+      let yaw = fromYaw, pitch = fromPitch, vx = vx0, vy = vy0;
+      let lastT = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        const damp = Math.exp(-4.8 * dt);
+        yaw += vx * dt * 60;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch + vy * dt * 60));
+        vx *= damp; vy *= damp;
+        setOrbit({ yaw, pitch });
+        if (Math.hypot(vx, vy) > 0.002) {
+          inertia.current = window.setTimeout(() => requestAnimationFrame(step), 16);
+        }
+      };
+      requestAnimationFrame(step);
     };
-    step();
-  }, [lang, onPoke, tr]);
+    coaster(d.yaw, d.pitch, d.vx, d.vy);
+  }, [lang, onPoke, randomLine]);
 
-  const spin = useCallback(() => {
+  /** Reset the locked orientation back to front. */
+  const resetView = useCallback(() => {
     window.clearTimeout(inertia.current);
-    const start = orbitRef.current.yaw;
-    const t0 = Date.now();
-    const dur = 1100;
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - t0) / dur);
+    const from = orbitRef.current;
+    const t0 = performance.now();
+    const dur = 650;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
       const ease = 1 - Math.pow(1 - p, 3);
-      setOrbit({ yaw: start + Math.PI * 2 * ease, pitch: 0 });
-      if (p < 1) inertia.current = window.setTimeout(tick, 16);
+      const dy = Math.atan2(Math.sin(from.yaw), Math.cos(from.yaw));
+      setOrbit({ yaw: from.yaw - dy * ease, pitch: from.pitch * (1 - ease) });
+      if (p < 1) inertia.current = window.setTimeout(() => requestAnimationFrame(tick), 16);
       else setOrbit({ yaw: 0, pitch: 0 });
     };
-    tick();
+    requestAnimationFrame(tick);
   }, []);
 
   return {
@@ -151,7 +156,7 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
     orbit,
     poked,
     pokeLine,
-    spin,
+    spin: resetView,
     handlers: { onPointerMove, onPointerLeave, onPointerDown, onPointerUp },
   };
 }
