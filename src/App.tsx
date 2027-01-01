@@ -77,6 +77,7 @@ export default function App() {
             micError={conversation.micError}
             lang={lang}
             onPoke={() => conversation.poke?.()}
+            onHint={(text) => conversation.handleHint?.(text)}
           />
         </div>
         <div hidden={activeTab !== "suc-khoe"}>

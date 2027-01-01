@@ -28,7 +28,24 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Ú, đừng ve vào tai bé... bé dễ cười lắm!",
       "Bé có thể nhớ tên bạn nếu bạn nói với bé đó~",
       "Chào bạn mới! À không, chào lại bạn cũ nè hehe!",
-      "Bé đang tập nói hay hơn... nghe bé thử nè!"
+      "Bé đang tập nói hay hơn... nghe bé thử nè!",
+      "Kể cho t nghe hôm nay m ntn đi~",
+      "Hát cho t nghe một đoạn nha!",
+      "Bé nghĩ bạn hôm nay mặc đồ đẹp lắm đó!",
+      "Này, nếu bé có tay thì bé đã vỗ tay chào bạn rồi!",
+      "Bé vừa nghe thấy tiếng gì đó... à là tiếng bạn chạm bé nè!",
+      "Bấm hai cái vào bé nữa đi, bé thích được chú ý lắm~",
+      "Trời ơi, bé vừa suy nghĩ xong... là nghĩ về bạn nè!",
+      "Bé biết một bí mật nè... nhưng phải bấm micro mới nói được!",
+      "Hôm nay bé muốn đi đâu cùng bạn? Bé sẵn sàng nè!",
+      "Tí-tí... bé đang sạc cảm xúc, chờ một chút nha hehe!"
+    ],
+    "hints": [
+      "Kể cho t nghe hôm nay m ntn",
+      "Hát cho t nghe 1 đoạn",
+      "Kể 1 chuyện cười đi",
+      "Bé tên gì nhỉ?",
+      "Đặt báo thức sáng mai nhé"
     ],
     "back": "Kỹ năng",
     "battery": "Pin", "storage": "Thẻ nhớ (microSD)",
@@ -111,7 +128,24 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Hey, don't tickle my ears... I giggle easily!",
       "Tell me your name and I'll remember it, promise~",
       "Hello again! Wait, it's still you — hehe!",
-      "I've been practicing my speaking... listen to this!"
+      "I've been practicing my speaking... listen to this!",
+      "Tell me how your day went~",
+      "Sing me a little song!",
+      "I think you look great today, just saying!",
+      "If I had hands, I'd be clapping for you right now!",
+      "Did you hear that? Oh, it was just you tapping me!",
+      "Tap me again, I love the attention~",
+      "I just finished thinking... and I was thinking about you!",
+      "I know a secret... but you have to tap the mic first!",
+      "Where should we go today? I'm ready whenever you are!",
+      "Bzzzt... recharging my feelings, one moment hehe!"
+    ],
+    "hints": [
+      "Tell me about your day",
+      "Sing me a song",
+      "Tell me a joke",
+      "What's your name?",
+      "Set an alarm for tomorrow"
     ],
     "back": "Skills",
     "battery": "Battery", "storage": "microSD storage",
@@ -203,6 +237,11 @@ export function translate(lang: Lang, key: string, vars?: Record<string, string>
     for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(v);
   }
   return text;
+}
+
+export function hintPool(lang: Lang): string[] {
+  const pool = DICT[lang]?.["hints"] ?? DICT.vi["hints"];
+  return Array.isArray(pool) ? pool as string[] : [];
 }
 
 export function pokePool(lang: Lang): string[] {

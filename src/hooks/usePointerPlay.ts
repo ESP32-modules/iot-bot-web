@@ -33,14 +33,15 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
   const orbitRef = useRef(orbit);
   orbitRef.current = orbit;
 
-  const lastLine = useRef("");
+  const recent = useRef<string[]>([]);
   const tr = useCallback((key: string) => translate(lang, key), [lang]);
 
   const randomLine = useCallback(() => {
     const pool = pokePool(lang);
-    const choices = pool.length > 1 ? pool.filter((x) => x !== lastLine.current) : pool;
-    const line = choices[Math.floor(Math.random() * choices.length)] || tr("poke.center");
-    lastLine.current = line;
+    const choices = pool.filter((x) => !recent.current.includes(x));
+    const source = choices.length ? choices : pool;
+    const line = source[Math.floor(Math.random() * source.length)] || tr("poke.center");
+    recent.current = [line, ...recent.current].slice(0, Math.min(5, pool.length - 1));
     return line;
   }, [lang, tr]);
 

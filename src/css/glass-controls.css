@@ -182,3 +182,25 @@
 #voice-menu .voice-list button .voice-lang { flex: none; font-size: 11px; color: var(--muted); }
 #voice-menu .voice-list button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
 #voice-menu .voice-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* Conversation starter chips below the bot */
+.pet-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 16px 14px;
+}
+.hint-chip {
+  flex: 0 1 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+.hint-chip:active { background: var(--surface-3); }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
-import { translate } from "../lib/i18n";
+import { hintPool, translate } from "../lib/i18n";
+import { speakText } from "../lib/speech";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
 import { BatteryIcon, MicIcon, RefreshIcon } from "./Icons";
@@ -16,6 +17,7 @@ interface Props {
   micError: string;
   lang: Lang;
   onPoke?: () => void;
+  onHint?: (text: string) => void;
 }
 
 export function petIdentityText(
@@ -93,9 +95,13 @@ export function petQuickActions(
 }
 
 export function PetView({
-  device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke,
+  device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint,
 }: Props) {
   const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
+  const sayHint = (line: string) => {
+    speakText(line, lang);
+    onHint?.(line);
+  };
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
       <section className="card" id="control" style={{ marginTop: 0 }}>
@@ -121,6 +127,12 @@ export function PetView({
             </ActionButton>
           </div>
           <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
+        </div>
+
+        <div className="pet-hints" aria-label="Gợi ý nói chuyện">
+          {hintPool(lang).map((h) => (
+            <button type="button" key={h} className="hint-chip" onClick={() => sayHint(h)}>{h}</button>
+          ))}
         </div>
 
         <div className="be-conversation" aria-live="polite">

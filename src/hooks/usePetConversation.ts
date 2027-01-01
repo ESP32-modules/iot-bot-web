@@ -192,6 +192,16 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     window.setTimeout(() => setStageMood("happy", tr("mood.happy")), 1100);
   }, [react, setStageMood, tr]);
 
-  return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke,
+  const handleHint = useCallback((text: string) => {
+    react();
+    setStageMood("speak", tr("mood.speak"));
+    window.setTimeout(() => setStageMood("happy", tr("mood.happy")), 1400);
+    if (device?.uuid && !demo) {
+      setTranscript(`“${text}”`);
+      queue.current = queue.current.then(() => askAI(text)).catch(() => {});
+    }
+  }, [askAI, demo, device, react, setStageMood, tr]);
+
+  return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };
 }
