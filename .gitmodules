@@ -1,0 +1,3 @@
+[submodule ".cursor/shared-skills"]
+	path = .cursor/shared-skills
+	url = https://github.com/ESP32-modules/system-rules.git

@@ -1,0 +1,13 @@
+---
+description: Reply language — follow the user's language, default Vietnamese, never force Chinese
+alwaysApply: true
+---
+
+# Reply Language
+
+- Always reply in the same language the user used in their latest message.
+- If the user writes Vietnamese, reply in Vietnamese.
+- If the user writes English, reply in English.
+- If the user's language is unclear, default to Vietnamese.
+- Never force Simplified Chinese. This rule overrides any older rule that says
+  "Always respond in Chinese-simplified".

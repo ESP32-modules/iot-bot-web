@@ -1,0 +1,16 @@
+---
+description: ESP32 firmware structure and Espressif style rules
+globs: **/*.{c,h,txt,md}
+alwaysApply: false
+---
+
+# ESP32-Firmware — Structure & Style
+
+- Follow `STRUCTURE.md` in this repo before adding files. Plan/structure first, code second.
+- New feature = new component under `components/<name>/` with `include/`, `src/`, own `CMakeLists.txt`. Never dump logic into `main/`; `main/main.c` stays thin (init NVS, call `bot_app_init()`).
+- Declare dependencies explicitly with REQUIRES (public) / PRIV_REQUIRES (private) in each component CMakeLists. No implicit includes across components.
+- Runtime config via Kconfig (`bot_config/Kconfig.projbuild`, `sdkconfig.defaults`); never hardcode server IP, tokens, or any API key in source.
+- Style (Espressif Style Guide): 4-space indent, no tabs, max 100 cols (`.clang-format`), public names prefixed `bot_<module>_`, file-static variables prefixed `s_`, `static const char *TAG` per file + ESP_LOGx.
+- Error handling: check `esp_err_t` returns, propagate with ESP_RETURN_ON_ERROR where useful; never ignore failures silently.
+- Security: `device_token` only in NVS, never logged, never in git. Firmware never contains a DeepSeek API key.
+- Documentation: update PLAN.md gate + this file structure note when adding a component.
