@@ -20,6 +20,7 @@ interface SpeechRecognitionLike {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort?: () => void;
 }
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 

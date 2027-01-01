@@ -87,6 +87,18 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     queue.current = queue.current.then(() => askAI(heard)).catch(() => {});
   }, [askAI]);
 
+  // One recognition instance for the whole session.
+  // wantListeningRef + manualStopRef stop the automatic restart loop completely.
+  const recognitionRef = useRef<any>(null);
+  const wantListeningRef = useRef(false);
+  const manualStopRef = useRef(false);
+  const trRef = useRef(tr);
+  trRef.current = tr;
+  const handleSpokenRef = useRef(handleSpoken);
+  handleSpokenRef.current = handleSpoken;
+  const setStageMoodRef = useRef(setStageMood);
+  setStageMoodRef.current = setStageMood;
+
   useEffect(() => {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
@@ -94,16 +106,15 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
       return;
     }
     const recognition = new Recognition();
-    recognition.lang = "vi-VN";
     recognition.interimResults = true;
     recognition.continuous = true;
     recognition.maxAlternatives = 1;
-    let wantListening = false;
+    recognitionRef.current = recognition;
 
     recognition.onstart = () => {
       setListening(true);
       setMicError("");
-      setStageMood("listen", tr("mood.listen"));
+      setStageMoodRef.current("listen", trRef.current("mood.listen"));
     };
     recognition.onresult = (event: SpeechRecognitionEventLike) => {
       let interim = "";
@@ -115,42 +126,65 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
         else interim += text;
       }
       if (interim.trim()) setTranscript(interim.trim());
-      if (finalText.trim()) handleSpoken(finalText.trim());
+      if (finalText.trim()) {
+        setTranscript("");
+        handleSpokenRef.current(finalText.trim());
+      }
     };
     recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        wantListening = false;
-        setMicError(tr("pet.mic.denied"));
-        setStageMood("sleep", tr("pet.mic.off"));
-      } else if (event.error !== "aborted" && event.error !== "no-speech") {
-        setMicError(tr("pet.mic.busy"));
+        wantListeningRef.current = false;
+        manualStopRef.current = true;
+        setListening(false);
+        setMicError(trRef.current("pet.mic.denied"));
+        setStageMoodRef.current("sleep", trRef.current("pet.mic.off"));
+      } else if (event.error === "aborted") {
+        // Expected when user turned the mic off; do not auto-restart.
+      } else if (event.error !== "no-speech") {
+        setMicError(trRef.current("pet.mic.busy"));
       }
     };
     recognition.onend = () => {
       setListening(false);
-      if (wantListening) {
+      // Auto-restart ONLY while the user wants to listen and did not manually stop.
+      if (wantListeningRef.current && !manualStopRef.current) {
         try { recognition.start(); return; } catch { /* fall through */ }
       }
-      wantListening = false;
-      setStageMood("happy", tr("mood.happy"));
+      wantListeningRef.current = false;
+      manualStopRef.current = false;
+      setStageMoodRef.current("happy", trRef.current("mood.happy"));
     };
+
     const toggle = () => {
-      wantListening = !wantListening;
-      if (wantListening) {
-        try { recognition.start(); } catch {
-          wantListening = false;
-          setMicError(tr("pet.mic.busy"));
-        }
-      } else {
+      if (wantListeningRef.current) {
+        // Turning OFF: set both flags BEFORE stop() so onend never restarts.
+        wantListeningRef.current = false;
+        manualStopRef.current = true;
+        setListening(false);
         try { recognition.stop(); } catch { /* already stopped */ }
+        setStageMoodRef.current("happy", trRef.current("mood.happy"));
+      } else {
+        manualStopRef.current = false;
+        wantListeningRef.current = true;
+        try { recognition.start(); } catch {
+          wantListeningRef.current = false;
+          setMicError(trRef.current("pet.mic.busy"));
+        }
       }
     };
     window.addEventListener("iotBotToggleMic", toggle);
     return () => {
       window.removeEventListener("iotBotToggleMic", toggle);
-      try { recognition.stop(); } catch { /* ignore */ }
+      wantListeningRef.current = false;
+      manualStopRef.current = true;
+      try { recognition.abort?.(); } catch { /* ignore */ }
+      recognitionRef.current = null;
     };
-  }, [handleSpoken, setStageMood, tr]);
+  }, []);
+
+  useEffect(() => {
+    if (recognitionRef.current) recognitionRef.current.lang = lang === "en" ? "en-US" : "vi-VN";
+  }, [lang]);
 
   const poke = useCallback(() => {
     react();
