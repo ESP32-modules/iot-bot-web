@@ -228,33 +228,18 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
       root.add(arm);
     }
 
-    // Tank tracks — two wide rounded tread blocks with pink hub wheels
-    const trackMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdbe5f2, roughness: 0.42, metalness: 0.18, clearcoat: 0.4,
-    });
-    const hubMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff8fbe, roughness: 0.24, metalness: 0.1, clearcoat: 0.9,
+    // Two rounded rectangular feet matching the real robot's silhouette (no wheels)
+    const footMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbe5f2, roughness: 0.38, metalness: 0.12, clearcoat: 0.55,
     });
     const legGroups: THREE.Group[] = [];
-    const legHubs: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
       const leg = new THREE.Group();
       leg.position.set(sx * 1.17, -1.35, 0.28);
-      const track = new THREE.Mesh(extruded(1.22, 1.05, 0.9, 0.28, 0.06), trackMat);
-      leg.add(track);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 28), hubMat);
-      hub.rotation.x = Math.PI / 2;
-      hub.position.set(0, 0, 0.52);
-      leg.add(hub);
-      const hubCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 20, 16),
-        new THREE.MeshStandardMaterial({ color: 0xfff4f8, roughness: 0.25 }),
-      );
-      hubCap.position.set(0, 0, 0.60);
-      leg.add(hubCap);
+      const foot = new THREE.Mesh(extruded(1.22, 1.05, 0.9, 0.28, 0.06), footMat);
+      leg.add(foot);
       root.add(leg);
       legGroups.push(leg);
-      legHubs.push(hub);
     }
 
     // Face: glossy anime-style eyes with sparkle highlights, soft brows, cheeks and mouth
@@ -647,9 +632,6 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = fal
         leg.rotation.x = smooth(leg.rotation.x, Math.cos(phase) * 0.13 * legLiveliness, 10, dt);
         leg.rotation.z = smooth(leg.rotation.z, Math.sin(phase) * 0.045 * legLiveliness, 10, dt);
         // Spin the hub around its own axle (local Y before the X tilt).
-        // Spin the hub around its own axle (local Y before the X tilt).
-        legHubs[i].rotation.order = "YXZ";
-        legHubs[i].rotation.y = smooth(legHubs[i].rotation.y, walking ? gait * 1.6 : t * (restingLegs ? 0.08 : 1.2) * legLiveliness, 8, dt);
       });
 
       // Turn toward walking direction, blended with user's orbit.
