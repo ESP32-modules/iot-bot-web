@@ -158,6 +158,12 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     };
   }, [handleSpoken, setStageMood, tr]);
 
-  return { mood, moodLabel, reacting, transcript, reply, listening, micError,
+  const poke = useCallback(() => {
+    react();
+    setStageMood("speak", tr("mood.speak"));
+    window.setTimeout(() => setStageMood("happy", tr("mood.happy")), 1100);
+  }, [react, setStageMood, tr]);
+
+  return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };
 }

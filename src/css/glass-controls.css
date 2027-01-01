@@ -96,3 +96,18 @@
   border-top-color: var(--accent);
   animation: settings-spin .7s linear infinite;
 }
+
+/* Pointer gaze + tap-to-talk feedback on the bot stage */
+.bot-stage { cursor: pointer; touch-action: pan-y; }
+.bot-stage .bot-screen .eye::after {
+  transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+  transition: transform .18s ease-out;
+}
+.bot-stage.is-poked .bot-body {
+  animation: bot-poke .45s ease-out;
+}
+@keyframes bot-poke {
+  0% { transform: perspective(700px) scale(1); }
+  35% { transform: perspective(700px) scale(1.045); }
+  100% { transform: perspective(700px) scale(1); }
+}

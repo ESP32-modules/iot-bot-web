@@ -75,6 +75,8 @@ export default function App() {
             transcript={conversation.transcript}
             reply={conversation.reply}
             micError={conversation.micError}
+            lang={lang}
+            onPoke={() => conversation.poke?.()}
           />
         </div>
         <div hidden={activeTab !== "suc-khoe"}>
