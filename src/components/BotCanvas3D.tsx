@@ -8,6 +8,7 @@ interface Props {
   gazeY: number; // -1..1
   poked: boolean;
   reacting: boolean;
+  talking?: boolean;
   orbitYaw: number;
   orbitPitch: number;
 }
@@ -48,10 +49,11 @@ const COLORS: Record<string, { bg: number; accent: number; warm: number; ink: nu
   midnight: { bg: 0x070b16, accent: 0x6ea8ff, warm: 0xff8fbe, ink: 0xe8efff },
 };
 
-export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orbitPitch }: Props) {
+export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, talking = false, orbitYaw, orbitPitch }: Props) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<{
     setMood: (m: Mood) => void;
+    setTalking: (v: boolean) => void;
     setGaze: (x: number, y: number) => void;
     setPoke: (p: boolean) => void;
     setOrbit: (yaw: number, pitch: number) => void;
@@ -482,6 +484,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
 
     const state = {
       mood: "offline" as Mood,
+      talking: false,
       gazeX: 0, gazeY: 0,
       poke: 0, react: 0,
       orbitYaw: 0, orbitPitch: 0,
@@ -492,6 +495,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
 
     apiRef.current = {
       setMood: (m) => { state.mood = m; },
+      setTalking: (v: boolean) => { state.talking = v; },
       setGaze: (x, y) => { state.gazeX = x; state.gazeY = y; },
       setPoke: (p) => { if (p) state.poke = 1; },
       setOrbit: (yaw, pitch) => { state.orbitYaw = yaw; state.orbitPitch = pitch; },
@@ -636,12 +640,20 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : pout ? -sx * 0.18 : exhausted ? -sx * 0.28 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
       });
       // Mouth variants
-      mouth.visible = expr.mouth === "smile";
-      mouthTalk.visible = expr.mouth === "o";
-      mouthFlat.visible = expr.mouth === "flat";
-      mouthPout.visible = expr.mouth === "pout";
+      const isTalking = state.talking || expr.mouth === "o";
+      mouth.visible = expr.mouth === "smile" && !state.talking;
+      mouthTalk.visible = isTalking;
+      mouthFlat.visible = expr.mouth === "flat" && !state.talking;
+      mouthPout.visible = expr.mouth === "pout" && !state.talking;
       if (mouthTalk.visible) {
-        mouthTalk.scale.set(1, smooth(mouthTalk.scale.y, 0.85 + (state.mood === "speak" ? 0.35 + Math.sin(t * 9) * 0.18 : 0.15), 14, dt), 1);
+        // Natural syllable rhythm: ~2.4 gentle flaps/s with clear open-close range.
+        const flap = 0.5 + 0.5 * Math.sin(t * 7.2) * (0.7 + 0.3 * Math.sin(t * 2.3));
+        const targetY = 0.72 + flap * 0.78;
+        mouthTalk.scale.set(
+          smooth(mouthTalk.scale.x, 1 + flap * 0.06, 9, dt),
+          smooth(mouthTalk.scale.y, targetY, 10, dt),
+          1,
+        );
       }
       if (mouth.visible) {
         mouth.scale.set(smooth(mouth.scale.x, isJoy ? 1.22 : 1, 10, dt),
@@ -724,7 +736,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       });
 
       // Speak / listen: soft expanding sound rings on both sides
-      const vocal = state.mood === "speak" || state.mood === "listen";
+      const vocal = state.talking || state.mood === "speak" || state.mood === "listen";
       soundRings.forEach((r, i) => {
         r.visible = vocal;
         if (!vocal) return;
@@ -757,6 +769,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
   }, []);
 
   useEffect(() => { apiRef.current?.setMood(mood); }, [mood]);
+  useEffect(() => { apiRef.current?.setTalking(talking); }, [talking]);
   useEffect(() => { apiRef.current?.setGaze(gazeX, gazeY); }, [gazeX, gazeY]);
   useEffect(() => { apiRef.current?.setPoke(poked); }, [poked, reacting]);
   useEffect(() => { apiRef.current?.setOrbit(orbitYaw, orbitPitch); }, [orbitYaw, orbitPitch]);

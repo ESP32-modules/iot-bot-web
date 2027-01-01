@@ -158,6 +158,7 @@ export function PetView({
             gazeY={gaze.y}
             poked={poked}
             reacting={reacting}
+            talking={Boolean(bubble)}
             orbitYaw={orbit.yaw}
             orbitPitch={orbit.pitch}
           />
