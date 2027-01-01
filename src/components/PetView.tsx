@@ -103,11 +103,13 @@ export function PetView({
   device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint, onPreviewMood,
 }: Props) {
   const showBubbleRef = useRef<(line: string) => void>(() => {});
+  const talkingRef = useRef(false);
   const { stageRef, gaze, orbit, poked, spin, handlers } = usePointerPlay({
     lang,
     onPoke: (line) => {
       showBubbleRef.current(line);
-      onPoke?.(line);
+      // While speaking, keep only the chat/bubble: no new spoken line.
+      if (!talkingRef.current) onPoke?.(line);
     },
   });
   const [bubble, setBubble] = useState("");
@@ -143,8 +145,13 @@ export function PetView({
   // sentence that already finished speaking or whose bubble has closed.
   const wasSpeakingRef = useRef(false);
   useEffect(() => subscribeSpeechActivity((active) => {
-    if (active) wasSpeakingRef.current = true;
-    else window.setTimeout(() => { wasSpeakingRef.current = false; }, 200);
+    talkingRef.current = active;
+    if (active) {
+      wasSpeakingRef.current = true;
+      setMoodOpen(false);
+    } else {
+      window.setTimeout(() => { wasSpeakingRef.current = false; }, 200);
+    }
     setTalking(active);
   }), []);
 
@@ -179,6 +186,10 @@ export function PetView({
 
   const isSongHint = (line: string) =>
     line === "Hát 1 bài cho t nghe" || line === "Play a song for me";
+
+  // While the bot is actually speaking, hide every control that can enqueue
+  // another spoken line (hints, mood picker, spin). Only the chat/bubble stays
+  // visible, so rapid taps can never stack overlapping sentences.
 
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
@@ -219,41 +230,43 @@ export function PetView({
             orbitYaw={orbit.yaw}
             orbitPitch={orbit.pitch}
           />
-          <div className="bot-stage-controls">
-            <div className="mood-picker" ref={moodBoxRef}>
-              <div onClick={(e) => e.stopPropagation()}>
-                <ActionButton small icon={<SmileIcon size={15} />} onClick={() => setMoodOpen((v) => !v)}>
-                {translate(lang, "mood.picker")}
-              </ActionButton>
-              {moodOpen && (
-                <div className="mood-menu" role="menu" aria-label={translate(lang, "mood.picker")}>
-                  <div className="mood-menu-grid">
-                    {PREVIEW_MOODS.map((m) => (
-                      <button
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={mood === m}
-                        key={m}
-                        className={`mood-chip${mood === m ? " is-active" : ""}`}
-                        onClick={() => {
-                          onPreviewMood?.(m);
-                          const line = moodSpeech(lang, m);
-                          showBubble(line, (done) => window.setTimeout(done, 3500));
-                          setMoodOpen(false);
-                        }}
-                      >
-                        {translate(lang, `mood.${m}.short`)}
-                      </button>
-                    ))}
+          {!talking && (
+            <div className="bot-stage-controls">
+              <div className="mood-picker" ref={moodBoxRef}>
+                <div onClick={(e) => e.stopPropagation()}>
+                  <ActionButton small icon={<SmileIcon size={15} />} onClick={() => setMoodOpen((v) => !v)}>
+                  {translate(lang, "mood.picker")}
+                </ActionButton>
+                {moodOpen && (
+                  <div className="mood-menu" role="menu" aria-label={translate(lang, "mood.picker")}>
+                    <div className="mood-menu-grid">
+                      {PREVIEW_MOODS.map((m) => (
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={mood === m}
+                          key={m}
+                          className={`mood-chip${mood === m ? " is-active" : ""}`}
+                          onClick={() => {
+                            onPreviewMood?.(m);
+                            const line = moodSpeech(lang, m);
+                            showBubble(line, (done) => window.setTimeout(done, 3500));
+                            setMoodOpen(false);
+                          }}
+                        >
+                          {translate(lang, `mood.${m}.short`)}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
               </div>
+              </div>
+              <ActionButton small icon={<RefreshIcon size={15} />} onClick={spin}>
+                {translate(lang, "spin")}
+              </ActionButton>
             </div>
-            <ActionButton small icon={<RefreshIcon size={15} />} onClick={spin}>
-              {translate(lang, "spin")}
-            </ActionButton>
-          </div>
+          )}
           {bubble && (
             <div className="bot-speech" id="bot-speech" role="status" aria-live="polite">
               {bubble}
@@ -262,11 +275,13 @@ export function PetView({
           <p className="bot-mood" id="bot-mood">{moodLabel}</p>
         </div>
 
-        <div className="pet-hints" aria-label="Gợi ý nói chuyện">
-          {hintPool(lang).map((h) => (
-            <button type="button" key={h} className="hint-chip" onClick={() => sayHint(h)}>{h}</button>
-          ))}
-        </div>
+        {!talking && (
+          <div className="pet-hints" aria-label="Gợi ý nói chuyện">
+            {hintPool(lang).map((h) => (
+              <button type="button" key={h} className="hint-chip" onClick={() => sayHint(h)}>{h}</button>
+            ))}
+          </div>
+        )}
 
         <div className="be-conversation" aria-live="polite">
           <p className="voice-transcript" id="voice-transcript">{transcript}</p>
