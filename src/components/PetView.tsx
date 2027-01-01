@@ -107,9 +107,11 @@ export function PetView({
   const { stageRef, gaze, orbit, poked, spin, handlers } = usePointerPlay({
     lang,
     onPoke: (line) => {
+      // While speaking, freeze the bubble and chat text completely: no new
+      // line, no bubble replacement, no queued speech.
+      if (talkingRef.current) return;
       showBubbleRef.current(line);
-      // While speaking, keep only the chat/bubble: no new spoken line.
-      if (!talkingRef.current) onPoke?.(line);
+      onPoke?.(line);
     },
   });
   const [bubble, setBubble] = useState("");
@@ -187,9 +189,9 @@ export function PetView({
   const isSongHint = (line: string) =>
     line === "Hát 1 bài cho t nghe" || line === "Play a song for me";
 
-  // While the bot is actually speaking, hide every control that can enqueue
-  // another spoken line (hints, mood picker, spin). Only the chat/bubble stays
-  // visible, so rapid taps can never stack overlapping sentences.
+  // While the bot is actually speaking, mute every control that can enqueue
+  // another spoken line (hints, mood picker, spin) without removing their
+  // layout space. The bubble and chat text stay frozen until speech ends.
 
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
@@ -272,16 +274,14 @@ export function PetView({
               {bubble}
             </div>
           )}
-          <p className="bot-mood" id="bot-mood">{moodLabel}</p>
+          <p className="bot-mood" id="bot-mood">{talking ? translate(lang, "mood.speak") : moodLabel}</p>
         </div>
 
-        {!talking && (
-          <div className="pet-hints" aria-label="Gợi ý nói chuyện">
-            {hintPool(lang).map((h) => (
-              <button type="button" key={h} className="hint-chip" onClick={() => sayHint(h)}>{h}</button>
-            ))}
-          </div>
-        )}
+        <div className={`pet-hints${talking ? " is-muted" : ""}`} aria-label="Gợi ý nói chuyện">
+          {hintPool(lang).map((h) => (
+            <button type="button" key={h} className="hint-chip" disabled={talking} onClick={() => sayHint(h)}>{h}</button>
+          ))}
+        </div>
 
         <div className="be-conversation" aria-live="polite">
           <p className="voice-transcript" id="voice-transcript">{transcript}</p>

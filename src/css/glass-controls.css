@@ -253,6 +253,11 @@
   gap: 8px;
   padding: 2px 16px 14px;
 }
+.pet-hints.is-muted {
+  opacity: .42;
+  pointer-events: none;
+}
+.hint-chip:disabled { cursor: default; }
 .hint-chip {
   flex: 0 1 auto;
   min-height: 36px;
