@@ -4,6 +4,7 @@ import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
+export const PREVIEW_MOODS: Mood[] = ["happy", "sleep", "think", "speak", "listen", "idle"];
 
 export function usePetConversation(device: BotDevice | null, demo: boolean, online: boolean, lang: Lang = "vi") {
   const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
@@ -243,6 +244,11 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     }
   }, [afterSpeak, askAI, demo, device, react, setStageMood, tr]);
 
-  return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint,
+  const previewMood = useCallback((next: Mood) => {
+    setStageMood(next, moodCopy(lang, next));
+    window.setTimeout(afterSpeak, 2600);
+  }, [afterSpeak, lang, setStageMood]);
+
+  return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint, previewMood,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };
 }

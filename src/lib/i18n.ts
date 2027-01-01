@@ -40,6 +40,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Hôm nay bé muốn đi đâu cùng bạn? Bé sẵn sàng nè!",
       "Tí-tí... bé đang sạc cảm xúc, chờ một chút nha hehe!"
     ],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
+    "mood.happy.short": "Vui", "mood.sleep.short": "Ngủ", "mood.think.short": "Nghĩ",
+    "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ",
     "hints": [
       "Kể cho t nghe hôm nay m ntn",
       "Hát cho t nghe 1 đoạn",
@@ -140,6 +143,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Where should we go today? I'm ready whenever you are!",
       "Bzzzt... recharging my feelings, one moment hehe!"
     ],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
+    "mood.happy.short": "Happy", "mood.sleep.short": "Sleep", "mood.think.short": "Think",
+    "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle",
     "hints": [
       "Tell me about your day",
       "Sing me a song",

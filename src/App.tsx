@@ -78,6 +78,7 @@ export default function App() {
             lang={lang}
             onPoke={() => conversation.poke?.()}
             onHint={(text) => conversation.handleHint?.(text)}
+            onPreviewMood={(m) => conversation.previewMood?.(m)}
           />
         </div>
         <div hidden={activeTab !== "suc-khoe"}>

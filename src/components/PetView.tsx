@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, translate } from "../lib/i18n";
+import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { speakText } from "../lib/speech";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
@@ -18,6 +19,7 @@ interface Props {
   lang: Lang;
   onPoke?: () => void;
   onHint?: (text: string) => void;
+  onPreviewMood?: (mood: Mood) => void;
 }
 
 export function petIdentityText(
@@ -95,7 +97,7 @@ export function petQuickActions(
 }
 
 export function PetView({
-  device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint,
+  device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint, onPreviewMood,
 }: Props) {
   const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
   const sayHint = (line: string) => {
@@ -127,6 +129,19 @@ export function PetView({
             </ActionButton>
           </div>
           <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
+        </div>
+
+        <div className="mood-preview" aria-label="Xem biểu cảm">
+          {PREVIEW_MOODS.map((m) => (
+            <button
+              type="button"
+              key={m}
+              className={`mood-chip${mood === m ? " is-active" : ""}`}
+              onClick={() => onPreviewMood?.(m)}
+            >
+              {translate(lang, `mood.${m}.short`)}
+            </button>
+          ))}
         </div>
 
         <div className="pet-hints" aria-label="Gợi ý nói chuyện">
