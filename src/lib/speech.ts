@@ -164,10 +164,20 @@ function speakWith(
         try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
       }
     }, 60);
-    // Safari/Chrome sometimes never fires onstart/onend — ensure the mood recovers.
+    // Safari/Chrome sometimes never fires onstart — retry once, without ending
+    // the utterance early. Never close while the engine is still speaking.
     window.setTimeout(() => {
-      if (!done && myGen === gen && !synth.speaking) finish();
-    }, Math.max(1800, text.length * 180));
+      if (done || myGen !== gen || started) return;
+      if (!synth.speaking && !synth.pending) {
+        try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
+      }
+    }, 900);
+    // Last-resort fallback only if onend never fires AND the engine is idle,
+    // after generous time for the configured speaking rate (default 0.8x).
+    const estimatedMs = Math.max(6000, (text.length / (9 * getSpeechRate())) * 1000 + 6000);
+    window.setTimeout(() => {
+      if (!done && myGen === gen && !synth.speaking && !synth.pending) finish();
+    }, estimatedMs);
     return true;
   } catch {
     if (myGen === gen) { onEnd?.(); onDone?.(); }

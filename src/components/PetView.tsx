@@ -129,7 +129,7 @@ export function PetView({
     const finish = () => {
       if (settled) return;
       settled = true;
-      bubbleTimer.current = window.setTimeout(() => setBubble(""), 900);
+      bubbleTimer.current = window.setTimeout(() => setBubble(""), 3500);
     };
     if (untilDone) untilDone(finish);
     else finish();
