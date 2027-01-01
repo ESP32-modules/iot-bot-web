@@ -274,3 +274,14 @@
   animation: settings-spin .7s linear infinite;
 }
 @keyframes settings-spin { to { transform: rotate(360deg); } }
+
+.action-btn { gap: 6px; }
+.action-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--stroke);
+  border-top-color: var(--accent);
+  animation: settings-spin .7s linear infinite;
+}

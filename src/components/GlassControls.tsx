@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { translate } from "../lib/i18n";
 import { CalendarIcon, ChevronDownIcon } from "./Icons";
 
 interface Option {
@@ -205,7 +206,7 @@ export function DateTimeField({ id, name, mode, lang, onChange }: DateTimeFieldP
           )}
           <div className="glass-time-row">
             <div className="glass-time-col">
-              <span className="glass-time-label">{lang === "en" ? "Hour" : "Giờ"}</span>
+              <span className="glass-time-label">{translate(lang, "time.hour")}</span>
               <div className="glass-time-list">
                 {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")).map((h) => (
                   <button
@@ -219,7 +220,7 @@ export function DateTimeField({ id, name, mode, lang, onChange }: DateTimeFieldP
             </div>
             <span className="glass-time-sep">:</span>
             <div className="glass-time-col">
-              <span className="glass-time-label">{lang === "en" ? "Minute" : "Phút"}</span>
+              <span className="glass-time-label">{translate(lang, "time.minute")}</span>
               <div className="glass-time-list">
                 {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0")).map((m) => (
                   <button
@@ -233,7 +234,7 @@ export function DateTimeField({ id, name, mode, lang, onChange }: DateTimeFieldP
             </div>
           </div>
           <button type="button" className="glass-popover-done" onClick={() => setOpen(false)}>
-            {lang === "en" ? "Done" : "Xong"}
+            {translate(lang, "time.done")}
           </button>
         </div>
       )}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { assignOta, fetchDevices, fetchUpdateInfo } from "../lib/hub-api";
 import { formatBytes } from "../lib/demo";
+import { translate } from "../lib/i18n";
 import type { BotDevice, UpdateInfo } from "../lib/types";
+import { ActionButton } from "./ActionButton";
 import { DownloadIcon, HeartIcon, SearchIcon, SparkIcon } from "./Icons";
 
 interface Props {
@@ -110,13 +112,14 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
     // iPhone Safari: Share → Add to Home Screen (system gesture, no extra copy needed).
   };
 
+  const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
   const status = !info.current_version
-    ? (lang === "en" ? "Waiting for your bot to connect…" : "Chưa thấy bé — chờ bé lên Wi-Fi nhé.")
+    ? tr("health.waiting")
     : info.state === "queued"
-      ? (lang === "en" ? `Update ${info.available_version} scheduled — currently ${info.current_version}.` : `Đã lên lịch bản ${info.available_version} — bé đang dùng bản ${info.current_version}.`)
+      ? tr("health.update.scheduled", { version: info.available_version || "", current: info.current_version })
       : info.state === "available"
-        ? (lang === "en" ? `Version ${info.available_version} is available — currently ${info.current_version}.` : `Có bản mới ${info.available_version}! Bé đang dùng bản ${info.current_version}.`)
-        : (lang === "en" ? `Running the latest version (${info.current_version}).` : `Bé đang dùng bản mới nhất (${info.current_version}).`);
+        ? tr("health.update.available", { version: info.available_version || "", current: info.current_version })
+        : tr("health.update.latest", { current: info.current_version });
 
   const storagePct = device?.storage_total_bytes && device?.storage_used_bytes != null
     ? Math.min(100, Math.round((device.storage_used_bytes / Math.max(1, device.storage_total_bytes)) * 100))
@@ -130,7 +133,7 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
       <section className="card" id="health">
         <div className="card-head">
           <div className="card-head-text">
-            <h2><HeartIcon size={18} />{lang === "en" ? "Your bot's health" : "Sức khỏe của bé"}</h2>
+            <h2><HeartIcon size={18} />{tr("health.title")}</h2>
           </div>
         </div>
         <div className="stage-side health-meters">
@@ -155,12 +158,16 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
           </div>
           <div className="settings-row-actions">
             {info.state === "available" && (
-              <button type="button" className="btn-primary btn-small ota-update-btn" id="ota-update-btn" disabled={updating} onClick={handleUpdate}>
-                {updating ? "…" : t("update.now")}
-              </button>
+              <ActionButton
+                variant="primary" small id="ota-update-btn" className="ota-update-btn"
+                busy={updating} busyLabel={tr("update.sending")}
+                onClick={handleUpdate}
+              >{t("update.now")}</ActionButton>
             )}
             {info.state === "queued" && (
-              <button type="button" className="btn-secondary btn-small" disabled>…</button>
+              <ActionButton variant="secondary" small disabled icon={<DownloadIcon size={15} />}>
+                {tr("update.scheduled")}
+              </ActionButton>
             )}
           </div>
         </div>
@@ -172,25 +179,24 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
                 ? <span className="settings-spinner" aria-hidden="true" />
                 : <SearchIcon size={18} />}
               <span>
-                {finding
-                  ? (lang === "en" ? "Finding your bot…" : "Đang tìm bé…")
-                  : (lang === "en" ? "Find & connect device" : "Tìm & kết nối bé")}
+                {finding ? tr("find.busy.title") : tr("find.title")}
               </span>
             </h3>
             <p className="card-sub">
               {finding
-                ? (lang === "en" ? "Searching the home network…" : "Đang dò trên Wi-Fi nhà…")
+                ? tr("find.busy.sub")
                 : findResult === "found"
-                  ? (lang === "en" ? "Bot found and connected." : "Đã tìm thấy bé và kết nối.")
+                  ? tr("find.found")
                   : findResult === "none"
-                    ? (lang === "en" ? "No bot found — tap again to retry." : "Chưa thấy bé — bấm lại để thử lại.")
-                    : (lang === "en" ? "Search the home network for your bot." : "Tìm bé trên Wi-Fi nhà và kết nối.")}
+                    ? tr("find.none")
+                    : tr("find.sub")}
             </p>
           </div>
           <div className="settings-row-actions">
-            <button type="button" className="btn-primary btn-small" id="find-device-btn" disabled={finding} onClick={handleFindDevice}>
-              {finding ? (lang === "en" ? "Finding…" : "Đang tìm…") : (lang === "en" ? "Find" : "Tìm")}
-            </button>
+            <ActionButton
+              variant="primary" small id="find-device-btn"
+              busy={finding} busyLabel={tr("find.busy")} onClick={handleFindDevice}
+            >{tr("find.action")}</ActionButton>
           </div>
         </div>
 
@@ -200,9 +206,9 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
             <p className="card-sub">{t("shortcut.desc")}</p>
           </div>
           <div className="settings-row-actions">
-            <button type="button" className="btn-primary btn-small" id="install-app-btn" onClick={handleInstall}>
-              <span>{t("shortcut")}</span>
-            </button>
+            <ActionButton variant="primary" small id="install-app-btn" onClick={handleInstall}>
+              {t("shortcut")}
+            </ActionButton>
           </div>
         </div>
       </section>

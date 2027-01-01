@@ -30,6 +30,44 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "status.offline": "Offline", "status.wifi": "Đã kết nối Wi-Fi",
     "wifi.connect": "Kết nối Wi-Fi",
     "conn.wifi": "Đã kết nối Wi-Fi", "conn.offline": "Kết nối Wi-Fi",
+
+    "health.title": "Sức khỏe của bé",
+    "health.waiting": "Chưa thấy bé — chờ bé lên Wi-Fi nhé.",
+    "health.update.scheduled": "Đã lên lịch bản {version} — bé đang dùng bản {current}.",
+    "health.update.available": "Có bản mới {version}! Bé đang dùng bản {current}.",
+    "health.update.latest": "Bé đang dùng bản mới nhất ({current}).",
+    "find.title": "Tìm & kết nối bé", "find.sub": "Tìm bé trên Wi-Fi nhà và kết nối.",
+    "find.action": "Tìm", "find.busy": "Đang tìm…",
+    "find.busy.title": "Đang tìm bé…", "find.busy.sub": "Đang dò trên Wi-Fi nhà…",
+    "find.found": "Đã tìm thấy bé và kết nối.", "find.none": "Chưa thấy bé — bấm lại để thử lại.",
+    "update.scheduled": "Đã lên lịch", "update.sending": "Đang gửi…",
+
+    "skills.hint": "Chạm một kỹ năng để điều khiển.",
+    "lan.bridge.ok": "Bridge: đã nối Hub.",
+    "lan.bridge.preview": "Bridge: chế độ xem thử — lệnh được mô phỏng trên trình duyệt này.",
+    "lan.sub": "Chọn thiết bị để bật / tắt.", "lan.reload": "Tải lại",
+    "lan.empty": "Chưa có thiết bị nào.", "lan.on": "Bật", "lan.off": "Tắt", "lan.remove": "Xoá",
+    "lan.confirm.remove": "Xoá thiết bị “{name}” khỏi danh sách nhà?",
+    "lan.preview.action": "Xem thử: đã {action} {name}.",
+    "lan.cmd.fail": "Chưa gửi được lệnh — Hub chưa chạy.",
+    "lan.remove.fail": "Xoá thất bại — Hub chưa chạy?",
+    "lan.find": "Tìm thiết bị", "lan.room": "Phòng", "lan.all.rooms": "Tất cả các phòng",
+    "lan.discover": "Dò thiết bị", "lan.discover.fail": "Cần bridge chạy trong Wi-Fi nhà để dò thiết bị thật.",
+    "lan.register": "Đăng ký thiết bị mới", "lan.register.fail": "Đăng ký thất bại — Hub chưa chạy?",
+    "lan.name": "Tên thiết bị", "lan.type": "Loại", "lan.other": "Khác", "lan.protocol": "Giao thức",
+    "lan.add": "Đăng ký thiết bị",
+    "sched.empty": "Chưa có lịch nào.", "sched.delete": "Xoá",
+    "sched.delete.fail": "Xoá lịch thất bại — Hub chưa chạy?",
+    "sched.not.ready": "Chọn robot trước đã.",
+    "sched.save.fail": "Đặt lịch thất bại — Hub chưa chạy?",
+    "sched.title": "Tên lịch", "sched.kind": "Loại", "sched.action": "Hành động khi tới giờ",
+    "sched.mode": "Kiểu lịch", "sched.once": "Một lần", "sched.daily": "Hàng ngày",
+    "sched.datetime": "Ngày giờ", "sched.time": "Giờ chạy", "sched.add": "Đặt lịch",
+    "sched.alarm": "Báo thức", "sched.timer": "Hẹn giờ", "sched.reminder": "Nhắc việc", "sched.music": "Phát nhạc",
+    "time.hour": "Giờ", "time.minute": "Phút", "time.done": "Xong",
+    "ph.search": "vd: TV, phòng khách, đèn", "ph.lan.name": "vd: TV phòng khách",
+    "ph.ip": "vd: 192.168.1.50", "ph.room": "vd: Phòng khách",
+    "ph.sched.title": "vd: Dậy đi học / Nhắc uống nước",
   },
   en: {
     "tab.be": "Pet", "tab.health": "Health", "tab.skills": "Skills",
@@ -60,6 +98,44 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "status.offline": "Offline", "status.wifi": "Wi-Fi connected",
     "wifi.connect": "Connect Wi-Fi",
     "conn.wifi": "Wi-Fi connected", "conn.offline": "Connect Wi-Fi",
+
+    "health.title": "Your bot's health",
+    "health.waiting": "Waiting for your bot to connect…",
+    "health.update.scheduled": "Update {version} scheduled — currently {current}.",
+    "health.update.available": "Version {version} is available — currently {current}.",
+    "health.update.latest": "Running the latest version ({current}).",
+    "find.title": "Find & connect device", "find.sub": "Search the home network for your bot.",
+    "find.action": "Find", "find.busy": "Finding…",
+    "find.busy.title": "Finding your bot…", "find.busy.sub": "Searching the home network…",
+    "find.found": "Bot found and connected.", "find.none": "No bot found — tap again to retry.",
+    "update.scheduled": "Update scheduled", "update.sending": "Sending…",
+
+    "skills.hint": "Tap a skill to open its controls.",
+    "lan.bridge.ok": "Bridge: connected to Hub.",
+    "lan.bridge.preview": "Bridge: preview mode — commands are simulated in this browser.",
+    "lan.sub": "Choose a device to turn on or off.", "lan.reload": "Reload",
+    "lan.empty": "No devices yet.", "lan.on": "On", "lan.off": "Off", "lan.remove": "Remove",
+    "lan.confirm.remove": "Remove “{name}”?",
+    "lan.preview.action": "Preview: {action} {name}.",
+    "lan.cmd.fail": "Could not send command — Hub unreachable.",
+    "lan.remove.fail": "Could not remove — Hub unreachable.",
+    "lan.find": "Find device", "lan.room": "Room", "lan.all.rooms": "All rooms",
+    "lan.discover": "Discover", "lan.discover.fail": "Discovery needs a bridge in your home LAN.",
+    "lan.register": "Register a device", "lan.register.fail": "Registration failed — Hub unreachable.",
+    "lan.name": "Name", "lan.type": "Type", "lan.other": "Other", "lan.protocol": "Protocol",
+    "lan.add": "Add device",
+    "sched.empty": "No schedules yet.", "sched.delete": "Delete",
+    "sched.delete.fail": "Could not delete — Hub unreachable.",
+    "sched.not.ready": "Bot not ready.",
+    "sched.save.fail": "Could not save — Hub unreachable.",
+    "sched.title": "Title", "sched.kind": "Kind", "sched.action": "Action",
+    "sched.mode": "Mode", "sched.once": "Once", "sched.daily": "Daily",
+    "sched.datetime": "Date & time", "sched.time": "Time", "sched.add": "Add schedule",
+    "sched.alarm": "Alarm", "sched.timer": "Timer", "sched.reminder": "Reminder", "sched.music": "Music",
+    "time.hour": "Hour", "time.minute": "Minute", "time.done": "Done",
+    "ph.search": "e.g. TV, living room, lamp", "ph.lan.name": "e.g. Living room TV",
+    "ph.ip": "e.g. 192.168.1.50", "ph.room": "e.g. Living room",
+    "ph.sched.title": "e.g. Wake up / Drink water",
   },
 };
 
@@ -101,6 +177,10 @@ export function readTheme(): Theme {
   return "ios26";
 }
 
-export function translate(lang: Lang, key: string): string {
-  return DICT[lang]?.[key] ?? DICT.vi[key] ?? key;
+export function translate(lang: Lang, key: string, vars?: Record<string, string>): string {
+  let text = DICT[lang]?.[key] ?? DICT.vi[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(v);
+  }
+  return text;
 }

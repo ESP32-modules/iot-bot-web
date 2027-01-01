@@ -4,8 +4,10 @@ import {
   discoverLanDevices, fetchLanDevices, listSchedules, queueLanCommand,
 } from "../lib/hub-api";
 import { DEMO_LAN_DEVICES, loadDemoLanDevices, loadDemoSchedules, saveDemoLanDevices, saveDemoSchedules } from "../lib/demo";
+import { translate } from "../lib/i18n";
 import type { LanDevice, Schedule } from "../lib/types";
 import { BrainIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, HomeIcon, MicIcon, MusicIcon, RefreshIcon, SmileIcon, SparkIcon } from "./Icons";
+import { ActionButton } from "./ActionButton";
 import { DateTimeField, GlassSelect } from "./GlassControls";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -32,6 +34,7 @@ interface Props {
 }
 
 export function SkillsView({ uuid, demo, t, lang }: Props) {
+  const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [infoKey, setInfoKey] = useState("");
   const [devices, setDevices] = useState<LanDevice[]>([]);
@@ -50,13 +53,11 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       const data = await fetchLanDevices();
       setDemoLan(false);
       setDevices(data.devices || []);
-      setLanStatus(lang === "en" ? "Bridge: connected to Hub." : "Bridge: đã nối Hub.");
+      setLanStatus(tr("lan.bridge.ok"));
     } catch {
       setDemoLan(true);
       setDevices(loadDemoLanDevices() ?? structuredClone(DEMO_LAN_DEVICES));
-      setLanStatus(lang === "en"
-        ? "Bridge: preview mode — commands are simulated in this browser."
-        : "Bridge: chế độ xem thử — lệnh được mô phỏng trên trình duyệt này.");
+      setLanStatus(tr("lan.bridge.preview"));
     }
   };
 
@@ -88,19 +89,19 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       } : d);
       setDevices(next);
       saveDemoLanDevices(next);
-      setLanResult(lang === "en" ? `Preview: ${action.replace("_", " ")} ${device.name}.` : `Xem thử: đã ${action === "power_on" ? "bật" : action === "power_off" ? "tắt" : "ping"} ${device.name}.`);
+      setLanResult(tr("lan.preview.action", { action: lang === "en" ? action.replace("_", " ") : (action === "power_on" ? "bật" : action === "power_off" ? "tắt" : "ping"), name: device.name }));
       return;
     }
     try {
       const res = await queueLanCommand(device.id, action);
       setLanResult(`${device.name}: ${res.state} ${res.detail || ""}`.trim());
     } catch {
-      setLanResult(lang === "en" ? "Could not send command — Hub unreachable." : "Chưa gửi được lệnh — Hub chưa chạy.");
+      setLanResult(tr("lan.cmd.fail"));
     }
   };
 
   const removeLan = async (device: LanDevice) => {
-    if (!window.confirm(lang === "en" ? `Remove “${device.name}”?` : `Xoá thiết bị “${device.name}” khỏi danh sách nhà?`)) return;
+    if (!window.confirm(tr("lan.confirm.remove", { name: device.name }))) return;
     if (demoLan) {
       const next = devices.filter((d) => d.id !== device.id);
       setDevices(next);
@@ -111,7 +112,7 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       await deleteLanDevice(device.id);
       await loadLan();
     } catch {
-      setLanResult(lang === "en" ? "Could not remove — Hub unreachable." : "Xoá thất bại — Hub chưa chạy?");
+      setLanResult(tr("lan.remove.fail"));
     }
   };
 
@@ -146,7 +147,7 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       await deleteSchedule(uuid, s.id);
       await loadSchedules();
     } catch {
-      setScheduleResult(lang === "en" ? "Could not delete — Hub unreachable." : "Xoá lịch thất bại — Hub chưa chạy?");
+      setScheduleResult(tr("sched.delete.fail"));
     }
   };
 
@@ -158,7 +159,7 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
             <div className="card-head">
               <div>
                 <h2><SparkIcon size={18} /><span>{t("skill")}</span></h2>
-                <p className="muted">{lang === "en" ? "Tap a skill to open its controls." : "Chạm một kỹ năng để điều khiển."}</p>
+                <p className="muted">{tr("skills.hint")}</p>
               </div>
             </div>
             <ul className="skill-list" id="skill-list">
@@ -197,18 +198,16 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
               <div className="card-head">
                 <div className="card-head-text">
                   <h2><HomeIcon size={18} />{t("skill.devices")}</h2>
-                  <p className="card-sub">{lang === "en" ? "Choose a device to turn on or off." : "Chọn thiết bị để bật / tắt."}</p>
+                  <p className="card-sub">{tr("lan.sub")}</p>
                 </div>
                 <div className="card-actions">
-                  <button type="button" className="btn-secondary btn-small" onClick={loadLan}>
-                    <RefreshIcon size={16} /><span>{lang === "en" ? "Reload" : "Tải lại"}</span>
-                  </button>
+                  <ActionButton small icon={<RefreshIcon size={16} />} onClick={loadLan}>{tr("lan.reload")}</ActionButton>
                 </div>
               </div>
               <p className="muted" id="lan-bridge-status" role="status">{lanStatus}</p>
               <ul className="device-grid" id="lan-device-list">
                 {visibleDevices.length === 0 ? (
-                  <li>{lang === "en" ? "No devices yet." : "Chưa có thiết bị nào."}</li>
+                  <li>{tr("lan.empty")}</li>
                 ) : visibleDevices.map((device) => {
                   const on = device.power_state === "on";
                   return (
@@ -219,9 +218,9 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
                       <span className="muted">{TYPE_LABELS[device.device_type] || device.device_type} · {device.protocol}{device.room ? ` · ${device.room}` : ""}</span>
                       <span className="muted">{device.ip_address || "chưa có IP"}</span>
                       <span className="lan-actions">
-                        <button type="button" className="btn-primary btn-small" disabled={on} onClick={() => runLanAction(device, "power_on")}>{lang === "en" ? "On" : "Bật"}</button>
-                        <button type="button" className="btn-secondary btn-small" disabled={!on} onClick={() => runLanAction(device, "power_off")}>{lang === "en" ? "Off" : "Tắt"}</button>
-                        <button type="button" className="btn-danger btn-small" onClick={() => removeLan(device)}>{lang === "en" ? "Remove" : "Xoá"}</button>
+                        <ActionButton variant="primary" small disabled={on} onClick={() => runLanAction(device, "power_on")}>{tr("lan.on")}</ActionButton>
+                        <ActionButton small disabled={!on} onClick={() => runLanAction(device, "power_off")}>{tr("lan.off")}</ActionButton>
+                        <ActionButton variant="danger" small onClick={() => removeLan(device)}>{tr("lan.remove")}</ActionButton>
                       </span>
                     </li>
                   );
@@ -230,24 +229,24 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
               <p id="lan-result" className="result-line" role="status">{lanResult}</p>
 
               <div className="plugin-toolbar">
-                <label className="form-field" style={{ margin: 0 }}>{lang === "en" ? "Find device" : "Tìm thiết bị"}
-                  <input id="lan-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="vd: TV, phòng khách, đèn…" />
+                <label className="form-field" style={{ margin: 0 }}>{tr("lan.find")}
+                  <input id="lan-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("ph.search")} />
                 </label>
-                <label className="form-field" style={{ margin: 0 }}>{lang === "en" ? "Room" : "Phòng"}
+                <label className="form-field" style={{ margin: 0 }}>{tr("lan.room")}
                   <GlassSelect id="lan-room-filter" value={room} onChange={setRoom} options={[
-                    { value: "all", label: lang === "en" ? "All rooms" : "Tất cả các phòng" },
+                    { value: "all", label: tr("lan.all.rooms") },
                     ...rooms.map((r) => ({ value: r, label: r })),
                   ]} />
                 </label>
               </div>
               <div className="btn-row">
-                <button type="button" className="btn-secondary btn-small" onClick={async () => {
-                  if (demoLan) { setLanResult(lang === "en" ? "Discovery needs a bridge in your home LAN." : "Cần bridge chạy trong Wi-Fi nhà để dò thiết bị thật."); return; }
+                <ActionButton small onClick={async () => {
+                  if (demoLan) { setLanResult(tr("lan.discover.fail")); return; }
                   try { const res = await discoverLanDevices(); setLanResult(`${res.bridge_status} — ${res.detail || ""}`); await loadLan(); }
-                  catch { setLanResult(lang === "en" ? "Discovery needs a bridge in your home LAN." : "Chưa dò được: cần bridge trong LAN."); }
-                }}>{lang === "en" ? "Discover" : "Dò thiết bị"}</button>
+                  catch { setLanResult(tr("lan.discover.fail")); }
+                }}>{tr("lan.discover")}</ActionButton>
               </div>
-              <h3>{lang === "en" ? "Register a device" : "Đăng ký thiết bị mới"}</h3>
+              <h3>{tr("lan.register")}</h3>
               <form id="lan-form" onSubmit={async (e) => {
                 e.preventDefault();
                 const fd = new FormData(e.currentTarget);
@@ -258,28 +257,28 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
                   return;
                 }
                 try { await createLanDevice(payload); e.currentTarget.reset(); await loadLan(); }
-                catch { setLanResult(lang === "en" ? "Registration failed — Hub unreachable." : "Đăng ký thất bại — Hub chưa chạy?"); }
+                catch { setLanResult(tr("lan.register.fail")); }
               }}>
-                <label className="form-field">{lang === "en" ? "Name" : "Tên thiết bị"}
-                  <input id="lan-name" name="name" required placeholder="vd: TV phòng khách" /></label>
-                <label className="form-field">{lang === "en" ? "Type" : "Loại"}
+                <label className="form-field">{tr("lan.name")}
+                  <input id="lan-name" name="name" required placeholder={tr("ph.lan.name")} /></label>
+                <label className="form-field">{tr("lan.type")}
                   <GlassSelect id="lan-type" name="device_type" options={[
                     { value: "tv", label: "TV" }, { value: "speaker", label: "Loa" },
                     { value: "light", label: "Đèn" }, { value: "ac", label: "Điều hoà" },
                     { value: "camera", label: "Camera" }, { value: "robot_vacuum", label: "Robot hút bụi" },
-                    { value: "other", label: lang === "en" ? "Other" : "Khác" },
+                    { value: "other", label: tr("lan.other") },
                   ]} /></label>
                 <label className="form-field">IP
-                  <input id="lan-ip" name="ip_address" placeholder="vd: 192.168.1.50" /></label>
-                <label className="form-field">{lang === "en" ? "Protocol" : "Giao thức"}
+                  <input id="lan-ip" name="ip_address" placeholder={tr("ph.ip")} /></label>
+                <label className="form-field">{tr("lan.protocol")}
                   <GlassSelect id="lan-protocol" name="protocol" options={[
                     { value: "http_api", label: "HTTP API" }, { value: "dlna", label: "DLNA / Cast" },
                     { value: "mqtt", label: "MQTT" }, { value: "home_assistant", label: "Home Assistant" },
                     { value: "ir_blaster", label: "IR blaster" }, { value: "manual", label: "Manual" },
                   ]} /></label>
-                <label className="form-field">{lang === "en" ? "Room" : "Phòng"}
-                  <input id="lan-room" name="room" placeholder="vd: Phòng khách" /></label>
-                <button type="submit" className="btn-primary">{lang === "en" ? "Add device" : "Đăng ký thiết bị"}</button>
+                <label className="form-field">{tr("lan.room")}
+                  <input id="lan-room" name="room" placeholder={tr("ph.room")} /></label>
+                <ActionButton type="submit" variant="primary">{tr("lan.add")}</ActionButton>
               </form>
             </section>
           )}
@@ -292,25 +291,23 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
                   <p className="card-sub">{t("skill.schedules.sub")}</p>
                 </div>
                 <div className="card-actions">
-                  <button type="button" className="btn-secondary btn-small" onClick={loadSchedules}>
-                    <RefreshIcon size={16} /><span>{lang === "en" ? "Reload" : "Tải lại"}</span>
-                  </button>
+                  <ActionButton small icon={<RefreshIcon size={16} />} onClick={loadSchedules}>{tr("lan.reload")}</ActionButton>
                 </div>
               </div>
               <ul className="device-grid" id="schedule-list" style={{ gridTemplateColumns: "1fr" }}>
                 {schedules.length === 0 ? (
-                  <li>{lang === "en" ? "No schedules yet." : "Chưa có lịch nào."}</li>
+                  <li>{tr("sched.empty")}</li>
                 ) : schedules.map((s) => (
                   <li key={s.id} className="mini-row">
                     <span>{s.title} · {s.run_at || `${s.time_of_day ?? "?"}${s.repeat_daily ? " (mỗi ngày)" : ""}`}</span>
-                    <button type="button" className="btn-danger btn-small" onClick={() => removeSchedule(s)}>{lang === "en" ? "Delete" : "Xoá"}</button>
+                    <ActionButton variant="danger" small onClick={() => removeSchedule(s)}>{tr("sched.delete")}</ActionButton>
                   </li>
                 ))}
               </ul>
               <p id="schedule-result" className="result-line" role="status">{scheduleResult}</p>
               <form id="schedule-form" onSubmit={async (e) => {
                 e.preventDefault();
-                if (!uuid) { setScheduleResult(lang === "en" ? "Bot not ready." : "Chọn robot trước đã."); return; }
+                if (!uuid) { setScheduleResult(tr("sched.not.ready")); return; }
                 const fd = new FormData(e.currentTarget);
                 const payload: Record<string, unknown> = {
                   title: String(fd.get("title") || "").trim(),
@@ -331,36 +328,36 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
                   return;
                 }
                 try { await createSchedule(uuid, payload); e.currentTarget.reset(); await loadSchedules(); }
-                catch { setScheduleResult(lang === "en" ? "Could not save — Hub unreachable." : "Đặt lịch thất bại — Hub chưa chạy?"); }
+                catch { setScheduleResult(tr("sched.save.fail")); }
               }}>
-                <label className="form-field">{lang === "en" ? "Title" : "Tên lịch"}
-                  <input id="schedule-title" name="title" required placeholder="vd: Dậy đi học / Nhắc uống nước" /></label>
-                <label className="form-field">{lang === "en" ? "Kind" : "Loại"}
+                <label className="form-field">{tr("sched.title")}
+                  <input id="schedule-title" name="title" required placeholder={tr("ph.sched.title")} /></label>
+                <label className="form-field">{tr("sched.kind")}
                 <GlassSelect id="schedule-kind" name="kind" options={[
-                  { value: "alarm", label: lang === "en" ? "Alarm" : "Báo thức" },
-                  { value: "timer", label: lang === "en" ? "Timer" : "Hẹn giờ" },
-                  { value: "reminder", label: lang === "en" ? "Reminder" : "Nhắc việc" },
-                  { value: "music", label: lang === "en" ? "Music" : "Phát nhạc" },
+                  { value: "alarm", label: tr("sched.alarm") },
+                  { value: "timer", label: tr("sched.timer") },
+                  { value: "reminder", label: tr("sched.reminder") },
+                  { value: "music", label: tr("sched.music") },
                 ]} /></label>
-                <label className="form-field">{lang === "en" ? "Action" : "Hành động khi tới giờ"}
+                <label className="form-field">{tr("sched.action")}
                 <GlassSelect id="schedule-action" name="action" options={[
                   { value: "beep", label: "Beep" },
                   { value: "speak", label: "Speak" },
                   { value: "play_music", label: "Music" },
                 ]} /></label>
-                <label className="form-field">{lang === "en" ? "Mode" : "Kiểu lịch"}
+                <label className="form-field">{tr("sched.mode")}
                   <GlassSelect id="schedule-mode" value={scheduleMode} onChange={setScheduleMode} options={[
-                    { value: "once", label: lang === "en" ? "Once" : "Một lần" },
-                    { value: "daily", label: lang === "en" ? "Daily" : "Hàng ngày" },
+                    { value: "once", label: tr("sched.once") },
+                    { value: "daily", label: tr("sched.daily") },
                   ]} /></label>
                 {scheduleMode === "once" ? (
-                  <label className="form-field">{lang === "en" ? "Date & time" : "Ngày giờ"}
+                  <label className="form-field">{tr("sched.datetime")}
                     <DateTimeField id="schedule-datetime" name="run_at" mode="datetime" lang={lang} /></label>
                 ) : (
-                  <label className="form-field">{lang === "en" ? "Time" : "Giờ chạy"}
+                  <label className="form-field">{tr("sched.time")}
                     <DateTimeField id="schedule-time" name="time_of_day" mode="time" lang={lang} /></label>
                 )}
-                <button type="submit" className="btn-primary">{lang === "en" ? "Add schedule" : "Đặt lịch"}</button>
+                <ActionButton type="submit" variant="primary">{tr("sched.add")}</ActionButton>
               </form>
             </section>
           )}
