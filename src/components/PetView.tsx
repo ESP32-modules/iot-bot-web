@@ -18,7 +18,7 @@ interface Props {
   reply: string;
   micError: string;
   lang: Lang;
-  onPoke?: () => void;
+  onPoke?: (line?: string) => void;
   onHint?: (text: string) => void;
   onPreviewMood?: (mood: Mood) => string | void;
 }
@@ -100,7 +100,14 @@ export function petQuickActions(
 export function PetView({
   device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke, onHint, onPreviewMood,
 }: Props) {
-  const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
+  const showBubbleRef = useRef<(line: string) => void>(() => {});
+  const { stageRef, gaze, orbit, poked, spin, handlers } = usePointerPlay({
+    lang,
+    onPoke: (line) => {
+      showBubbleRef.current(line);
+      onPoke?.(line);
+    },
+  });
   const [bubble, setBubble] = useState("");
   const [moodOpen, setMoodOpen] = useState(false);
   const moodBoxRef = useRef<HTMLDivElement | null>(null);
@@ -125,26 +132,8 @@ export function PetView({
     if (untilDone) untilDone(finish);
     else finish();
   }, []);
-  // Poke line: hold the bubble until speech actually finishes (no fixed 5s cutoff).
-  useEffect(() => {
-    if (!pokeLine) return;
-    window.clearTimeout(bubbleTimer.current);
-    let settled = false;
-    let poll = 0;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      window.clearInterval(poll);
-      bubbleTimer.current = window.setTimeout(() => setBubble(""), 900);
-    };
-    const startPoll = window.setTimeout(() => {
-      poll = window.setInterval(() => {
-        if (!window.speechSynthesis.speaking) finish();
-      }, 120);
-    }, 400);
-    const guard = window.setTimeout(finish, 15000);
-    return () => { window.clearTimeout(startPoll); window.clearInterval(poll); window.clearTimeout(guard); };
-  }, [pokeLine]);
+  // Every speech source (mood chip, hint, poke) uses this single bubble state.
+  showBubbleRef.current = (line) => showBubble(line, (done) => window.setTimeout(done, 1200));
 
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
@@ -207,12 +196,12 @@ export function PetView({
               {translate(lang, "spin")}
             </ActionButton>
           </div>
-          {(pokeLine || bubble) && (
+          {bubble && (
             <div className="bot-speech" id="bot-speech" role="status" aria-live="polite">
-              {pokeLine || bubble}
+              {bubble}
             </div>
           )}
-          <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
+          <p className="bot-mood" id="bot-mood">{moodLabel}</p>
         </div>
 
         <div className="pet-hints" aria-label="Gợi ý nói chuyện">

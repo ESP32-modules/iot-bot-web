@@ -83,7 +83,7 @@ export default function App() {
             reply={conversation.reply}
             micError={conversation.micError}
             lang={lang}
-            onPoke={() => conversation.poke?.()}
+            onPoke={(line) => conversation.poke?.(line)}
             onHint={(text) => conversation.handleHint?.(text)}
             onPreviewMood={(m) => conversation.previewMood?.(m)}
           />

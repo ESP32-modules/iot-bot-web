@@ -1,12 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { pokePool, translate } from "../lib/i18n";
-import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 
 interface Props {
   lang: Lang;
   disabled?: boolean;
-  onPoke?: () => void;
+  onPoke?: (line: string) => void;
 }
 
 /** Full 360° orbit drag + gaze + tap-to-talk. Works with mouse and touch. */
@@ -14,7 +13,6 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
   const [orbit, setOrbit] = useState({ yaw: 0, pitch: 0 });
   const [poked, setPoked] = useState(false);
-  const [pokeLine, setPokeLine] = useState("");
   const stageRef = useRef<HTMLDivElement | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const drag = useRef<{
@@ -104,12 +102,10 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       const side = r && r.width > 0 ? (e.clientX - r.left) / r.width : 0.5;
       const line = randomLine();
       void side;
-      setPokeLine(line);
       setPoked(true);
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => { setPoked(false); setPokeLine(""); }, 5000);
-      onPoke?.();
-      speakText(line, lang);
+      timer.current = window.setTimeout(() => setPoked(false), 500);
+      onPoke?.(line);
       return;
     }
 
@@ -132,7 +128,7 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
       requestAnimationFrame(step);
     };
     coaster(d.yaw, d.pitch, d.vx, d.vy);
-  }, [lang, onPoke, randomLine]);
+  }, [onPoke, randomLine]);
 
   /** Reset the locked orientation back to front. */
   const resetView = useCallback(() => {
@@ -156,7 +152,6 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
     gaze,
     orbit,
     poked,
-    pokeLine,
     spin: resetView,
     handlers: { onPointerMove, onPointerLeave, onPointerDown, onPointerUp },
   };
