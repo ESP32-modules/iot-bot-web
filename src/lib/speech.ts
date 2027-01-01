@@ -20,6 +20,20 @@ let speakingNow = false;
 let currentUtt: SpeechSynthesisUtterance | null = null;
 let activityListeners: Array<(active: boolean) => void> = [];
 
+// Mobile browsers (iOS WebKit / Android Chrome) keep the speech audio sink
+// cold until a real utterance is synthesized inside a user gesture. Loading
+// getVoices() alone does NOT open that sink, so the first real sentence starts
+// the engine mid-syllable: 2-3s delay + clipped opening words.
+// A single zero-volume unlock utterance, played once and kept completely
+// outside the sentence queue, wakes the sink before any real line is spoken.
+const UNLOCK_TEXT = " ";
+let unlockStarted = false;
+let unlockDone = false;
+let unlockWaiters: Array<() => void> = [];
+let unlockFailTimer = 0;
+let audioCtx: AudioContext | null = null;
+const DEBUG_TTS = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+
 interface QueueItem {
   text: string;
   lang: Lang;
@@ -60,14 +74,15 @@ export function getVoices(): SpeechSynthesisVoice[] {
   return v;
 }
 
-/** Preload the voice list on first user gesture. Never enqueue a dummy
- *  utterance: on Chromium/WebKit it collides with the first real sentence and
- *  causes the 2-3s stall plus clipped opening words. */
+/** Open the mobile audio output once inside the first user gesture.
+ *  No dummy utterance is enqueued into the sentence queue, and no cancel()
+ *  is called, so it can never collide with or clip a real sentence. */
 export function warmupSpeech(): void {
   if (warmed || !("speechSynthesis" in window)) return;
   warmed = true;
   getVoices();
   window.speechSynthesis.addEventListener("voiceschanged", () => { getVoices(); });
+  unlockSpeech();
 }
 
 export function ensureVoices(): void {
@@ -75,6 +90,62 @@ export function ensureVoices(): void {
   getVoices();
   window.speechSynthesis.addEventListener("voiceschanged", () => { getVoices(); });
   warmupSpeech();
+}
+
+function finishUnlock(): void {
+  if (unlockDone) return;
+  unlockDone = true;
+  window.clearTimeout(unlockFailTimer);
+  const waiters = unlockWaiters;
+  unlockWaiters = [];
+  for (const resume of waiters) resume();
+}
+
+/** Play one silent utterance once, synchronously with the user gesture.
+ *  Returns true while the unlock utterance is still starting/playing, so
+ *  the sentence queue waits for its onend before speaking the first line. */
+function unlockSpeech(): boolean {
+  if (unlockDone || !("speechSynthesis" in window)) return false;
+  unlockAudioContext();
+  if (unlockStarted) return true;
+  unlockStarted = true;
+
+  let settled = false;
+  const done = () => {
+    if (settled) return;
+    settled = true;
+    finishUnlock();
+  };
+  try {
+    const u = new SpeechSynthesisUtterance(UNLOCK_TEXT);
+    u.volume = 0;
+    u.rate = 1;
+    u.onstart = done;
+    u.onend = done;
+    u.onerror = done;
+    window.speechSynthesis.speak(u);
+    // Some engines never fire onend/onerror for a zero-volume utterance.
+    unlockFailTimer = window.setTimeout(done, 250);
+  } catch {
+    done();
+  }
+  return !unlockDone;
+}
+
+/** Complementary WebAudio unlock: on iOS a silent buffer inside the gesture
+ *  activates the AudioSession so Web Speech can open its output immediately. */
+function unlockAudioContext(): void {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") void audioCtx.resume().catch(() => {});
+    const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.start(0);
+  } catch { /* ignore: WebAudio unlock is best-effort */ }
 }
 
 export function listVoices(lang: Lang): VoiceOption[] {
@@ -116,10 +187,31 @@ function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   const hasVietnamese = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
   const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(hasVietnamese ? "vi" : prefix));
   if (matching.length) {
-    const savedMatch = saved && matching.find((v) => v.voiceURI === saved);
-    return savedMatch || matching.find((v) => v.localService || /natural|premium|siri|hoài|nam minh/i.test(v.name)) || matching[0];
+    // Cloud/remote voices need a network round-trip before the first syllable
+    // and are a common source of mobile startup lag, so always prefer local.
+    const local = matching.filter((v) => v.localService);
+    const pool = local.length ? local : matching;
+    const preferred = pool.find((v) => /natural|premium|siri|hoài|nam minh/i.test(v.name)) || pool[0];
+    const chosen = (saved && matching.find((v) => v.voiceURI === saved)) || preferred;
+    logVoice(chosen, text);
+    return chosen;
   }
+  logVoice(null, text);
   return null;
+}
+
+/** Lightweight diagnostics for on-device testing: selected voice quality,
+ *  queue send timestamp, onstart timestamp and synthesized text. */
+function logVoice(voice: SpeechSynthesisVoice | null, text: string): void {
+  if (!DEBUG_TTS || typeof console.debug !== "function") return;
+  console.debug("[tts] voice", {
+    name: voice?.name ?? "(engine default)",
+    lang: voice?.lang ?? "",
+    localService: voice?.localService ?? null,
+    default: voice?.default ?? null,
+    at: Math.round(performance.now()),
+    text,
+  });
 }
 
 export function hasVoiceFor(lang: Lang): boolean {
@@ -131,6 +223,7 @@ export function stopSpeech(): void {
   queueGen += 1;
   queue.length = 0;
   currentUtt = null;
+  finishUnlock();
   emitActivity(false);
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
@@ -164,13 +257,25 @@ function drainQueue(): void {
 
   // Quiet beat lets the audio sink settle between consecutive sentences.
   const gen = queueGen;
-  drainTimer = window.setTimeout(() => {
+  const startReal = () => {
     if (gen !== queueGen) return;
+    if (synth.speaking || synth.pending || speakingNow) {
+      drainTimer = window.setTimeout(startReal, 60);
+      return;
+    }
     speakNow(item);
     // Re-check after speakNow: if the engine rejected/finished immediately,
     // pick up remaining items on the next beat.
     drainTimer = window.setTimeout(drainQueue, 120);
-  }, 100);
+  };
+
+  // On mobile the very first real sentence must wait until the silent
+  // unlock utterance has finished; otherwise WebKit/Chrome drops its start.
+  if (unlockSpeech()) {
+    unlockWaiters.push(startReal);
+    return;
+  }
+  drainTimer = window.setTimeout(startReal, 100);
 }
 
 function speakNow(item: QueueItem): void {
@@ -178,8 +283,7 @@ function speakNow(item: QueueItem): void {
   const gen = queueGen;
   const synth = window.speechSynthesis;
   const voice = pickVoice(lang, text);
-  // No silent prefix: on several mobile engines a leading whitespace makes the
-  // synthesizer open the audio sink mid-word and clips the first syllable.
+  const queuedAt = Math.round(performance.now());
   const utt = new SpeechSynthesisUtterance(text);
   if (voice) utt.voice = voice;
   utt.lang = langOf(voice, text, lang);
@@ -196,12 +300,18 @@ function speakNow(item: QueueItem): void {
     window.clearInterval(pollId);
     if (currentUtt === utt) currentUtt = null;
     emitActivity(false);
+    if (DEBUG_TTS && typeof console.debug === "function") {
+      console.debug("[tts] end", { at: Math.round(performance.now()), queuedAt, text });
+    }
     if (gen === queueGen) { onEnd?.(); onDone?.(); }
     window.setTimeout(drainQueue, 150);
   };
   utt.onstart = () => {
     if (done) return;
     started = true;
+    if (DEBUG_TTS && typeof console.debug === "function") {
+      console.debug("[tts] start", { at: Math.round(performance.now()), delayMs: Math.round(performance.now()) - queuedAt, text });
+    }
     emitActivity(true);
     onStart?.();
   };
