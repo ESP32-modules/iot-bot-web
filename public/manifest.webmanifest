@@ -1,1 +1,1 @@
-{"name":"IoT Companion Bot","short_name":"Bot Admin","start_url":".","display":"standalone","background_color":"#070b16","theme_color":"#0d1424","icons":[]}
+{"name": "IoT Companion Bot", "short_name": "Bé cưng", "start_url": ".", "display": "standalone", "background_color": "#070b16", "theme_color": "#0d1424", "icons": [{"src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable"}]}

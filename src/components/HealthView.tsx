@@ -31,6 +31,7 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
   const [info, setInfo] = useState<UpdateInfo>({ state: "unknown", current_version: null });
   const [updating, setUpdating] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const [findResult, setFindResult] = useState<"found" | "none" | null>(null);
 
   useEffect(() => {
@@ -108,9 +109,11 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
       await promptEvent.userChoice.catch(() => null);
       return;
     }
-    if (window.matchMedia("(display-mode: standalone)").matches) return;
-    // iPhone Safari: Share → Add to Home Screen (system gesture, no extra copy needed).
+    // iOS and in-app browsers cannot add icons programmatically — show exact steps.
+    setShowShortcutHelp(true);
   };
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
   const status = !info.current_version
@@ -194,6 +197,17 @@ export function HealthView({ device, demo, lang, t, onRefreshAll }: Props) {
             >{tr("find.action")}</ActionButton>
           </div>
         </div>
+
+        {showShortcutHelp && (
+          <div className="shortcut-help" role="dialog" aria-modal="true" aria-label={tr("shortcut.how")}>
+            <div className="shortcut-help-card">
+              <h3>{tr("shortcut.how")}</h3>
+              <p>{isIOS ? tr("shortcut.ios") : tr("shortcut.android")}</p>
+              <p className="card-sub">{tr("shortcut.tip")}</p>
+              <ActionButton small onClick={() => setShowShortcutHelp(false)}>{tr("shortcut.got")}</ActionButton>
+            </div>
+          </div>
+        )}
 
         <div className="settings-row" id="wifi-help">
           <div className="settings-row-text">
