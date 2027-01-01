@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { translate } from "../lib/i18n";
+import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 
 interface Props {
@@ -56,15 +57,7 @@ export function usePointerPlay({ lang, disabled = false, onPoke }: Props) {
     timer.current = window.setTimeout(() => setPoked(false), 900);
     onPoke?.();
 
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(line);
-        utter.lang = lang === "en" ? "en-US" : "vi-VN";
-        utter.rate = 1.02;
-        window.speechSynthesis.speak(utter);
-      }
-    } catch { /* speech is decorative on web */ }
+    speakText(line, lang);
   }, [disabled, lang, onPoke, tr]);
 
   return {

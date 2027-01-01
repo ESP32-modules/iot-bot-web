@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
+import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
 import { BatteryIcon, MicIcon } from "./Icons";
 
@@ -93,15 +94,6 @@ export function PetView({
   device, mood, moodLabel, reacting, transcript, reply, micError, lang, onPoke,
 }: Props) {
   const { stageRef, gaze, poked, pokeLine, handlers } = usePointerPlay({ lang, onPoke });
-  const tilt = gaze.x * 9;
-  const nod = gaze.y * 4;
-  const eyeX = gaze.x * 5;
-  const eyeY = gaze.y * 3;
-  const style = {
-    "--gaze-x": `${eyeX}px`,
-    "--gaze-y": `${eyeY}px`,
-  } as React.CSSProperties;
-
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
       <section className="card" id="control" style={{ marginTop: 0 }}>
@@ -110,34 +102,16 @@ export function PetView({
           className={`bot-stage be-pet${poked ? " is-poked" : ""}`}
           id="bot-stage"
           aria-label={device?.name || "Bé cưng"}
-          style={style}
           {...handlers}
         >
-          <div
-            className={`bot-body${reacting ? " is-reacting" : ""}`}
-            id="bot-body"
-            style={{ transform: `perspective(700px) rotateY(${tilt}deg) rotateX(${nod}deg)` }}
-          >
-            <div className="bot-chassis" aria-hidden="true">
-              <div className="bot-ears"><span className="ear ear-left" /><span className="ear ear-right" /></div>
-              <div className="bot-top" />
-              <div className="bot-side bot-side-left" />
-              <div className="bot-side bot-side-right" />
-              <div className="bot-screen" id="bot-screen" data-mood={mood}>
-                <div className="bot-brow" aria-hidden="true" />
-                <div className="bot-eyes"><span className="eye" /><span className="eye" /></div>
-                <div className="bot-cheeks" aria-hidden="true"><span /><span /></div>
-                <div className="bot-mouth" />
-              </div>
-              <div className="bot-lower" />
-            </div>
-            <div className="bot-tracks" aria-hidden="true">
-              <span className="track track-left"><i /><i /><i /><b /></span>
-              <span className="track track-right"><i /><i /><i /><b /></span>
-            </div>
-            <div className="bot-shadow" aria-hidden="true" />
-            <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
-          </div>
+          <BotCanvas3D
+            mood={mood}
+            gazeX={gaze.x}
+            gazeY={gaze.y}
+            poked={poked}
+            reacting={reacting}
+          />
+          <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
         </div>
 
         <div className="be-conversation" aria-live="polite">

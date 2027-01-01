@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chatWithRobot } from "../lib/hub-api";
+import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
@@ -48,17 +49,10 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [device, demo, online, lang]);
 
   const speak = useCallback((text: string) => {
-    try {
-      if (!("speechSynthesis" in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "vi-VN";
-      utter.rate = 1.02;
-      utter.onstart = () => setStageMood("speak", tr("mood.speak"));
-      utter.onend = () => setStageMood("happy", tr("mood.happy"));
-      window.speechSynthesis.speak(utter);
-    } catch { /* decoration on web */ }
-  }, [setStageMood, tr]);
+    speakText(text, lang,
+      () => setStageMood("speak", tr("mood.speak")),
+      () => setStageMood("happy", tr("mood.happy")));
+  }, [lang, setStageMood, tr]);
 
   const askAI = useCallback(async (heard: string) => {
     if (!device?.uuid || demo) {
