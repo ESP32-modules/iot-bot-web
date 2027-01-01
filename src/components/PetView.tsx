@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
-import { hintPool, translate } from "../lib/i18n";
+import { hintPool, hintReplies, translate } from "../lib/i18n";
 import { hasVoiceFor, speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { useState } from "react";
@@ -103,14 +103,15 @@ export function PetView({
   const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
   const [bubble, setBubble] = useState("");
   const sayHint = (line: string) => {
-    const viHints = hintPool("vi");
-    const idx = viHints.indexOf(line);
+    const idx = hintPool(lang).indexOf(line);
+    const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
     const speakEn = lang === "vi" && !hasVoiceFor("vi");
-    const spoken = speakEn ? (hintPool("en")[idx] || translate("en", `poke.center`)) : line;
+    const enIdx = hintPool("en").indexOf(line);
+    const spoken = speakEn ? (hintReplies("en")[enIdx] || translate("en", "poke.center")) : reply;
     setBubble(spoken);
     speakLine(spoken, speakEn ? "en" : lang);
     onHint?.(line);
-    window.setTimeout(() => setBubble(""), 3500);
+    window.setTimeout(() => setBubble(""), 6500);
   };
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">

@@ -3,7 +3,7 @@ import { BotIcon, HeartIcon, BookIcon, SunIcon, VolumeIcon } from "./Icons";
 import { THEME_SWATCH } from "../lib/i18n";
 import {
   ensureVoices, subscribeVoices, listVoices, getSelectedVoiceURI, setSelectedVoiceURI,
-  speakText,
+  getSpeechRate, setSpeechRate, speakText,
 } from "../lib/speech";
 import type { Lang, TabId, Theme } from "../lib/types";
 
@@ -39,12 +39,14 @@ export function TopBar({
   const [voices, setVoices] = useState(() => listVoices(lang));
   const [selected, setSelected] = useState(() => getSelectedVoiceURI());
   const [tick, setTick] = useState(0);
+  const [rate, setRate] = useState(() => getSpeechRate());
 
   useEffect(() => {
     ensureVoices();
     return subscribeVoices(() => {
       setVoices(listVoices(lang));
       setSelected(getSelectedVoiceURI());
+      setRate(getSpeechRate());
       setTick((n) => n + 1);
     });
   }, [lang]);
@@ -159,6 +161,23 @@ export function TopBar({
             </button>
           ))}
           {voices.length === 0 && <div className="voice-empty">{t("voice.empty")}</div>}
+        </div>
+        <div className="voice-speed">
+          <div className="voice-speed-head">
+            <span>{t("voice.speed")}</span>
+            <strong>{rate.toFixed(1)}×</strong>
+          </div>
+          <input
+            type="range"
+            min="0.6"
+            max="1.6"
+            step="0.1"
+            value={rate}
+            aria-label={t("voice.speed")}
+            onChange={(e) => { const v = Number(e.target.value); setRate(v); setSpeechRate(v); }}
+            onMouseUp={() => speakText(t("voice.preview"), lang)}
+            onTouchEnd={() => speakText(t("voice.preview"), lang)}
+          />
         </div>
       </div>
       <nav className="tab-bar" role="tablist" aria-label="Các mục quản lý">

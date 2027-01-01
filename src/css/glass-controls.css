@@ -134,7 +134,7 @@
   top: 58px !important;
   right: 12px !important;
   left: auto !important;
-  width: min(244px, calc(100vw - 24px)) !important;
+  width: min(272px, calc(100vw - 24px)) !important;
   max-height: min(60vh, 380px) !important;
   overflow: hidden auto !important;
   z-index: 200 !important;
@@ -178,8 +178,8 @@
   font-weight: 600;
   text-align: left;
 }
-#voice-menu .voice-list button .voice-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#voice-menu .voice-list button .voice-lang { flex: none; font-size: 11px; color: var(--muted); }
+#voice-menu .voice-list button .voice-name { overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.3; }
+#voice-menu .voice-list button .voice-lang { display: none; }
 #voice-menu .voice-list button.is-active { background: var(--surface-2); color: var(--ink-strong); font-weight: 700; }
 #voice-menu .voice-empty { padding: 10px; font-size: 12px; color: var(--muted); text-align: center; }
 
@@ -250,4 +250,26 @@
 @keyframes speech-pop {
   from { opacity: 0; transform: translateY(6px) scale(.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.voice-speed {
+  margin-top: 6px;
+  padding: 8px 10px 6px;
+  border-top: 1px solid var(--stroke-soft);
+}
+.voice-speed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  margin-bottom: 6px;
+}
+.voice-speed-head strong { color: var(--ink-strong); font-size: 12px; }
+.voice-speed input[type="range"] {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }

@@ -8,6 +8,8 @@ export interface VoiceOption {
 }
 
 const STORAGE_KEY = "iotBotVoiceURI";
+const RATE_KEY = "iotBotSpeechRate";
+let speakRate = 1.0;
 let listeners: Array<() => void> = [];
 let voicesReady = false;
 
@@ -48,6 +50,21 @@ export function getSelectedVoiceURI(): string {
 
 export function setSelectedVoiceURI(uri: string): void {
   try { localStorage.setItem(STORAGE_KEY, uri); } catch { /* ignore */ }
+  emit();
+}
+
+export function getSpeechRate(): number {
+  if (speakRate !== 1.0) return speakRate;
+  try {
+    const v = Number(localStorage.getItem(RATE_KEY));
+    if (Number.isFinite(v) && v >= 0.6 && v <= 1.6) { speakRate = v; return v; }
+  } catch { /* ignore */ }
+  return 1.0;
+}
+
+export function setSpeechRate(rate: number): void {
+  speakRate = Math.max(0.6, Math.min(1.6, rate));
+  try { localStorage.setItem(RATE_KEY, String(speakRate)); } catch { /* ignore */ }
   emit();
 }
 
@@ -98,7 +115,7 @@ function speakWith(
     const utt = new SpeechSynthesisUtterance(text);
     utt.voice = voice;
     utt.lang = langOf(voice, text);
-    utt.rate = 1.0;
+    utt.rate = getSpeechRate();
     utt.pitch = 1.08;
     utt.volume = 1;
     let done = false;

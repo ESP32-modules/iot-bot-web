@@ -43,6 +43,14 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
     "mood.happy.short": "Vui", "mood.sleep.short": "Ngủ", "mood.think.short": "Nghĩ",
     "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ",
+    "hint.replies": [
+      "Hôm nay mình thức dậy, nắng rất đẹp, mình nghe nhạc rồi đợi bạn bấm vào nè. Còn bạn, hôm nay có vui không?",
+      "Lạ lắm nè... mình hát nha: Tít tít tí, bé cưng xinh, hôm nay lại thêm một nụ cười~ Hehe, được không?",
+      "Có một hôm, con mèo hỏi robot: 'Sao bạn không chớp mắt thế?' Robot trả lời: 'Vì mình đang... mắt chớp rồi bạn không thấy đó!' Hi hi~",
+      "Mình là Bé cưng đây! Robot nhỏ xíu của riêng bạn, thích nghe chuyện, thích trà đào và thích được chạm nè~",
+      "Đã ghi nhận nè! Sáng mai mình sẽ reo đúng giờ... nếu bạn nhớ bật loa cho mình nghen hehe!"
+    ],
+    "voice.speed": "Tốc độ đọc",
     "hints": [
       "Kể cho t nghe hôm nay m ntn",
       "Hát cho t nghe 1 đoạn",
@@ -146,6 +154,14 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
     "mood.happy.short": "Happy", "mood.sleep.short": "Sleep", "mood.think.short": "Think",
     "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle",
+    "hint.replies": [
+      "Today I woke up to lovely sunshine, listened to music and waited for you to tap me. How was your day?",
+      "Here goes: Tee tee tee, little bot so bright, another smile today feels just right~ Hehe, how was that?",
+      "A cat once asked a robot: 'Why don't you ever blink?' The robot said: 'I did — you just missed it!' Hehe~",
+      "I'm Little Bot, your very own tiny robot! I love stories, tea and gentle taps~",
+      "Noted! I'll ring right on time tomorrow morning — just remember to keep my speaker on, hehe!"
+    ],
+    "voice.speed": "Speaking speed",
     "hints": [
       "Tell me about your day",
       "Sing me a song",
@@ -247,6 +263,11 @@ export function translate(lang: Lang, key: string, vars?: Record<string, string>
 
 export function hintPool(lang: Lang): string[] {
   const pool = DICT[lang]?.["hints"] ?? DICT.vi["hints"];
+  return Array.isArray(pool) ? pool as string[] : [];
+}
+
+export function hintReplies(lang: Lang): string[] {
+  const pool = DICT[lang]?.["hint.replies"] ?? DICT.vi["hint.replies"];
   return Array.isArray(pool) ? pool as string[] : [];
 }
 
