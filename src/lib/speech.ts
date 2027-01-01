@@ -104,19 +104,12 @@ export function stopSpeech(): void {
  *  Rapid successive calls cancel the previous one and only the latest plays. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
-  if (pending != null) window.clearTimeout(pending);
+  if (pending != null) { window.clearTimeout(pending); pending = null; }
   const myGen = ++gen;
-  const run = () => {
-    if (myGen !== gen) return;
-    pending = null;
-    const voice = pickVoice(lang, text);
-    const synth = window.speechSynthesis;
-    if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-    speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
-  };
-  // 0ms micro-yield lets the previous cancel() settle in the same frame,
-  // without the 350ms delay that caused the noticeable lag.
-  pending = window.setTimeout(run, 0);
+  const voice = pickVoice(lang, text);
+  const synth = window.speechSynthesis;
+  if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
+  speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
   return true;
 }
 
@@ -149,6 +142,13 @@ function speakWith(
     utt.onend = finish;
     utt.onerror = finish;
     synth.speak(utt);
+    // Some Chrome/Edge builds silently drop an utterance right after cancel().
+    // Retry once only if nothing actually started — zero cost when speaking normally.
+    window.setTimeout(() => {
+      if (myGen === gen && !done && !synth.speaking && !synth.pending) {
+        try { synth.speak(utt); } catch { /* ignore */ }
+      }
+    }, 120);
     // Safari/Chrome sometimes never fires onstart/onend — ensure the mood recovers.
     window.setTimeout(() => {
       if (!done && myGen === gen && !synth.speaking) finish();

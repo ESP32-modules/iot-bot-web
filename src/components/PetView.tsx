@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
-import { hintPool, hintReplies, translate } from "../lib/i18n";
-import { speakText as speakLine, stopSpeech } from "../lib/speech";
+import { hintPool, hintReplies, moodSpeech, translate } from "../lib/i18n";
+import { speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
@@ -147,7 +147,6 @@ export function PetView({
   }, [pokeLine]);
 
   const sayHint = (line: string) => {
-    stopSpeech();
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
     showBubble(reply, (done) => speakLine(reply, lang, undefined, undefined, done));
@@ -190,8 +189,9 @@ export function PetView({
                         key={m}
                         className={`mood-chip${mood === m ? " is-active" : ""}`}
                         onClick={() => {
-                          const line = onPreviewMood?.(m);
-                          if (line) showBubble(line, (done) => window.setTimeout(done, 3500));
+                          onPreviewMood?.(m);
+                          const line = moodSpeech(lang, m);
+                          showBubble(line, (done) => window.setTimeout(done, 3500));
                           setMoodOpen(false);
                         }}
                       >
