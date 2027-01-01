@@ -40,8 +40,8 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Hôm nay bé muốn đi đâu cùng bạn? Bé sẵn sàng nè!",
       "Tí-tí... bé đang sạc cảm xúc, chờ một chút nha hehe!"
     ],
-    "moods": ["happy", "cuddle", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"],
-    "mood.happy.short": "Nũng nịu", "mood.cuddle.short": "Ôm nũng", "mood.angry.short": "Dỗi",
+    "moods": ["happy", "cuddle", "charging", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"],
+    "mood.happy.short": "Nũng nịu", "mood.cuddle.short": "Ôm nũng", "mood.charging.short": "Nạp năng lượng", "mood.angry.short": "Dỗi",
     "mood.pout.short": "Bĩu môi", "mood.sleep.short": "Ngủ", "mood.think.short": "Nghĩ",
     "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.exhausted.short": "Mệt rồi", "mood.idle.short": "Chờ",
     "hint.replies": [
@@ -84,7 +84,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory.body": "Bé tự học từ những gì bạn nói hằng ngày và lưu trong bộ nhớ của mình. Không cần dạy bằng form — cứ trò chuyện tự nhiên, bé sẽ nhớ dần.",
     "mood.idle": "Đang chờ lệnh", "mood.happy": "Đang chờ lệnh",
     "mood.full": "Đầy năng lượng", "mood.low": "Pin yếu", "mood.empty": "Hết pin",
-    "mood.charging": "Đang sạc", "mood.think": "Em đang nghĩ…",
+    "mood.charging": "Bé đang nạp năng lượng… tí nữa lại đầy nhé~", "mood.think": "Em đang nghĩ…",
     "mood.listen": "Em đang lắng nghe…", "mood.speak": "Đang nói…",
     "mood.schedule": "Đã đặt lịch", "mood.update": "Đang cập nhật",
     "mood.sleep": "Đang ngủ", "mood.angry": "Bé đang dỗi nè… xin ôm một cái là hết dỗi~", "mood.pout": "Bé bĩu môi rồi… vuốt ve nhẹ nhàng nha", "mood.cuddle": "Bé đang ôm nũng nè~", "mood.exhausted": "Bé mệt rồi… cần sạc nha", "mood.offline": "Đang chờ nối Wi-Fi",
@@ -152,8 +152,8 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Where should we go today? I'm ready whenever you are!",
       "Bzzzt... recharging my feelings, one moment hehe!"
     ],
-    "moods": ["happy", "cuddle", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"],
-    "mood.happy.short": "Cuddly", "mood.cuddle.short": "Snuggle", "mood.angry.short": "Pouty",
+    "moods": ["happy", "cuddle", "charging", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"],
+    "mood.happy.short": "Cuddly", "mood.cuddle.short": "Snuggle", "mood.charging.short": "Recharging", "mood.angry.short": "Pouty",
     "mood.pout.short": "Sulky", "mood.sleep.short": "Sleep", "mood.think.short": "Think",
     "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.exhausted.short": "Tired", "mood.idle.short": "Idle",
     "hint.replies": [
@@ -196,7 +196,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory.body": "Your bot learns from everyday conversations and keeps what it learns in its own memory. No forms to fill in — just talk naturally.",
     "mood.idle": "Standing by", "mood.happy": "Standing by",
     "mood.full": "Full of energy", "mood.low": "Low battery", "mood.empty": "Battery empty",
-    "mood.charging": "Charging", "mood.think": "Thinking…",
+    "mood.charging": "Recharging energy… full again soon~", "mood.think": "Thinking…",
     "mood.listen": "Listening…", "mood.speak": "Speaking…",
     "mood.schedule": "Scheduled", "mood.update": "Updating",
     "mood.sleep": "Sleeping", "mood.angry": "Pouting in a huff… a hug will fix it~", "mood.pout": "Little sulky pout… pat me gently", "mood.cuddle": "Snuggling close~", "mood.exhausted": "Tired out… needs a charge", "mood.offline": "Waiting for Wi-Fi",

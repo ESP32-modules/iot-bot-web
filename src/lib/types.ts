@@ -4,7 +4,7 @@ export type TabId = "be-cung" | "suc-khoe" | "ky-nang";
 export type Mood =
   | "idle" | "happy" | "full" | "low" | "empty" | "charging"
   | "think" | "listen" | "speak" | "schedule" | "update"
-  | "sleep" | "angry" | "exhausted" | "cuddle" | "pout" | "offline";
+  | "sleep" | "angry" | "exhausted" | "cuddle" | "pout" | "charging" | "offline";
 
 export interface BotDevice {
   uuid: string;
@@ -13,6 +13,7 @@ export interface BotDevice {
   location_detail?: string | null;
   fw_version?: string;
   battery_pct?: number | null;
+  charging?: boolean;
   last_seen?: string;
   target_version?: string | null;
   storage_total_bytes?: number;

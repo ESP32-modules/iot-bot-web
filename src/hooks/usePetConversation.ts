@@ -4,7 +4,7 @@ import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
-export const PREVIEW_MOODS: Mood[] = ["happy", "cuddle", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"];
+export const PREVIEW_MOODS: Mood[] = ["happy", "cuddle", "charging", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"];
 
 /** Base expression derived strictly from live device status. */
 export function statusMood(device: BotDevice | null, demo: boolean, online: boolean): Mood {
@@ -12,6 +12,7 @@ export function statusMood(device: BotDevice | null, demo: boolean, online: bool
   if (!device && !demo) return "sleep";
   if (!online) return "offline";
   if (device?.target_version) return "update";
+  if (device?.charging) return "charging";
   if (pct != null) {
     if (pct <= 5) return "exhausted";
     if (pct <= 20) return "low";

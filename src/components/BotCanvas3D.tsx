@@ -422,6 +422,35 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       soundRings.push(ring);
     }
 
+    // Charging: slim rounded energy bar that fills in a loop + tiny ascending sparks
+    const chargeGroup = new THREE.Group();
+    const chargeTrack = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.045, 1.35, 4, 12),
+      new THREE.MeshBasicMaterial({ color: 0x35507a, transparent: true, opacity: 0.55 }),
+    );
+    chargeTrack.rotation.z = Math.PI / 2;
+    chargeGroup.add(chargeTrack);
+    const chargeFill = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.045, 0.62, 4, 12),
+      new THREE.MeshStandardMaterial({ color: 0x8ef2c0, emissive: 0x4ade9a, emissiveIntensity: 1.1, roughness: 0.25 }),
+    );
+    chargeFill.rotation.z = Math.PI / 2;
+    chargeGroup.add(chargeFill);
+    chargeGroup.position.set(0, -1.78, 0.92);
+    chargeGroup.visible = false;
+    root.add(chargeGroup);
+
+    const chargeSparks: THREE.Mesh[] = [];
+    const chargeSparkMat = new THREE.MeshStandardMaterial({
+      color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: 1.0, roughness: 0.3, transparent: true,
+    });
+    for (let i = 0; i < 4; i++) {
+      const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), chargeSparkMat);
+      sp.visible = false;
+      root.add(sp);
+      chargeSparks.push(sp);
+    }
+
     // Exhausted: tiny sweat drop + droopy spark dimming
     const sweatMat = new THREE.MeshStandardMaterial({
       color: 0xa8d4ff, emissive: 0x6ea8ff, emissiveIntensity: 0.8, roughness: 0.2, transparent: true,
@@ -500,7 +529,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       full:     { eyes: "happy", mouth: "smile" },
       low:      { eyes: "think", mouth: "flat" },
       empty:    { eyes: "sleep", mouth: "flat" },
-      charging: { eyes: "happy", mouth: "smile" },
+      charging: { eyes: "cuddle", mouth: "smile" },
       think:    { eyes: "think", mouth: "flat" },
       listen:   { eyes: "open",  mouth: "o" },
       speak:    { eyes: "open",  mouth: "o" },
@@ -536,8 +565,9 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         if (Math.random() < 0.28) doubleBlinkAt = t + 0.35;
       }
       const isExhausted = state.mood === "exhausted";
-      const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : isExhausted ? 0.35 : 1;
-      const breathe = Math.sin(t * (isExhausted ? 0.85 : 1.6)) * (isExhausted ? 0.055 : 0.035);
+      const isCharging = state.mood === "charging";
+      const idleFactor = state.mood === "sleep" || state.mood === "empty" ? 0.2 : isCharging ? 0.15 : isExhausted ? 0.35 : 1;
+      const breathe = Math.sin(t * (isCharging ? 1.0 : isExhausted ? 0.85 : 1.6)) * (isCharging ? 0.028 : isExhausted ? 0.055 : 0.035);
 
       const targetY = state.orbitYaw + (state.gazeX * 0.16 + autoGazeX * 0.14 * idleFactor);
       const targetX = state.orbitPitch - state.gazeY * 0.08 + autoHeadY * idleFactor;
@@ -624,6 +654,24 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
           tmpColor.setHex(angry ? 0xff6b7a : 0xff9ec4), 1 - Math.exp(-10 * dt),
         );
       }
+      chargeGroup.visible = isCharging;
+      if (isCharging) {
+        const phase = (t * 0.45) % 1;
+        chargeFill.scale.x = 0.15 + phase * 0.85;
+        chargeFill.position.x = -0.62 + phase * 0.62;
+        (chargeFill.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.7 + 0.6 * Math.sin(t * 5);
+      }
+      chargeSparks.forEach((sp, i) => {
+        sp.visible = isCharging;
+        if (!sp.visible) return;
+        const phase = (t * 0.65 + i * 0.25) % 1;
+        const sx = i % 2 === 0 ? -1 : 1;
+        sp.position.set(sx * (1.1 + Math.sin(t * 2 + i) * 0.12), 0.6 + phase * 1.45, 1.0);
+        sp.rotation.y = t * 2.2 + i;
+        sp.scale.setScalar(0.5 + Math.sin(phase * Math.PI) * 0.7);
+        chargeSparkMat.opacity = Math.sin(phase * Math.PI);
+      });
+
       sweat.visible = exhausted;
       if (exhausted) {
         sweat.position.y = 1.02 + Math.sin(t * 2.2) * 0.06;
