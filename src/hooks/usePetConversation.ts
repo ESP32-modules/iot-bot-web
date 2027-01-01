@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chatWithRobot } from "../lib/hub-api";
-import { speakText } from "../lib/speech";
+import { speakText, stopSpeech } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
@@ -260,6 +260,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [restoreMood, setStageMood, tr]);
 
   const poke = useCallback(() => {
+    stopSpeech();
     react();
     const text = tr("mood.poke");
     setStageMood("speak", text);
@@ -267,6 +268,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [react, setStageMood, speak, tr]);
 
   const handleHint = useCallback((text: string) => {
+    stopSpeech();
     react();
     setStageMood("speak", tr("mood.speak"));
     window.setTimeout(afterSpeak, 1400);
@@ -277,6 +279,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   }, [afterSpeak, askAI, demo, device, react, setStageMood, tr]);
 
   const previewMood = useCallback((next: Mood) => {
+    stopSpeech();
     const text = moodCopy(lang, next);
     setStageMood(next, text);
     speak(text);

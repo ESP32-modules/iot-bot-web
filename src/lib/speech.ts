@@ -13,6 +13,8 @@ const DEFAULT_RATE = 0.8;
 let speakRate = 0.8;
 let listeners: Array<() => void> = [];
 let voicesReady = false;
+let gen = 0;
+let pending: number | null = null;
 
 export function subscribeVoices(cb: () => void): () => void {
   listeners.push(cb);
@@ -89,24 +91,37 @@ export function hasVoiceFor(lang: Lang): boolean {
   return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
 }
 
-/** Speak with the matching voice when available, otherwise let the browser's
- *  language engine read the text with the right utterance.lang (never silent). */
+/** Stop any current or queued speech immediately. */
+export function stopSpeech(): void {
+  gen += 1;
+  if (pending != null) { window.clearTimeout(pending); pending = null; }
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  }
+}
+
+/** Speak immediately with zero startup delay.
+ *  Rapid successive calls cancel the previous one and only the latest plays. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
-  const synth = window.speechSynthesis;
-  const trySpeak = (): boolean => {
+  if (pending != null) window.clearTimeout(pending);
+  const myGen = ++gen;
+  const run = () => {
+    if (myGen !== gen) return;
+    pending = null;
     const voice = pickVoice(lang, text);
+    const synth = window.speechSynthesis;
     if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-    return speakWith(voice, text, lang, onStart, onEnd, onDone);
+    speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
   };
-  const first = trySpeak();
-  if (first) return true;
-  // Voices load asynchronously on some browsers — retry shortly.
-  window.setTimeout(() => { trySpeak(); }, 350);
+  // 0ms micro-yield lets the previous cancel() settle in the same frame,
+  // without the 350ms delay that caused the noticeable lag.
+  pending = window.setTimeout(run, 0);
   return true;
 }
 
 function speakWith(
+  myGen: number,
   voice: SpeechSynthesisVoice | null,
   text: string,
   lang: Lang,
@@ -124,18 +139,23 @@ function speakWith(
     utt.pitch = 1.08;
     utt.volume = 1;
     let done = false;
-    const finish = () => { if (!done) { done = true; onEnd?.(); onDone?.(); } };
-    if (onStart) utt.onstart = onStart;
+    const finish = () => {
+      if (done || myGen !== gen) return;
+      done = true;
+      onEnd?.();
+      onDone?.();
+    };
+    if (onStart) utt.onstart = () => { if (myGen === gen) onStart(); };
     utt.onend = finish;
     utt.onerror = finish;
     synth.speak(utt);
     // Safari/Chrome sometimes never fires onstart/onend — ensure the mood recovers.
     window.setTimeout(() => {
-      if (!done && !synth.speaking) finish();
+      if (!done && myGen === gen && !synth.speaking) finish();
     }, Math.max(1800, text.length * 180));
     return true;
   } catch {
-    onEnd?.();
+    if (myGen === gen) { onEnd?.(); onDone?.(); }
     return false;
   }
 }
