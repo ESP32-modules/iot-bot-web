@@ -124,31 +124,44 @@ function speakWith(
 ): boolean {
   try {
     const synth = window.speechSynthesis;
-    synth.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    if (voice) utt.voice = voice;
-    utt.lang = langOf(voice, text, lang);
-    utt.rate = getSpeechRate();
-    utt.pitch = 1.08;
-    utt.volume = 1;
+    // Only cancel when something is actually playing/queued. Calling cancel()
+    // on an idle engine forces Windows/Edge to tear down and reopen the audio
+    // stream, which causes a noticeable lag and clips the first words.
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch { /* ignore */ }
+    }
+    const makeUtt = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.lang = langOf(voice, text, lang);
+      u.rate = getSpeechRate();
+      u.pitch = 1.08;
+      u.volume = 1;
+      return u;
+    };
     let done = false;
+    let started = false;
     const finish = () => {
       if (done || myGen !== gen) return;
       done = true;
       onEnd?.();
       onDone?.();
     };
-    if (onStart) utt.onstart = () => { if (myGen === gen) onStart(); };
-    utt.onend = finish;
-    utt.onerror = finish;
+    const attach = (u: SpeechSynthesisUtterance) => {
+      u.onstart = () => { started = true; if (onStart && myGen === gen) onStart(); };
+      u.onend = finish;
+      u.onerror = finish;
+      return u;
+    };
+    const utt = attach(makeUtt());
     synth.speak(utt);
     // Some Chrome/Edge builds silently drop an utterance right after cancel().
-    // Retry once only if nothing actually started — zero cost when speaking normally.
+    // Retry with a FRESH utterance — re-speaking the same object clips its start.
     window.setTimeout(() => {
-      if (myGen === gen && !done && !synth.speaking && !synth.pending) {
-        try { synth.speak(utt); } catch { /* ignore */ }
+      if (myGen === gen && !done && !started && !synth.speaking && !synth.pending) {
+        try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
       }
-    }, 120);
+    }, 60);
     // Safari/Chrome sometimes never fires onstart/onend — ensure the mood recovers.
     window.setTimeout(() => {
       if (!done && myGen === gen && !synth.speaking) finish();

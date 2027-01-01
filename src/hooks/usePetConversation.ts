@@ -39,21 +39,6 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   const recognitionRef = useRef<any>(null);
   const speakingRef = useRef(false);
 
-  // Pause recognition only while the bot speaks (so it doesn't hear itself),
-  // then resume automatically — the mic stays ON the whole time.
-  const pauseListening = useCallback(() => {
-    pauseListenRef.current = true;
-    if (wantListenRef.current && !manualStopRef.current) {
-      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
-    }
-  }, []);
-  const resumeListening = useCallback(() => {
-    pauseListenRef.current = false;
-    if (wantListenRef.current && !manualStopRef.current) {
-      try { recognitionRef.current?.start(); } catch { /* ignore */ }
-    }
-  }, []);
-
   const setStageMood = useCallback((next: Mood, label?: string) => {
     lockUntil.current = Date.now() + 15000;
     setMood(next);
@@ -100,12 +85,10 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
 
   const speak = useCallback((text: string, onDone?: () => void) => {
     speakingRef.current = true;
-    pauseListening();
     const finish = () => {
       speakingRef.current = false;
       if (wantListenRef.current && !manualStopRef.current) {
         setStageMood("listen", tr("mood.listen"));
-        resumeListening();
       } else {
         restoreMood();
       }
@@ -116,7 +99,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     if (!ok) {
       window.setTimeout(finish, 1400);
     }
-  }, [lang, pauseListening, resumeListening, restoreMood, setStageMood, tr]);
+  }, [lang, restoreMood, setStageMood, tr]);
 
   const askAI = useCallback(async (heard: string) => {
     if (!device?.uuid || demo) {
