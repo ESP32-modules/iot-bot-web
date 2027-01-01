@@ -113,7 +113,6 @@ export function PetView({
   const [bubble, setBubble] = useState("");
   const [talking, setTalking] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
-  useEffect(() => subscribeSpeechActivity(setTalking), []);
   const moodBoxRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!moodOpen) return;
@@ -139,14 +138,26 @@ export function PetView({
   // Every speech source (mood chip, hint, poke) uses this single bubble state.
   showBubbleRef.current = (line) => showBubble(line, (done) => window.setTimeout(done, 1200));
 
-  // Replay the visible bubble's line when returning to this tab if the mobile
-  // browser suspended speech synthesis while another tab/page was active.
+  // Only replay when a sentence was interrupted mid-speech by the mobile
+  // browser suspending Web Speech while the tab was hidden. Never replay a
+  // sentence that already finished speaking or whose bubble has closed.
+  const wasSpeakingRef = useRef(false);
+  useEffect(() => subscribeSpeechActivity((active) => {
+    if (active) wasSpeakingRef.current = true;
+    else window.setTimeout(() => { wasSpeakingRef.current = false; }, 200);
+    setTalking(active);
+  }), []);
+
   useEffect(() => {
     const resumeIfNeeded = () => {
-      if (!bubble) return;
+      if (!bubble || !wasSpeakingRef.current) {
+        wasSpeakingRef.current = false;
+        return;
+      }
       const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
       if (synth && (synth.speaking || synth.pending)) return;
       const last = getLastSpeech();
+      wasSpeakingRef.current = false;
       if (last.text && last.text === bubble) {
         speakLine(last.text, last.lang, undefined, undefined, () => {});
       }
@@ -159,12 +170,10 @@ export function PetView({
       window.setTimeout(resumeIfNeeded, 120);
     };
     window.addEventListener("iotBotTabActivate", onTab);
-    const id = window.setTimeout(resumeIfNeeded, 120);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("pageshow", onVisible);
       window.removeEventListener("iotBotTabActivate", onTab);
-      window.clearTimeout(id);
     };
   }, [bubble, lang]);
 

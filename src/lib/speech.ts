@@ -15,7 +15,7 @@ let speakRate = 0.8;
 let listeners: Array<() => void> = [];
 let voicesReady = false;
 let warmed = false;
-let gen = 0;
+let queueGen = 0;
 let speakingNow = false;
 let currentUtt: SpeechSynthesisUtterance | null = null;
 let activityListeners: Array<(active: boolean) => void> = [];
@@ -23,13 +23,13 @@ let activityListeners: Array<(active: boolean) => void> = [];
 interface QueueItem {
   text: string;
   lang: Lang;
-  gen: number;
   onStart?: () => void;
   onEnd?: () => void;
   onDone?: () => void;
 }
 const queue: QueueItem[] = [];
 let draining = false;
+let drainTimer = 0;
 
 function emitActivity(active: boolean): void {
   if (speakingNow === active) return;
@@ -61,7 +61,7 @@ export function getVoices(): SpeechSynthesisVoice[] {
   return v;
 }
 
-/** Warm up the voice list on first user gesture. Never enqueue a dummy
+/** Preload the voice list on first user gesture. Never enqueue a dummy
  *  utterance: on Chromium/WebKit it collides with the first real sentence and
  *  causes the 2-3s stall plus clipped opening words. */
 export function warmupSpeech(): void {
@@ -129,7 +129,7 @@ export function hasVoiceFor(lang: Lang): boolean {
 
 /** Stop any current or queued speech immediately. */
 export function stopSpeech(): void {
-  gen += 1;
+  queueGen += 1;
   queue.length = 0;
   currentUtt = null;
   emitActivity(false);
@@ -146,39 +146,44 @@ export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
   warmupSpeech();
   rememberSpeech(text, lang);
-  queue.push({ text, lang, gen: ++gen, onStart, onEnd, onDone });
+  queue.push({ text, lang, onStart, onEnd, onDone });
   drainQueue();
   return true;
 }
 
 function drainQueue(): void {
   if (draining) return;
-  const synth = window.speechSynthesis;
-  // Wait for any utterance that was already started outside our queue.
-  if (synth.speaking || synth.pending || speakingNow) {
-    window.setTimeout(drainQueue, 100);
-    return;
-  }
-  const item = queue.shift();
-  if (!item) return;
-  if (item.gen !== gen) { drainQueue(); return; }
-
   draining = true;
-  // Tiny quiet beat lets the audio sink settle between consecutive sentences.
-  window.setTimeout(() => {
-    draining = false;
-    if (item.gen !== gen) { drainQueue(); return; }
-    speakNow(item);
-  }, 100);
+  window.clearTimeout(drainTimer);
+
+  const step = () => {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending || speakingNow) {
+      drainTimer = window.setTimeout(step, 90);
+      return;
+    }
+    const item = queue.shift();
+    if (!item) { draining = false; return; }
+    // Quiet beat lets the audio sink settle between consecutive sentences.
+    drainTimer = window.setTimeout(() => {
+      draining = false;
+      speakNow(item);
+      // Keep a single drain loop alive until the queue empties, independent of
+      // whether onend fired synchronously during speakNow().
+      if (queue.length) drainQueue();
+    }, 100);
+  };
+  step();
 }
 
 function speakNow(item: QueueItem): void {
   const { text, lang, onStart, onEnd, onDone } = item;
+  const gen = queueGen;
   const synth = window.speechSynthesis;
   const voice = pickVoice(lang, text);
-  // A non-breaking space lead-in gives mobile TTS engines a moment to open the
-  // audio stream before synthesizing the first syllable (prevents clipped starts).
-  const utt = new SpeechSynthesisUtterance("\u00A0" + text);
+  // No silent prefix: on several mobile engines a leading whitespace makes the
+  // synthesizer open the audio sink mid-word and clips the first syllable.
+  const utt = new SpeechSynthesisUtterance(text);
   if (voice) utt.voice = voice;
   utt.lang = langOf(voice, text, lang);
   utt.rate = getSpeechRate();
@@ -194,9 +199,10 @@ function speakNow(item: QueueItem): void {
     window.clearInterval(pollId);
     if (currentUtt === utt) currentUtt = null;
     emitActivity(false);
-    onEnd?.();
-    onDone?.();
+    if (gen === queueGen) { onEnd?.(); onDone?.(); }
+    // Retry drain twice: some engines emit onend before the engine reports idle.
     window.setTimeout(drainQueue, 120);
+    window.setTimeout(drainQueue, 500);
   };
   utt.onstart = () => {
     if (done) return;
