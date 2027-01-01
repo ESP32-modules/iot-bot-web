@@ -494,7 +494,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     const smooth = (cur: number, target: number, rate: number, dt: number) =>
       cur + (target - cur) * (1 - Math.exp(-rate * dt));
     const tmpColor = new THREE.Color();
-    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think" | "angry" | "exhausted"; mouth: "smile" | "o" | "flat" | "pout" }> = {
+    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think" | "angry" | "exhausted" | "cuddle"; mouth: "smile" | "o" | "flat" | "pout" }> = {
       idle:     { eyes: "open",  mouth: "smile" },
       happy:    { eyes: "happy", mouth: "smile" },
       full:     { eyes: "happy", mouth: "smile" },
@@ -508,6 +508,8 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       update:   { eyes: "think", mouth: "o" },
       sleep:    { eyes: "sleep", mouth: "flat" },
       angry:    { eyes: "angry", mouth: "pout" },
+      pout:     { eyes: "think", mouth: "pout" },
+      cuddle:   { eyes: "cuddle", mouth: "smile" },
       exhausted:{ eyes: "exhausted", mouth: "flat" },
       offline:  { eyes: "open",  mouth: "smile" },
     };
@@ -541,7 +543,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       const targetX = state.orbitPitch - state.gazeY * 0.08 + autoHeadY * idleFactor;
       root.rotation.y = smooth(root.rotation.y, targetY, 9, dt);
       root.rotation.x = smooth(root.rotation.x, targetX, 9, dt);
-      root.rotation.z = smooth(root.rotation.z, autoHeadZ * idleFactor + Math.sin(t * 0.9) * 0.015, 8, dt);
+      root.rotation.z = smooth(root.rotation.z, (state.mood === "cuddle" ? 0.12 : autoHeadZ * idleFactor) + Math.sin(t * 0.9) * 0.015, 8, dt);
       root.position.y = smooth(root.position.y, breathe + state.poke * 0.11 + autoBounce * idleFactor, 10, dt);
       const s = smooth(root.scale.x, 1 + state.poke * 0.05 + autoBounce * 0.12 * idleFactor, 12, dt);
       root.scale.set(s, s, s);
@@ -559,10 +561,12 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       const squint = state.poke > 0.45 && !sleeping && expr.eyes !== "think";
       const thinking = expr.eyes === "think";
       const angry = expr.eyes === "angry";
+      const cuddle = expr.eyes === "cuddle";
+      const pout = state.mood === "pout";
       const exhausted = expr.eyes === "exhausted";
-      const isJoy = happy || state.poke > 0.35;
+      const isJoy = happy || cuddle || state.poke > 0.35;
 
-      for (const lid of sleepEyes) lid.visible = sleeping;
+      for (const lid of sleepEyes) lid.visible = sleeping || cuddle;
 
       // Blink curve: short natural blinks, never stuck closed
       const blinkPhase = (t + 1.7) % 4.2;
@@ -598,8 +602,8 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       // Brows: cheerful lift when happy, curious tilt when thinking, relaxed when asleep
       brows.forEach((b, i) => {
         const sx = i === 0 ? -1 : 1;
-        b.position.y = smooth(b.position.y, angry ? 0.93 : exhausted ? 0.90 : isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
-        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : exhausted ? -sx * 0.28 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
+        b.position.y = smooth(b.position.y, angry ? 0.93 : pout ? 0.92 : exhausted ? 0.90 : cuddle ? 1.12 : isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
+        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : pout ? -sx * 0.18 : exhausted ? -sx * 0.28 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
       });
       // Mouth variants
       mouth.visible = expr.mouth === "smile";
@@ -614,7 +618,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
                         smooth(mouth.scale.y, isJoy ? 1.15 : 1, 10, dt), 1);
       }
       mouthMat.emissiveIntensity = smooth(mouthMat.emissiveIntensity, exhausted ? 0.12 : expr.mouth === "o" ? 0.9 : isJoy ? 0.75 : 0.45, 8, dt);
-      for (const c of cheeks) c.visible = isJoy || angry || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
+      for (const c of cheeks) c.visible = isJoy || angry || pout || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
       for (const c of cheeks) {
         (c.material as THREE.MeshStandardMaterial).color.lerp(
           tmpColor.setHex(angry ? 0xff6b7a : 0xff9ec4), 1 - Math.exp(-10 * dt),
@@ -633,19 +637,19 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         p.position.set(sx * (1.25 + phase * 0.28), 1.15 + phase * 0.85, 1.0);
         const sc = (0.6 + Math.sin(phase * Math.PI) * 0.7) * (1 + Math.sin(t * 7 + i) * 0.08);
         p.scale.setScalar(sc);
-        (p.material as THREE.MeshStandardMaterial).opacity = Math.sin(phase * Math.PI);
+        (p.material as THREE.MeshStandardMaterial).opacity = angry ? Math.sin(phase * Math.PI) : 0;
       });
 
       // ---- Animated mood effects ----
       // Happy: floating hearts rising and pulsing
       hearts.forEach((h, i) => {
-        h.visible = isJoy && !sleeping;
+        h.visible = (cuddle || isJoy) && !sleeping;
         if (!h.visible) return;
         const phase = (t * 0.55 + i * 0.33) % 1;
         h.position.y = 1.12 + phase * 0.95;
         h.position.x = -0.85 + i * 0.85 + Math.sin(t * 1.8 + i * 2) * 0.12;
         h.position.z = 1.05;
-        const sc = (0.55 + Math.sin(phase * Math.PI) * 0.55) * (1 + state.poke * 0.3);
+        const sc = (cuddle ? 0.85 : 0.55) + Math.sin(phase * Math.PI) * 0.55 * (1 + state.poke * 0.3);
         h.scale.set(sc, sc, 1);
         (h.material as THREE.MeshStandardMaterial).opacity = Math.sin(phase * Math.PI);
       });
