@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, moodSpeech, translate } from "../lib/i18n";
-import { speakText as speakLine, stopSpeech, subscribeSpeechActivity } from "../lib/speech";
+import { speakText as speakLine, subscribeSpeechActivity } from "../lib/speech";
 import { playOneSong, stopSong } from "../lib/song-player";
 import { getLastSpeech } from "../lib/speech-state";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
@@ -175,7 +175,7 @@ export function PetView({
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
     if (isSongHint(line)) {
-      stopSpeech();
+      stopSong();
       const started = playOneSong(device?.uuid || "");
       if (started) {
         showBubble(reply, (done) => { started.then((ok) => window.setTimeout(done, ok ? 400 : 1200)); });

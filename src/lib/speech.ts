@@ -14,20 +14,33 @@ const DEFAULT_RATE = 0.8;
 let speakRate = 0.8;
 let listeners: Array<() => void> = [];
 let voicesReady = false;
+let warmed = false;
 let gen = 0;
+let speakingNow = false;
+let currentUtt: SpeechSynthesisUtterance | null = null;
 let activityListeners: Array<(active: boolean) => void> = [];
-let speechActive = false;
+
+interface QueueItem {
+  text: string;
+  lang: Lang;
+  gen: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onDone?: () => void;
+}
+const queue: QueueItem[] = [];
+let draining = false;
 
 function emitActivity(active: boolean): void {
-  if (speechActive === active) return;
-  speechActive = active;
+  if (speakingNow === active) return;
+  speakingNow = active;
   for (const cb of activityListeners) cb(active);
 }
 
-/** Subscribe to REAL audio playback state (fires on utterance onstart, not on tap). */
+/** Subscribe to REAL audio playback state (fires on utterance start/end). */
 export function subscribeSpeechActivity(cb: (active: boolean) => void): () => void {
   activityListeners.push(cb);
-  cb(speechActive);
+  cb(speakingNow);
   return () => { activityListeners = activityListeners.filter((l) => l !== cb); };
 }
 
@@ -48,10 +61,21 @@ export function getVoices(): SpeechSynthesisVoice[] {
   return v;
 }
 
+/** Warm up the voice list on first user gesture. Never enqueue a dummy
+ *  utterance: on Chromium/WebKit it collides with the first real sentence and
+ *  causes the 2-3s stall plus clipped opening words. */
+export function warmupSpeech(): void {
+  if (warmed || !("speechSynthesis" in window)) return;
+  warmed = true;
+  getVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", () => { getVoices(); });
+}
+
 export function ensureVoices(): void {
   if (!("speechSynthesis" in window)) return;
   getVoices();
   window.speechSynthesis.addEventListener("voiceschanged", () => { getVoices(); });
+  warmupSpeech();
 }
 
 export function listVoices(lang: Lang): VoiceOption[] {
@@ -86,8 +110,6 @@ export function setSpeechRate(rate: number): void {
   emit();
 }
 
-/** Pick the best voice for this language; when none exists, let the engine
- *  speak with utterance.lang so Vietnamese is still read (never silent). */
 function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   const voices = getVoices();
   const prefix = lang === "vi" ? "vi" : "en";
@@ -101,7 +123,6 @@ function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   return null;
 }
 
-/** True once the browser exposes a Vietnamese TTS voice. */
 export function hasVoiceFor(lang: Lang): boolean {
   return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
 }
@@ -109,112 +130,99 @@ export function hasVoiceFor(lang: Lang): boolean {
 /** Stop any current or queued speech immediately. */
 export function stopSpeech(): void {
   gen += 1;
+  queue.length = 0;
+  currentUtt = null;
   emitActivity(false);
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
   }
 }
 
-/** Speak immediately with zero startup delay.
- *  Rapid successive calls cancel the previous one and only the latest plays. */
+/** Speak with zero clipping and no stacked utterances.
+ *  Rapid successive calls queue in order; each starts only after the previous
+ *  utterance has truly ended. Never cancel-and-restart while speaking — that
+ *  tears down the mobile audio sink and drops the first words. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
+  warmupSpeech();
   rememberSpeech(text, lang);
-  const myGen = ++gen;
-  const voice = pickVoice(lang, text);
-  const synth = window.speechSynthesis;
-  if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-  // If a previous utterance was running, cancel() tears down the audio stream;
-  // give the engine one macrotask to settle before speaking so it does not
-  // silently drop or stall the first 2–3 seconds on mobile browsers.
-  if (synth.speaking || synth.pending) {
-    try { synth.cancel(); } catch { /* ignore */ }
-    window.setTimeout(() => {
-      if (myGen === gen) speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
-    }, 40);
-  } else {
-    speakWith(myGen, voice, text, lang, onStart, onEnd, onDone);
-  }
+  queue.push({ text, lang, gen: ++gen, onStart, onEnd, onDone });
+  drainQueue();
   return true;
 }
 
-function speakWith(
-  myGen: number,
-  voice: SpeechSynthesisVoice | null,
-  text: string,
-  lang: Lang,
-  onStart?: () => void,
-  onEnd?: () => void,
-  onDone?: () => void,
-): boolean {
-  try {
-    const synth = window.speechSynthesis;
-    const makeUtt = () => {
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.lang = langOf(voice, text, lang);
-      u.rate = getSpeechRate();
-      u.pitch = 1.08;
-      u.volume = 1;
-      return u;
-    };
-    let done = false;
-    let started = false;
-    let retried = false;
-    let pollId = 0;
-    const finish = () => {
-      if (done || myGen !== gen) return;
-      done = true;
-      window.clearInterval(pollId);
-      emitActivity(false);
-      onEnd?.();
-      onDone?.();
-    };
-    const attach = (u: SpeechSynthesisUtterance) => {
-      u.onstart = () => {
-        if (done || myGen !== gen) return;
-        started = true;
-        emitActivity(true);
-        if (onStart) onStart();
-      };
-      u.onend = finish;
-      u.onerror = finish;
-      return u;
-    };
-    const utt = attach(makeUtt());
-    synth.speak(utt);
-
-    // Fallback poll for engines that fire onend but not onstart.
-    pollId = window.setInterval(() => {
-      if (done || myGen !== gen) { window.clearInterval(pollId); return; }
-      if (!started && (synth.speaking || synth.pending)) {
-        started = true;
-        emitActivity(true);
-        if (onStart) onStart();
-      }
-    }, 120);
-
-    // At most ONE recovery, and only if the engine is truly idle after 300ms
-    // (no queued utterance that could later start mid-sentence).
-    window.setTimeout(() => {
-      if (done || myGen !== gen || started || retried) return;
-      if (!synth.speaking && !synth.pending) {
-        retried = true;
-        try { synth.speak(attach(makeUtt())); } catch { /* ignore */ }
-      }
-    }, 300);
-
-    // Safety net: only finish when no audio is playing/pending, after generous
-    // time for the configured rate. Never cut off a still-speaking utterance.
-    const estimatedMs = Math.max(6000, (text.length / (9 * getSpeechRate())) * 1000 + 6000);
-    window.setTimeout(() => {
-      if (!done && myGen === gen && !synth.speaking && !synth.pending) finish();
-    }, estimatedMs);
-    return true;
-  } catch {
-    if (myGen === gen) { emitActivity(false); onEnd?.(); onDone?.(); }
-    return false;
+function drainQueue(): void {
+  if (draining) return;
+  const synth = window.speechSynthesis;
+  // Wait for any utterance that was already started outside our queue.
+  if (synth.speaking || synth.pending || speakingNow) {
+    window.setTimeout(drainQueue, 100);
+    return;
   }
+  const item = queue.shift();
+  if (!item) return;
+  if (item.gen !== gen) { drainQueue(); return; }
+
+  draining = true;
+  // Tiny quiet beat lets the audio sink settle between consecutive sentences.
+  window.setTimeout(() => {
+    draining = false;
+    if (item.gen !== gen) { drainQueue(); return; }
+    speakNow(item);
+  }, 100);
+}
+
+function speakNow(item: QueueItem): void {
+  const { text, lang, onStart, onEnd, onDone } = item;
+  const synth = window.speechSynthesis;
+  const voice = pickVoice(lang, text);
+  // A non-breaking space lead-in gives mobile TTS engines a moment to open the
+  // audio stream before synthesizing the first syllable (prevents clipped starts).
+  const utt = new SpeechSynthesisUtterance("\u00A0" + text);
+  if (voice) utt.voice = voice;
+  utt.lang = langOf(voice, text, lang);
+  utt.rate = getSpeechRate();
+  utt.pitch = 1.08;
+  utt.volume = 1;
+
+  let done = false;
+  let started = false;
+  let pollId = 0;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    window.clearInterval(pollId);
+    if (currentUtt === utt) currentUtt = null;
+    emitActivity(false);
+    onEnd?.();
+    onDone?.();
+    window.setTimeout(drainQueue, 120);
+  };
+  utt.onstart = () => {
+    if (done) return;
+    started = true;
+    emitActivity(true);
+    onStart?.();
+  };
+  utt.onend = finish;
+  utt.onerror = finish;
+
+  currentUtt = utt;
+  try {
+    synth.speak(utt);
+  } catch {
+    finish();
+    return;
+  }
+  // Some Android/WebKit engines omit onstart; detect real activity instead.
+  pollId = window.setInterval(() => {
+    if (done) { window.clearInterval(pollId); return; }
+    if (!started && (synth.speaking || synth.pending)) {
+      started = true;
+      emitActivity(true);
+      onStart?.();
+    }
+  }, 100);
 }
 
 function langOf(voice: SpeechSynthesisVoice | null, text: string, lang: Lang): string {

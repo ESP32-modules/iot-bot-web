@@ -7,6 +7,7 @@ import { useAppSettings } from "./hooks/useAppSettings";
 import { useStableViewport } from "./hooks/useStableViewport";
 import { useBotDevice } from "./hooks/useBotDevice";
 import { usePetConversation } from "./hooks/usePetConversation";
+import { ensureVoices, warmupSpeech } from "./lib/speech";
 import type { TabId } from "./lib/types";
 
 const TAB_KEY = "iotBotActiveTab";
@@ -41,6 +42,18 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [activateTab]);
+
+  useEffect(() => {
+    ensureVoices();
+    // Unlock the mobile audio output on the very first user touch/click.
+    const unlock = () => { ensureVoices(); warmupSpeech(); };
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("touchstart", unlock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchstart", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     const onPrompt = (event: Event) => {

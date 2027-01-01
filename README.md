@@ -1,56 +1,68 @@
-# plugin-bot
+# Bé cưng — Ứng dụng bạn đồng hành
 
-Companion PWA for the ESP32 voice-controlled robot. This app is for **reviewing and managing** your single bot — status, battery, firmware updates, Wi-Fi connection, and skills. Everything else is done by talking to the bot itself.
+Ứng dụng này là **giao diện của riêng bé bạn**. Ở đây bạn xem bé, nói chuyện với bé, nghe bé hát và xem bé lớn lên qua từng phiên bản. Mọi việc điều khiển đều làm bằng **giọng nói trực tiếp với bé**, không cần cấu hình trên điện thoại.
 
-Live app: https://esp32-modules.github.io/plugin-bot/
+Mở app online: <https://esp32-modules.github.io/plugin-bot/>
 
-## Features
+---
 
-- **Bé cưng (Pet)** — interactive Three.js 3D bot with mood expressions, autonomous game-like locomotion (walks left/right, stands up / sits down, animated feet), free X/Y orbit drag with locked angle, tap-to-talk with randomized lines, conversation hints (including **play a song** from the bot's music library), voice picker, speaking-speed control, and microphone toggle for direct voice chat.
-- **Sức khỏe (Health)** — battery level, microSD storage, one-tap firmware update status, "Find & connect" discovery, and Add to Home Screen shortcut.
-- **Kỹ năng (Skills)** — skills overview and read-only review of bot-created schedules/devices, plus a music player listing tracks from the robot's `/sdcard/music` (with 3 built-in demo tracks from the Hub when offline).
-- Four iOS 26 liquid-glass themes: `light` (soft blue), `dark`, `blum` (pink), `midnight` — shared with [documents](https://esp32-modules.github.io/documents/) via `localStorage['bot-theme']`.
-- Vietnamese / English UI with language-matched TTS voices, bubble kept open until speech actually finishes, and speech replay when returning to the Pet tab.
-- Offline app shell via service worker (cache version bumped on every deploy).
+## 1. Gặp bé lần đầu
 
-## First-time setup
+1. Giữ nút trên bé khoảng **5 giây** để bé phát sóng.
+2. Mở ứng dụng trên điện thoại, bấm **Tìm** để chọn bé và nối vào Wi-Fi nhà.
+3. Bấm **Thêm shortcut ra màn hình** để lần sau chỉ chạm một cái là mở ngay bé, toàn màn hình như một app.
 
-1. Hold the button on the robot for 5 seconds to enter AP / broadcast mode.
-2. Open this web app on the phone, tap **Find** (`Tìm`) to discover the bot on your home Wi-Fi and connect it.
-3. Add a shortcut to your Home Screen for one-tap access later.
+Sau khi nối Wi-Fi, trên thanh trên cùng chỉ có 3 mục:
 
-Firmware, Cloud Hub, and AI live in their own repositories; this repo is only the web companion:
-- [`esp32-firmware`](https://github.com/ESP32-modules/esp32-firmware)
-- [`cloud-hub`](https://github.com/ESP32-modules/cloud-hub)
-- [`project-plan`](https://github.com/ESP32-modules/project-plan) — architecture, protocol, and OTA specification
+| Mục | Để làm gì |
+| --- | --- |
+| **Bé cưng** | Nhìn bé, chạm vào bé, bấm micro để nói chuyện, nghe bé hát |
+| **Sức khỏe** | Xem pin, dung lượng thẻ nhớ, và cập nhật phiên bản cho bé |
+| **Kỹ năng** | Xem lại những gì bé đã học, lịch đã đặt, thiết bị trong nhà và nhạc của bé |
 
-## Firmware updates (1.0.0 → 1.0.1)
+Nếu chưa nối Wi-Fi, app hiện **Offline** — bé vẫn ở đây, vẫn chạm được và vẫn nói chuyện được, chỉ là chưa nhận lệnh qua nhà thôi.
 
-A git tag on **this web repo does not update the ESP32**. The Hub decides which robot gets which firmware, by device UUID. The full specification lives in:
-- `project-plan/architectures/10-versioning-ota-uuid.md` (flow, security, per-UUID rollout)
-- `project-plan/docs/14-local-storage-64gb.md` §9 (GitHub Release `version.json` manifest + SHA256)
-- `project-plan/architectures/04-cloud-hub-protocol.md` (heartbeat / command protocol)
+---
 
-In short, to release firmware `1.0.1`:
+## 2. Nói chuyện với bé
 
-1. Build `bot-v1.0.1.bin` (≤ 6 MiB) from `esp32-firmware`, compute SHA256, publish a GitHub Release `v1.0.1` with the `.bin` and `version.json` (`version`, `protocol_min`, `protocol_max`, `url`, `sha256`, `size_bytes`, `min_battery_percent`, `channel`).
-2. Register release `1.0.1` (url + sha256) on the Hub and set `LATEST_FW_VERSION=1.0.1` — registering alone does **not** flash anything.
-3. In this web app, the Health tab calls `GET /api/v1/devices/{uuid}/update-info?current_version=1.0.0`; the Hub compares versions and shows **Update now**.
-4. Tapping update calls `POST /api/v1/devices/{uuid}/update` to assign `1.0.1` to **that one UUID only**; the bot receives the authenticated OTA command over the Hub channel, checks battery/size/SHA256, writes the inactive OTA slot, reboots, and marks the image valid after a ≤ 60 s health check (otherwise rolls back).
+**Bấm biểu tượng micro** rồi nói tự nhiên như với một người bạn. Bé lắng nghe, hiểu và trả lời bằng giọng nói; mặt, mắt và miệng bé sẽ đổi theo tâm trạng (nghe, nghĩ, vui, dỗi, nũng nịu, ngủ, sạc…). Nhấn micro lần nữa để tắt.
 
-Current status: the web UI and Hub OTA endpoints are wired; `bot_ota` in `esp32-firmware` is still a stub, so end-to-end OTA flashing lands with the first real signed `.bin` release.
+Chạm nhẹ vào bé để bé giật mình và nói một câu ngẫu nhiên, hoặc kéo bé xoay 360° để ngắm mọi phía. Bé cũng tự đi lại, đứng lên ngồi xuống như một trợ lý nhỏ trong game.
 
-## Development
+Chạm các gợi ý bên dưới bé nếu chưa muốn nói:
 
-```bash
-npm install
-npm run dev      # local dev server
-npm run build    # tsc --noEmit && vite build
-npm run preview  # serve dist/
-```
+- *Kể cho t nghe hôm nay m ntn*
+- *Hát 1 bài cho t nghe* — bé mở nhạc thật, không đọc lời bài hát
+- *Kể 1 chuyện cười đi*
+- *Bé tên gì nhỉ?*
+- *Đặt báo thức sáng mai nhé*
 
-Deployed to GitHub Pages from `main`. Version tags follow semver (`v1.0.0`).
+Bạn có thể chọn **giọng nói** và chỉnh **tốc độ đọc** trong menu cài đặt trên cùng, và đổi giữa 4 giao diện: **Light** (xanh dương nhạt), **Dark**, **Blum** (hồng), **Midnight**. Giao diện và ngôn ngữ (Tiếng Việt / English) được nhớ lại mỗi lần mở.
 
-## Version
+---
 
-`1.0.0` — expressive 3D bot with autonomous locomotion, mood-aware speech/bubble, song playback, four themes, and mobile-responsive liquid-glass UI.
+## 3. Thư viện của bé — bé tự học thế nào
+
+Bé **không cần dạy bằng form**. Cứ trò chuyện tự nhiên, bé tự ghi nhớ và lưu vào bộ nhớ của mình:
+
+- **Tên và sở thích**: bạn nói *"Tên mình là An, thích trà đào"* → bé nhớ để lần sau gọi tên và nhắc chuyện bạn thích.
+- **Thói quen & lịch**: bạn bảo *"Đặt báo thức sáng mai 7 giờ"* → bé tạo lịch và tự reo đúng giờ, **kể cả khi mất Wi-Fi**.
+- **Thiết bị trong nhà**: bạn bảo bật TV, đèn, điều hoà… → bé ghi nhận và điều khiển giúp bạn.
+- **Nhạc & chuyện kể**: nhạc được lưu trên thẻ SD của bé. Bạn bảo *"hát 1 bài"* là bé mở nhạc bằng loa của mình; trong tab **Kỹ năng** bạn nghe lại danh sách bài trên điện thoại.
+
+Trong tab **Kỹ năng**, bạn chỉ **xem lại** những bé đã nhớ, lịch đã đặt, thiết bị đã biết và bài hát có trên bé — mọi thứ được tạo ra bằng lời nói của bạn.
+
+---
+
+## 4. Lên phiên bản cho bé
+
+Mỗi bé có một **mã riêng (UUID)**, nên bản cập nhật được gửi đúng cho bé của bạn, không ảnh hưởng bé khác.
+
+1. Khi có bản mới, tab **Sức khỏe** hiện *"Có bản mới {version}! Bé đang dùng bản {current}"*.
+2. Bấm **Cập nhật ngay** → bé nhận lệnh, tự tải bản mới, tự khởi động lại và tự kiểm tra. Nếu bản mới có lỗi, bé **tự quay lại bản cũ** — bạn không bị mất bé.
+3. Trong lúc nâng cấp, bé sẽ nói *"Bé đang được nâng cấp phiên bản mới… đợi tí là bé lại xinh hơn, thông minh hơn nè~"*. Xong xuôi, tab Sức khỏe hiện *"Bé đang dùng bản mới nhất"*.
+
+Lưu ý nếu pin bé yếu: hãy sạc trước khi cập nhật để bé không ngắt giữa chừng.
+
+**Phiên bản hiện tại: 1.0.0** — bé biết đi lại, bộc lộ cảm xúc, hát nhạc, tự học từ hội thoại và có 4 giao diện theo phong cách iOS 26.

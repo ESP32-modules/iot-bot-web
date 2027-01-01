@@ -1,6 +1,6 @@
 // App-shell cache only. Never cache Hub API or private data.
 // Vite emits hashed assets; this worker keeps the shell usable offline.
-const CACHE_VERSION = "iot-bot-web-react-v44";
+const CACHE_VERSION = "iot-bot-web-react-v46";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
