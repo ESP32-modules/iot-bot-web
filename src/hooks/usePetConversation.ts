@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chatWithRobot } from "../lib/hub-api";
 import type { Lang } from "../lib/types";
-import { MOOD_LABELS, MOOD_LABELS_EN } from "../lib/i18n";
+import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
 
 export function usePetConversation(device: BotDevice | null, demo: boolean, online: boolean, lang: Lang = "vi") {
-  const labels = lang === "en" ? MOOD_LABELS_EN : MOOD_LABELS;
+  const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
   const [mood, setMood] = useState<Mood>(online ? "happy" : "offline");
-  const [moodLabel, setMoodLabel] = useState<string>(labels[online ? "happy" : "offline"]);
+  const [moodLabel, setMoodLabel] = useState<string>(moodCopy(lang, online ? "happy" : "offline"));
   const [reacting, setReacting] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [reply, setReply] = useState("");
@@ -20,7 +20,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   const setStageMood = useCallback((next: Mood, label?: string) => {
     lockUntil.current = Date.now() + 15000;
     setMood(next);
-    setMoodLabel(label ?? labels[next]);
+    setMoodLabel(label ?? moodCopy(lang, next));
     document.body.dataset.botMood = next;
   }, []);
 
@@ -28,7 +28,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     setReacting(false);
     window.requestAnimationFrame(() => setReacting(true));
     window.setTimeout(() => setReacting(false), 500);
-  }, []);
+  }, [lang, setStageMood]);
 
   // Idle mood derived from real device state, never overriding active conversation.
   useEffect(() => {
@@ -42,8 +42,8 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     else if ((device?.battery_pct ?? 100) >= 95) next = "full";
     setMood(next);
     setMoodLabel(next === "update"
-      ? `${lang === "en" ? "Waiting for update" : "Chờ cập nhật"} ${device?.target_version}`
-      : labels[next]);
+      ? tr("pet.wait.update", { version: device?.target_version || "" })
+      : moodCopy(lang, next));
     document.body.dataset.botMood = next;
   }, [device, demo, online, lang]);
 
@@ -54,36 +54,37 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "vi-VN";
       utter.rate = 1.02;
-      utter.onstart = () => setStageMood("speak", "Đang nói…");
-      utter.onend = () => setStageMood("happy", "Đang chờ lệnh");
+      utter.onstart = () => setStageMood("speak", tr("mood.speak"));
+      utter.onend = () => setStageMood("happy", tr("mood.happy"));
       window.speechSynthesis.speak(utter);
     } catch { /* decoration on web */ }
-  }, [setStageMood]);
+  }, [setStageMood, tr]);
 
   const askAI = useCallback(async (heard: string) => {
     if (!device?.uuid || demo) {
-      setStageMood("sleep", "Bé chưa sẵn sàng — chờ bé lên Wi-Fi đã nhé.");
-      setReply("Bé chưa sẵn sàng — chờ bé lên Wi-Fi đã nhé.");
-      speak("Bé chưa sẵn sàng, chờ bé lên Wi-Fi đã nhé.");
+      const text = tr("pet.not.ready");
+      setStageMood("sleep", text);
+      setReply(text);
+      speak(text);
       return;
     }
-    setStageMood("think", "Em đang nghĩ…");
+    setStageMood("think", tr("mood.think"));
     try {
       const res = await chatWithRobot(device.uuid, heard, sessionId.current);
       sessionId.current = res.session_id || sessionId.current;
       const text = String(res.reply || "").trim();
       if (!text) throw new Error("empty reply");
       react();
-      setStageMood("speak", "Đang nói…");
+      setStageMood("speak", tr("mood.speak"));
       setReply(text);
       speak(text);
     } catch {
-      const text = "Chưa nối được Hub/AI — kiểm tra kết nối rồi thử lại nhé.";
+      const text = tr("pet.hub.fail");
       setStageMood("sleep", text);
       setReply(text);
-      speak("Em chưa nối được Hub, anh chị kiểm tra lại kết nối nhé.");
+      speak(text);
     }
-  }, [device, demo, react, setStageMood, speak]);
+  }, [device, demo, react, setStageMood, speak, tr]);
 
   const handleSpoken = useCallback((text: string) => {
     const heard = text.trim();
@@ -95,7 +96,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
   useEffect(() => {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
-      setMicError("Trình duyệt này chưa hỗ trợ micro giọng nói — thử Chrome/Safari mới nhất nhé.");
+      setMicError(tr("pet.mic.unsupported"));
       return;
     }
     const recognition = new Recognition();
@@ -108,7 +109,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     recognition.onstart = () => {
       setListening(true);
       setMicError("");
-      setStageMood("listen", "Em đang lắng nghe…");
+      setStageMood("listen", tr("mood.listen"));
     };
     recognition.onresult = (event: SpeechRecognitionEventLike) => {
       let interim = "";
@@ -125,10 +126,10 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         wantListening = false;
-        setMicError("Chưa cấp quyền micro — cho phép truy cập micro rồi bấm lại nhé.");
-        setStageMood("sleep", "Chưa được mở micro…");
+        setMicError(tr("pet.mic.denied"));
+        setStageMood("sleep", tr("pet.mic.off"));
       } else if (event.error !== "aborted" && event.error !== "no-speech") {
-        setMicError("Micro đang bận — đợi chút rồi bấm lại nhé.");
+        setMicError(tr("pet.mic.busy"));
       }
     };
     recognition.onend = () => {
@@ -137,14 +138,14 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
         try { recognition.start(); return; } catch { /* fall through */ }
       }
       wantListening = false;
-      setStageMood("happy", "Đang chờ lệnh");
+      setStageMood("happy", tr("mood.happy"));
     };
     const toggle = () => {
       wantListening = !wantListening;
       if (wantListening) {
         try { recognition.start(); } catch {
           wantListening = false;
-          setMicError("Micro đang bận — đợi chút rồi bấm lại nhé.");
+          setMicError(tr("pet.mic.busy"));
         }
       } else {
         try { recognition.stop(); } catch { /* already stopped */ }
@@ -155,7 +156,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
       window.removeEventListener("iotBotToggleMic", toggle);
       try { recognition.stop(); } catch { /* ignore */ }
     };
-  }, [handleSpoken, setStageMood]);
+  }, [handleSpoken, setStageMood, tr]);
 
   return { mood, moodLabel, reacting, transcript, reply, listening, micError,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };

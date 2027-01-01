@@ -3,7 +3,13 @@ import type { Lang, Theme, TabId, Mood } from "./types";
 export const DICT: Record<Lang, Record<string, string>> = {
   vi: {
     "tab.be": "Bé cưng", "tab.health": "Sức khỏe", "tab.skills": "Kỹ năng",
-    "pet.idle": "Đang chờ lệnh",
+    "pet.idle": "Đang chờ lệnh", "pet.wait.update": "Chờ cập nhật {version}",
+    "pet.not.ready": "Bé chưa sẵn sàng — chờ bé lên Wi-Fi đã nhé.",
+    "pet.hub.fail": "Chưa nối được Hub/AI — kiểm tra kết nối rồi thử lại nhé.",
+    "pet.mic.unsupported": "Trình duyệt này chưa hỗ trợ micro giọng nói — thử Chrome/Safari mới nhất nhé.",
+    "pet.mic.denied": "Chưa cấp quyền micro — cho phép truy cập micro rồi bấm lại nhé.",
+    "pet.mic.busy": "Micro đang bận — đợi chút rồi bấm lại nhé.",
+    "pet.mic.off": "Chưa được mở micro…",
     "back": "Kỹ năng",
     "battery": "Pin", "storage": "Thẻ nhớ (microSD)",
     "update": "Cập nhật bé cưng", "update.checking": "Đang kiểm tra bản mới…",
@@ -27,6 +33,12 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "skill.memory": "Ghi nhớ & tự học từ hội thoại",
     "skill.memory.sub": "Bé nhớ tên, sở thích và thói quen của bạn",
     "skill.memory.body": "Bé tự học từ những gì bạn nói hằng ngày và lưu trong bộ nhớ của mình. Không cần dạy bằng form — cứ trò chuyện tự nhiên, bé sẽ nhớ dần.",
+    "mood.idle": "Đang chờ lệnh", "mood.happy": "Đang chờ lệnh",
+    "mood.full": "Đầy năng lượng", "mood.low": "Pin yếu", "mood.empty": "Hết pin",
+    "mood.charging": "Đang sạc", "mood.think": "Em đang nghĩ…",
+    "mood.listen": "Em đang lắng nghe…", "mood.speak": "Đang nói…",
+    "mood.schedule": "Đã đặt lịch", "mood.update": "Đang cập nhật",
+    "mood.sleep": "Đang ngủ", "mood.offline": "Đang chờ nối Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Đã kết nối Wi-Fi",
     "wifi.connect": "Kết nối Wi-Fi",
     "conn.wifi": "Đã kết nối Wi-Fi", "conn.offline": "Kết nối Wi-Fi",
@@ -54,7 +66,13 @@ export const DICT: Record<Lang, Record<string, string>> = {
   },
   en: {
     "tab.be": "Pet", "tab.health": "Health", "tab.skills": "Skills",
-    "pet.idle": "Standing by",
+    "pet.idle": "Standing by", "pet.wait.update": "Waiting for update {version}",
+    "pet.not.ready": "Your bot isn't ready yet — wait until it joins Wi-Fi.",
+    "pet.hub.fail": "Couldn't reach the Hub/AI — check the connection and try again.",
+    "pet.mic.unsupported": "Voice input isn't supported in this browser — try the latest Chrome or Safari.",
+    "pet.mic.denied": "Microphone access denied — allow it and tap again.",
+    "pet.mic.busy": "Microphone is busy — wait a moment and tap again.",
+    "pet.mic.off": "Microphone is off…",
     "back": "Skills",
     "battery": "Battery", "storage": "microSD storage",
     "update": "Update firmware", "update.checking": "Checking for updates…",
@@ -78,6 +96,12 @@ export const DICT: Record<Lang, Record<string, string>> = {
     "skill.memory": "Remember & learn from conversation",
     "skill.memory.sub": "Remembers your name, tastes and habits",
     "skill.memory.body": "Your bot learns from everyday conversations and keeps what it learns in its own memory. No forms to fill in — just talk naturally.",
+    "mood.idle": "Standing by", "mood.happy": "Standing by",
+    "mood.full": "Full of energy", "mood.low": "Low battery", "mood.empty": "Battery empty",
+    "mood.charging": "Charging", "mood.think": "Thinking…",
+    "mood.listen": "Listening…", "mood.speak": "Speaking…",
+    "mood.schedule": "Scheduled", "mood.update": "Updating",
+    "mood.sleep": "Sleeping", "mood.offline": "Waiting for Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Wi-Fi connected",
     "wifi.connect": "Connect Wi-Fi",
     "conn.wifi": "Wi-Fi connected", "conn.offline": "Connect Wi-Fi",
@@ -105,21 +129,9 @@ export const DICT: Record<Lang, Record<string, string>> = {
   },
 };
 
-export const MOOD_LABELS: Record<Mood, string> = {
-  idle: "Đang chờ lệnh", happy: "Đang chờ lệnh", full: "Đầy năng lượng",
-  low: "Pin yếu", empty: "Hết pin", charging: "Đang sạc",
-  think: "Em đang nghĩ…", listen: "Em đang lắng nghe…", speak: "Đang nói…",
-  schedule: "Đã đặt lịch", update: "Đang cập nhật",
-  sleep: "Đang ngủ", offline: "Đang chờ nối Wi-Fi",
-};
-
-export const MOOD_LABELS_EN: Record<Mood, string> = {
-  idle: "Standing by", happy: "Standing by", full: "Full of energy",
-  low: "Low battery", empty: "Battery empty", charging: "Charging",
-  think: "Thinking…", listen: "Listening…", speak: "Speaking…",
-  schedule: "Scheduled", update: "Updating",
-  sleep: "Sleeping", offline: "Waiting for Wi-Fi",
-};
+export function moodCopy(lang: Lang, mood: Mood): string {
+  return translate(lang, `mood.${mood}`);
+}
 
 export const THEMES: Theme[] = ["ios26", "dark", "light", "midnight"];
 export const THEME_SWATCH: Record<Theme, string> = {
