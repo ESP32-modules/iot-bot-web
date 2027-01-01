@@ -423,28 +423,6 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       if (c instanceof THREE.Mesh && c.geometry instanceof THREE.ConeGeometry) ears.push(c);
     });
 
-    // Ground shadow — soft radial blob right under the tracks (no visible plane edge)
-    const shCanvas = document.createElement("canvas");
-    shCanvas.width = shCanvas.height = 128;
-    const ctx = shCanvas.getContext("2d")!;
-    const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 60);
-    grad.addColorStop(0, "rgba(0,0,0,0.34)");
-    grad.addColorStop(0.65, "rgba(0,0,0,0.12)");
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 128, 128);
-    const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.8, 0.75),
-      new THREE.MeshBasicMaterial({
-        map: new THREE.CanvasTexture(shCanvas), transparent: true,
-        depthWrite: false, depthTest: false, opacity: 0.9,
-      }),
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(0, -1.90, 0.28);
-    shadow.renderOrder = -1;
-    root.add(shadow);
-
     const state = {
       mood: "offline" as Mood,
       gazeX: 0, gazeY: 0,
