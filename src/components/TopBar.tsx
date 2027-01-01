@@ -91,7 +91,7 @@ export function TopBar({
             onClick={() => { onPickTheme(preset); setMenuOpen(false); }}
           >
             <span className="swatch" style={{ background: THEME_SWATCH[preset] }} />
-            {preset === "ios26" ? "iOS 26" : preset.charAt(0).toUpperCase() + preset.slice(1)}
+            {preset.charAt(0).toUpperCase() + preset.slice(1)}
           </button>
         ))}
       </div>

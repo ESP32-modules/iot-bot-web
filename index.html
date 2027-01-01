@@ -10,12 +10,12 @@
     <script>
       (() => {
         try {
-          const saved = localStorage.getItem("iotBotTheme");
-          const valid = ["ios26", "dark", "light", "midnight"];
-          const theme = valid.includes(saved) ? saved : "ios26";
+          const saved = localStorage.getItem("bot-theme");
+          const valid = ["light", "dark", "blue", "midnight"];
+          const theme = valid.includes(saved) ? saved : "midnight";
           document.documentElement.dataset.theme = theme;
           document.querySelector('meta[name="theme-color"]').content =
-            theme === "light" ? "#dcebff" : "#080b16";
+            theme === "light" ? "#ffffff" : theme === "blue" ? "#eaf1fe" : theme === "dark" ? "#101010" : "#070b16";
         } catch {}
       })();
     </script>

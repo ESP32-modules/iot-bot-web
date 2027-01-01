@@ -1,5 +1,5 @@
 export type Lang = "vi" | "en";
-export type Theme = "ios26" | "dark" | "light" | "midnight";
+export type Theme = "light" | "dark" | "blue" | "midnight";
 export type TabId = "be-cung" | "suc-khoe" | "ky-nang";
 export type Mood =
   | "idle" | "happy" | "full" | "low" | "empty" | "charging"

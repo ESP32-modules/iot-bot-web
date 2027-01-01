@@ -139,9 +139,9 @@ export function moodCopy(lang: Lang, mood: Mood): string {
   return translate(lang, `mood.${mood}`);
 }
 
-export const THEMES: Theme[] = ["ios26", "dark", "light", "midnight"];
+export const THEMES: Theme[] = ["light", "dark", "blue", "midnight"];
 export const THEME_SWATCH: Record<Theme, string> = {
-  ios26: "#0a84ff", dark: "#4c8dff", light: "#6cb4ff", midnight: "#05070f",
+  light: "#ffffff", dark: "#101010", blue: "#eaf1fe", midnight: "#070b16",
 };
 export const TAB_ORDER: TabId[] = ["be-cung", "suc-khoe", "ky-nang"];
 
@@ -155,10 +155,10 @@ export function readLang(): Lang {
 
 export function readTheme(): Theme {
   try {
-    const saved = localStorage.getItem("iotBotTheme") as Theme | null;
+    const saved = localStorage.getItem("bot-theme") as Theme | null;
     if (saved && THEMES.includes(saved)) return saved;
   } catch { /* ignore */ }
-  return "ios26";
+  return "midnight";
 }
 
 export function translate(lang: Lang, key: string, vars?: Record<string, string>): string {

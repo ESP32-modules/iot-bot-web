@@ -15,7 +15,7 @@ export function useAppSettings() {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
     if (meta) meta.content = theme === "light" ? "#dcebff" : "#080b16";
-    try { localStorage.setItem("iotBotTheme", theme); } catch { /* ignore */ }
+    try { localStorage.setItem("bot-theme", theme); } catch { /* ignore */ }
   }, [theme]);
 
   const toggleLang = useCallback(() => setLang((prev) => (prev === "vi" ? "en" : "vi")), []);
