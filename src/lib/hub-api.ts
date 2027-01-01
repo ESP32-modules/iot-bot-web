@@ -66,3 +66,14 @@ export const createSchedule = (uuid: string, payload: Record<string, unknown>) =
   request<unknown>(`/api/v1/devices/${encodeURIComponent(uuid)}/schedules`, jsonPost(payload));
 export const deleteSchedule = (uuid: string, id: string) =>
   request<unknown>(`/api/v1/devices/${encodeURIComponent(uuid)}/schedules/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+export interface MusicTrack {
+  name: string;
+  title: string;
+  size_bytes?: number;
+  url: string;
+}
+export const fetchMusic = (uuid: string) =>
+  request<{ tracks: MusicTrack[] }>(`/api/v1/devices/${encodeURIComponent(uuid)}/music`);
+export const musicTrackUrl = (uuid: string, name: string) =>
+  `${getHubBase()}/api/v1/devices/${encodeURIComponent(uuid)}/music/${encodeURIComponent(name)}`;

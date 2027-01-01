@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { deleteLanDevice, deleteSchedule, fetchLanDevices, listSchedules } from "../lib/hub-api";
+import { useEffect, useRef, useState } from "react";
+import { deleteLanDevice, deleteSchedule, fetchLanDevices, fetchMusic, listSchedules, musicTrackUrl, type MusicTrack } from "../lib/hub-api";
 import { DEMO_LAN_DEVICES, loadDemoLanDevices, loadDemoSchedules, saveDemoLanDevices, saveDemoSchedules } from "../lib/demo";
 import { translate } from "../lib/i18n";
 import type { LanDevice, Schedule } from "../lib/types";
@@ -16,11 +16,11 @@ const SKILLS = [
   { key: "skill.devices", icon: HomeIcon, detail: "devices" },
   { key: "skill.schedules", icon: ClockIcon, detail: "schedules" },
   { key: "skill.emotions", icon: SmileIcon, detail: "info" },
-  { key: "skill.music", icon: MusicIcon, detail: "info" },
+  { key: "skill.music", icon: MusicIcon, detail: "music" },
   { key: "skill.memory", icon: BrainIcon, detail: "info" },
 ] as const;
 
-type Detail = "info" | "devices" | "schedules";
+type Detail = "info" | "devices" | "schedules" | "music";
 
 interface Props {
   uuid: string;
@@ -40,6 +40,9 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [demoSched, setDemoSched] = useState(demo);
   const [scheduleResult, setScheduleResult] = useState("");
+  const [tracks, setTracks] = useState<MusicTrack[]>([]);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const loadLan = async () => {
     try {
@@ -74,17 +77,44 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
   useEffect(() => { loadLan(); }, []);
   useEffect(() => { loadSchedules(); }, [uuid, demo]);
 
+  const loadMusic = async () => {
+    if (!uuid) { setTracks([]); return; }
+    try {
+      const data = await fetchMusic(uuid);
+      setTracks(data.tracks || []);
+    } catch {
+      setTracks([]);
+    }
+  };
+
+  const toggleTrack = (track: MusicTrack) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing === track.name) {
+      audio.pause();
+      setPlaying(null);
+      return;
+    }
+    audio.src = musicTrackUrl(uuid, track.name);
+    audio.play().then(() => setPlaying(track.name)).catch(() => setPlaying(null));
+  };
+
   const openDetail = (target: Detail, key = "") => {
+    audioRef.current?.pause();
+    setPlaying(null);
     setDetail(target);
     setInfoKey(key);
     setLanResult("");
     setScheduleResult("");
     if (target === "devices") loadLan();
     if (target === "schedules") loadSchedules();
+    if (target === "music") loadMusic();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const goHome = () => {
+    audioRef.current?.pause();
+    setPlaying(null);
     setDetail(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -143,6 +173,39 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
           <button type="button" className="detail-back" id="skill-back" onClick={goHome} aria-label={t("back")}>
             <ChevronLeftIcon size={18} /><span>{t("back")}</span>
           </button>
+
+          <audio ref={audioRef} onEnded={() => setPlaying(null)} onPause={() => setPlaying(null)} />
+
+          {detail === "music" && (
+            <section className="card" id="music">
+              <div className="card-head">
+                <div className="card-head-text">
+                  <h2><MusicIcon size={18} />{t("skill.music")}</h2>
+                  <p className="card-sub">{tr("music.sub")}</p>
+                </div>
+                <div className="card-actions">
+                  <ActionButton small icon={<RefreshIcon size={16} />} onClick={loadMusic}>{tr("music.reload")}</ActionButton>
+                </div>
+              </div>
+              <div className="settings-list">
+                {tracks.length === 0 ? (
+                  <div className="settings-row"><p className="card-sub">{tr("music.empty")}</p></div>
+                ) : tracks.map((track) => (
+                  <div key={track.name} className="settings-row">
+                    <div className="settings-row-text">
+                      <h3>{track.title}</h3>
+                      <p className="card-sub">{track.name}</p>
+                    </div>
+                    <div className="settings-row-actions">
+                      <ActionButton variant="primary" small onClick={() => toggleTrack(track)}>
+                        {playing === track.name ? tr("music.stop") : tr("music.play")}
+                      </ActionButton>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {detail === "info" && (
             <section className="card">
