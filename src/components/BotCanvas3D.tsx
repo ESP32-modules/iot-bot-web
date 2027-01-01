@@ -116,6 +116,84 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     screen.position.set(0, 0.42, 0.83);
     root.add(screen);
 
+    // ---- Back side: real depth, sculpted rear panel + hardware details ----
+    const backPlateMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffd0e2, roughness: 0.34, metalness: 0.04,
+      clearcoat: 0.7, clearcoatRoughness: 0.2,
+    });
+    // Slightly curved rear cover (sphere slice scaled to an oval dome)
+    const backDome = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+      backPlateMat,
+    );
+    backDome.scale.set(1.42, 1.05, 0.34);
+    backDome.rotation.x = Math.PI / 2;
+    backDome.position.set(0, 0.35, -0.68);
+    root.add(backDome);
+
+    // Recessed cream service panel on the back
+    const backPanelMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfff4f8, roughness: 0.42, metalness: 0.03, clearcoat: 0.4,
+    });
+    const backPanel = new THREE.Mesh(extruded(2.15, 1.52, 0.08, 0.3, 0.03), backPanelMat);
+    backPanel.position.set(0, 0.35, -1.0);
+    root.add(backPanel);
+
+    // Ventilation slots (6 dark angled grooves)
+    const ventMat = new THREE.MeshStandardMaterial({ color: 0x2a3346, roughness: 0.8, metalness: 0.2 });
+    for (let i = 0; i < 6; i += 1) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.065, 0.05), ventMat);
+      vent.position.set(0, 0.78 - i * 0.135, -1.06);
+      root.add(vent);
+    }
+
+    // Battery hatch with recessed seam + small screw caps
+    const hatch = new THREE.Mesh(
+      extruded(1.12, 0.42, 0.05, 0.12, 0.02),
+      new THREE.MeshPhysicalMaterial({ color: 0xffd9e8, roughness: 0.38, clearcoat: 0.5 }),
+    );
+    hatch.position.set(0, -0.12, -1.06);
+    root.add(hatch);
+    const screwMat = new THREE.MeshStandardMaterial({ color: 0x9aa8c0, metalness: 0.7, roughness: 0.35 });
+    for (const sx of [-1, 1]) {
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), screwMat);
+      screw.rotation.x = Math.PI / 2;
+      screw.position.set(sx * 0.78, -0.12, -1.07);
+      root.add(screw);
+    }
+
+    // USB-C charging port at lower back
+    const port = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.12, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0x151b2a, roughness: 0.6, metalness: 0.5 }),
+    );
+    port.position.set(0, -0.48, -1.06);
+    root.add(port);
+    const portInner = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.045, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0x6b7893, metalness: 0.6, roughness: 0.4 }),
+    );
+    portInner.position.set(0, -0.48, -1.09);
+    root.add(portInner);
+
+    // Soft LED status strip on the back, follows mood color
+    const backLedMat = new THREE.MeshStandardMaterial({
+      color: 0x6ea8ff, emissive: 0x6ea8ff, emissiveIntensity: 1.1, roughness: 0.25,
+    });
+    const backLed = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.055, 0.04), backLedMat);
+    backLed.position.set(0, 1.31, -0.92);
+    root.add(backLed);
+
+    // Two small rear bumpers/side rails for silhouette depth
+    for (const sx of [-1, 1]) {
+      const rail = new THREE.Mesh(
+        extruded(0.22, 1.15, 0.3, 0.1, 0.03),
+        new THREE.MeshPhysicalMaterial({ color: 0xfff0f6, roughness: 0.3, clearcoat: 0.6 }),
+      );
+      rail.position.set(sx * 1.62, 0.3, -0.62);
+      root.add(rail);
+    }
+
     // Cat ears on top
     const earMat = new THREE.MeshPhysicalMaterial({
       color: 0xffa6ca, roughness: 0.3, clearcoat: 0.8,
@@ -235,6 +313,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       orbitYaw: 0, orbitPitch: 0,
       yaw: 0, pitch: 0,
       theme: "midnight",
+      accentCurrent: 0x6ea8ff,
     };
 
     apiRef.current = {
@@ -249,6 +328,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
         earMat.color.setHex(c.warm);
         bezelMat.color.setHex(0xfff4f8);
         rim.color.setHex(c.accent);
+        state.accentCurrent = c.accent;
       },
     };
 
@@ -299,6 +379,13 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       mouth.scale.set(1, mouthOpen > 0 ? 1 + mouthOpen * 0.6 : 1, 1);
       mouthMat.emissiveIntensity = mouthOpen > 0 ? 0.9 : 0.45;
       for (const c of cheeks) c.visible = state.mood === "happy" || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
+      const ledHex = state.mood === "full" || state.mood === "charging" ? 0x5ee0a4
+        : state.mood === "low" || state.mood === "empty" ? 0xff9f43
+        : state.mood === "listen" || state.mood === "speak" ? 0xff8fbe
+        : state.accentCurrent;
+      backLedMat.color.setHex(ledHex);
+      backLedMat.emissive.setHex(ledHex);
+      backLedMat.emissiveIntensity = 0.8 + Math.sin(t * 2.4) * 0.25;
 
       renderer.render(scene, camera);
     };
