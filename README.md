@@ -1,68 +1,57 @@
-# Bé cưng — Ứng dụng bạn đồng hành
+# Bé cưng — Sổ tay của bạn
 
-Ứng dụng này là **giao diện của riêng bé bạn**. Ở đây bạn xem bé, nói chuyện với bé, nghe bé hát và xem bé lớn lên qua từng phiên bản. Mọi việc điều khiển đều làm bằng **giọng nói trực tiếp với bé**, không cần cấu hình trên điện thoại.
+Đây là cuốn sổ nhỏ để bạn sống cùng bé mỗi ngày: **nói chuyện với bé**, **xem bé nhớ được gì**, và **giữ bé luôn ở phiên bản mới nhất**.
 
-Mở app online: <https://esp32-modules.github.io/plugin-bot/>
+Mở bé trên điện thoại: <https://esp32-modules.github.io/plugin-bot/>
 
 ---
 
-## 1. Gặp bé lần đầu
+## 1. Nói chuyện với bé
 
-1. Giữ nút trên bé khoảng **5 giây** để bé phát sóng.
-2. Mở ứng dụng trên điện thoại, bấm **Tìm** để chọn bé và nối vào Wi-Fi nhà.
-3. Bấm **Thêm shortcut ra màn hình** để lần sau chỉ chạm một cái là mở ngay bé, toàn màn hình như một app.
+Bấm **micro** trên thanh trên cùng, rồi nói tự nhiên như với một người bạn. Bé lắng nghe, hiểu và trả lời bằng giọng nói. Nhấn micro lần nữa để bé thôi nghe.
 
-Sau khi nối Wi-Fi, trên thanh trên cùng chỉ có 3 mục:
+Bé không chỉ đứng im:
 
-| Mục | Để làm gì |
+- Mặt, mắt và miệng đổi theo tâm trạng — đang nghe, đang nghĩ, vui, dỗi, nũng nịu, ngủ, sạc, mệt…
+- Bé tự đi lại, đứng lên ngồi xuống như một trợ lý nhỏ trong game.
+- Chạm nhẹ vào bé để bé giật mình và nói một câu ngẫu nhiên; kéo bé để xoay ngắm mọi phía.
+
+Chưa muốn nói thì chạm một câu gợi ý bên dưới bé:
+
+- _Kể cho t nghe hôm nay m ntn_
+- _Hát 1 bài cho t nghe_ — bé mở nhạc thật bằng loa của mình, không đọc lời bài hát
+- _Kể 1 chuyện cười đi_
+- _Bé tên gì nhỉ?_
+- _Đặt báo thức sáng mai nhé_
+
+Bạn có thể chọn **giọng nói**, chỉnh **tốc độ đọc**, đổi ngôn ngữ (Tiếng Việt / English) và chọn 4 giao diện **Light**, **Dark**, **Blum**, **Midnight** trên thanh trên cùng. Mọi lựa chọn được nhớ lại mỗi lần mở.
+
+---
+
+## 2. Bé học từ hội thoại — thư viện của bé
+
+Bé **không cần được dạy bằng biểu mẫu**. Cứ nói chuyện tự nhiên, bé tự ghi nhớ vào bộ nhớ của riêng mình:
+
+| Bạn nói | Bé nhớ và làm |
 | --- | --- |
-| **Bé cưng** | Nhìn bé, chạm vào bé, bấm micro để nói chuyện, nghe bé hát |
-| **Sức khỏe** | Xem pin, dung lượng thẻ nhớ, và cập nhật phiên bản cho bé |
-| **Kỹ năng** | Xem lại những gì bé đã học, lịch đã đặt, thiết bị trong nhà và nhạc của bé |
+| _"Tên mình là An, thích trà đào"_ | Gọi tên bạn, nhắc sở thích ở những lần sau |
+| _"Đặt báo thức sáng mai 7 giờ"_ | Tạo lịch và tự reo đúng giờ, **kể cả khi mất Wi-Fi** |
+| _"Bật đèn phòng ngủ"_, _"Mở TV"_ | Ghi nhận thiết bị trong nhà và điều khiển giúp bạn |
+| _"Hát 1 bài"_ | Mở bài nhạc có trên thẻ nhớ của bé |
 
-Nếu chưa nối Wi-Fi, app hiện **Offline** — bé vẫn ở đây, vẫn chạm được và vẫn nói chuyện được, chỉ là chưa nhận lệnh qua nhà thôi.
-
----
-
-## 2. Nói chuyện với bé
-
-**Bấm biểu tượng micro** rồi nói tự nhiên như với một người bạn. Bé lắng nghe, hiểu và trả lời bằng giọng nói; mặt, mắt và miệng bé sẽ đổi theo tâm trạng (nghe, nghĩ, vui, dỗi, nũng nịu, ngủ, sạc…). Nhấn micro lần nữa để tắt.
-
-Chạm nhẹ vào bé để bé giật mình và nói một câu ngẫu nhiên, hoặc kéo bé xoay 360° để ngắm mọi phía. Bé cũng tự đi lại, đứng lên ngồi xuống như một trợ lý nhỏ trong game.
-
-Chạm các gợi ý bên dưới bé nếu chưa muốn nói:
-
-- *Kể cho t nghe hôm nay m ntn*
-- *Hát 1 bài cho t nghe* — bé mở nhạc thật, không đọc lời bài hát
-- *Kể 1 chuyện cười đi*
-- *Bé tên gì nhỉ?*
-- *Đặt báo thức sáng mai nhé*
-
-Bạn có thể chọn **giọng nói** và chỉnh **tốc độ đọc** trong menu cài đặt trên cùng, và đổi giữa 4 giao diện: **Light** (xanh dương nhạt), **Dark**, **Blum** (hồng), **Midnight**. Giao diện và ngôn ngữ (Tiếng Việt / English) được nhớ lại mỗi lần mở.
+Tab **Kỹ năng** là chỗ để bạn **xem lại** thư viện ấy: những gì bé đã nhớ về bạn, lịch đã đặt, thiết bị đã biết và danh sách bài hát. Mọi thứ trong đó đều được tạo ra bằng lời nói của bạn — bạn chỉ xem lại hoặc xóa, không cần điền form.
 
 ---
 
-## 3. Thư viện của bé — bé tự học thế nào
+## 3. Lên phiên bản cho bé
 
-Bé **không cần dạy bằng form**. Cứ trò chuyện tự nhiên, bé tự ghi nhớ và lưu vào bộ nhớ của mình:
+Mỗi bé có **mã riêng**, nên bản mới được gửi đúng cho bé của bạn, không ảnh hưởng bé khác.
 
-- **Tên và sở thích**: bạn nói *"Tên mình là An, thích trà đào"* → bé nhớ để lần sau gọi tên và nhắc chuyện bạn thích.
-- **Thói quen & lịch**: bạn bảo *"Đặt báo thức sáng mai 7 giờ"* → bé tạo lịch và tự reo đúng giờ, **kể cả khi mất Wi-Fi**.
-- **Thiết bị trong nhà**: bạn bảo bật TV, đèn, điều hoà… → bé ghi nhận và điều khiển giúp bạn.
-- **Nhạc & chuyện kể**: nhạc được lưu trên thẻ SD của bé. Bạn bảo *"hát 1 bài"* là bé mở nhạc bằng loa của mình; trong tab **Kỹ năng** bạn nghe lại danh sách bài trên điện thoại.
+1. Khi có bản mới, tab **Sức khỏe** hiện _"Có bản mới {version}! Bé đang dùng bản {current}"_.
+2. Bấm **Cập nhật ngay** → bé tự tải bản mới, tự khởi động lại và tự kiểm tra.
+3. Nếu bản mới có lỗi, bé **tự quay lại bản cũ** — bạn không bị mất bé.
+4. Trong lúc nâng cấp bé sẽ nói _"Bé đang được nâng cấp phiên bản mới… đợi tí là bé lại xinh hơn, thông minh hơn nè~"_. Xong xuôi, tab Sức khỏe hiện _"Bé đang dùng bản mới nhất"_.
 
-Trong tab **Kỹ năng**, bạn chỉ **xem lại** những bé đã nhớ, lịch đã đặt, thiết bị đã biết và bài hát có trên bé — mọi thứ được tạo ra bằng lời nói của bạn.
-
----
-
-## 4. Lên phiên bản cho bé
-
-Mỗi bé có một **mã riêng (UUID)**, nên bản cập nhật được gửi đúng cho bé của bạn, không ảnh hưởng bé khác.
-
-1. Khi có bản mới, tab **Sức khỏe** hiện *"Có bản mới {version}! Bé đang dùng bản {current}"*.
-2. Bấm **Cập nhật ngay** → bé nhận lệnh, tự tải bản mới, tự khởi động lại và tự kiểm tra. Nếu bản mới có lỗi, bé **tự quay lại bản cũ** — bạn không bị mất bé.
-3. Trong lúc nâng cấp, bé sẽ nói *"Bé đang được nâng cấp phiên bản mới… đợi tí là bé lại xinh hơn, thông minh hơn nè~"*. Xong xuôi, tab Sức khỏe hiện *"Bé đang dùng bản mới nhất"*.
-
-Lưu ý nếu pin bé yếu: hãy sạc trước khi cập nhật để bé không ngắt giữa chừng.
+Nếu pin bé yếu, sạc trước khi cập nhật để bé không ngắt giữa chừng.
 
 **Phiên bản hiện tại: 1.0.0** — bé biết đi lại, bộc lộ cảm xúc, hát nhạc, tự học từ hội thoại và có 4 giao diện theo phong cách iOS 26.
