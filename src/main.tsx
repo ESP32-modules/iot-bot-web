@@ -7,7 +7,6 @@ import "./css/components.css";
 import "./css/ios26.css";
 import "./css/emotion.css";
 import "./css/pet.css";
-import "./css/glass-controls.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode><App /></StrictMode>,
