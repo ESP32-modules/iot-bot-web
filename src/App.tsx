@@ -33,6 +33,7 @@ export default function App() {
     try { localStorage.setItem(TAB_KEY, tab); } catch { /* ignore */ }
     if (history.replaceState) history.replaceState(null, "", `#${tab}`);
     document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+    window.dispatchEvent(new CustomEvent("iotBotTabActivate", { detail: tab }));
   }, []);
 
   useEffect(() => {

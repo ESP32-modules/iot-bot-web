@@ -1,4 +1,5 @@
 import type { Lang } from "./types";
+import { rememberSpeech } from "./speech-state";
 
 export interface VoiceOption {
   uri: string;
@@ -104,6 +105,7 @@ export function stopSpeech(): void {
  *  Rapid successive calls cancel the previous one and only the latest plays. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void, onDone?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) { onEnd?.(); onDone?.(); return false; }
+  rememberSpeech(text, lang);
   if (pending != null) { window.clearTimeout(pending); pending = null; }
   const myGen = ++gen;
   const voice = pickVoice(lang, text);

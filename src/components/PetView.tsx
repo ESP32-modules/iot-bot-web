@@ -3,6 +3,7 @@ import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, moodSpeech, translate } from "../lib/i18n";
 import { speakText as speakLine, stopSpeech } from "../lib/speech";
 import { playOneSong, stopSong } from "../lib/song-player";
+import { getLastSpeech } from "../lib/speech-state";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
@@ -135,6 +136,35 @@ export function PetView({
   }, []);
   // Every speech source (mood chip, hint, poke) uses this single bubble state.
   showBubbleRef.current = (line) => showBubble(line, (done) => window.setTimeout(done, 1200));
+
+  // Replay the visible bubble's line when returning to this tab if the mobile
+  // browser suspended speech synthesis while another tab/page was active.
+  useEffect(() => {
+    const resumeIfNeeded = () => {
+      if (!bubble) return;
+      const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+      if (synth && (synth.speaking || synth.pending)) return;
+      const last = getLastSpeech();
+      if (last.text && last.text === bubble) {
+        speakLine(last.text, last.lang, undefined, undefined, () => {});
+      }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") window.setTimeout(resumeIfNeeded, 120); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    const onTab = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "be-cung") return;
+      window.setTimeout(resumeIfNeeded, 120);
+    };
+    window.addEventListener("iotBotTabActivate", onTab);
+    const id = window.setTimeout(resumeIfNeeded, 120);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      window.removeEventListener("iotBotTabActivate", onTab);
+      window.clearTimeout(id);
+    };
+  }, [bubble, lang]);
 
   const isSongHint = (line: string) =>
     line === "Hát 1 bài cho t nghe" || line === "Play a song for me";
