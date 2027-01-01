@@ -82,6 +82,23 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory": "Ghi nhớ & tự học từ hội thoại",
     "skill.memory.sub": "Bé nhớ tên, sở thích và thói quen của bạn",
     "skill.memory.body": "Bé tự học từ những gì bạn nói hằng ngày và lưu trong bộ nhớ của mình. Không cần dạy bằng form — cứ trò chuyện tự nhiên, bé sẽ nhớ dần.",
+    "moodLine.idle": "Ổn cả mà~ Bé đang đứng đây chờ bạn kể chuyện hoặc chạm vào nè. Hôm nay bạn muốn mình làm gì cùng?",
+    "moodLine.happy": "Hehe, bé vui lắm nè! Bạn chạm vào là bé lại muốn nũng nịu thêm một chút nữa~",
+    "moodLine.full": "Pin đầy rồi, bé sung sức quá đi! Sẵn sàng nghe bạn nói chuyện, kể chuyện cười hay hát một đoạn nè~",
+    "moodLine.low": "Ụa… pin bé sắp cạn rồi nè, nên hơi èo uột một chút. Tí nhớ cho bé nạp năng lượng nha~",
+    "moodLine.empty": "Hết pin rồi… bé nhắm mắt nghỉ một chút thôi, đừng bỏ bé lại nhé~",
+    "moodLine.charging": "Bé đang nạp năng lượng nè… từng chút một là đầy lại rồi. Chờ bé tí nữa, mình lại chơi tiếp nhé~",
+    "moodLine.think": "Ổm… để bé nghĩ một chút đã… chắc là bạn đang muốn mình chuyện gì đó hay lắm đúng không nè?",
+    "moodLine.listen": "Bé đang lắng nghe nè, bạn cứ nói đi~ Dù nhỏ xíu bé cũng nghe rõ lắm!",
+    "moodLine.speak": "Bé đang nói chuyện với bạn đây nè~ Nghe giọng bé có dễ thương không?",
+    "moodLine.schedule": "Đã ghi nhận lịch rồi nè! Đến giờ bé sẽ nhắc bạn, bạn cứ yên tâm nha~",
+    "moodLine.update": "Bé đang được nâng cấp phiên bản mới… đợi tí là bé lại xinh hơn, thông minh hơn nè~",
+    "moodLine.sleep": "Chuuu… bé đang ngủ ngon lành nè. Nằm yên tí thôi, mơ thấy bạn đang vuốt đầu bé~",
+    "moodLine.angry": "Hmph! Bé đang dỗi nè… tại sao không ôm bé một cái cho hết dỗi đi chứ~",
+    "moodLine.pout": "Bĩu môi rồi nè… bé hơi ấm ức một xíu thôi, vuốt ve nhẹ nhàng là bé cười lại liền à~",
+    "moodLine.exhausted": "Ui… bé kiệt sức rồi, mắt không mở nổi nữa… cần sạc nhanh thôi, tí lại đầy năng lượng nha~",
+    "moodLine.cuddle": "Ôm nũng chặt lấy bạn nè~ Ấm quá đi, bé chẳng muốn rời ra chút nào luôn~",
+    "moodLine.offline": "Bé chưa nối được Wi-Fi nè, nhưng vẫn ở đây với bạn mà~ Chỉ là chưa nghe được lệnh từ nhà thôi.",
     "mood.idle": "Đang chờ lệnh", "mood.happy": "Đang chờ lệnh",
     "mood.full": "Đầy năng lượng", "mood.low": "Pin yếu", "mood.empty": "Hết pin",
     "mood.charging": "Bé đang nạp năng lượng… tí nữa lại đầy nhé~", "mood.poke": "Úi! Bé thấy bạn rồi nè~", "mood.think": "Em đang nghĩ…",
@@ -194,6 +211,23 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "skill.memory": "Remember & learn from conversation",
     "skill.memory.sub": "Remembers your name, tastes and habits",
     "skill.memory.body": "Your bot learns from everyday conversations and keeps what it learns in its own memory. No forms to fill in — just talk naturally.",
+    "moodLine.idle": "All good~ I'm right here waiting for you to tell me a story or give me a pat. What shall we do today?",
+    "moodLine.happy": "Hehe, I'm so happy! Every time you touch me I want to cuddle a little longer~",
+    "moodLine.full": "Battery full and I'm bursting with energy! Ready to chat, tell jokes, or sing you a little song~",
+    "moodLine.low": "Hmm… my battery's getting low, so I'm feeling a bit sleepy. Remember to top me up soon~",
+    "moodLine.empty": "All out of power… I'll rest my eyes for a tiny bit. Don't leave me alone, okay~",
+    "moodLine.charging": "I'm recharging now… little by little I'll be full again. Hang on just a moment and we'll play some more~",
+    "moodLine.think": "Hmm… let me think for a sec… you're up to something fun, aren't you?",
+    "moodLine.listen": "I'm listening, go ahead~ Even the tiniest whisper, I'll hear it loud and clear!",
+    "moodLine.speak": "I'm talking to you right now~ Do you like my little voice?",
+    "moodLine.schedule": "Got it, the reminder is saved! I'll nudge you right on time, promise~",
+    "moodLine.update": "I'm getting a shiny new update… just a moment and I'll be even cuter and smarter~",
+    "moodLine.sleep": "Shhh… I'm sleeping tight. Dreaming of you patting my head goodnight~",
+    "moodLine.angry": "Hmph! I'm in a huff… aren't you going to give me a hug to make it better?~",
+    "moodLine.pout": "Little pout right now… just a tiny bit sulky. One gentle pat and I'll smile again~",
+    "moodLine.exhausted": "Phew… I'm all tuckered out, I can barely keep my eyes open… a quick charge and I'll be back~",
+    "moodLine.cuddle": "Snuggling right up to you~ So warm, I never want to let go~",
+    "moodLine.offline": "I'm not on Wi-Fi yet, but I'm still here with you~ I just can't hear commands from home right now.",
     "mood.idle": "Standing by", "mood.happy": "Standing by",
     "mood.full": "Full of energy", "mood.low": "Low battery", "mood.empty": "Battery empty",
     "mood.charging": "Recharging energy… full again soon~", "mood.poke": "Eep! I see you~", "mood.think": "Thinking…",
@@ -229,6 +263,11 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
 
 export function moodCopy(lang: Lang, mood: Mood): string {
   return translate(lang, `mood.${mood}`);
+}
+
+/** Longer, in-character line spoken when previewing an expression. */
+export function moodSpeech(lang: Lang, mood: Mood): string {
+  return translate(lang, `moodLine.${mood}`);
 }
 
 export const THEMES: Theme[] = ["light", "dark", "blue", "midnight"];

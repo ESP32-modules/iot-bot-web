@@ -20,7 +20,7 @@ interface Props {
   lang: Lang;
   onPoke?: () => void;
   onHint?: (text: string) => void;
-  onPreviewMood?: (mood: Mood) => void;
+  onPreviewMood?: (mood: Mood) => string | void;
 }
 
 export function petIdentityText(
@@ -189,7 +189,11 @@ export function PetView({
                         aria-checked={mood === m}
                         key={m}
                         className={`mood-chip${mood === m ? " is-active" : ""}`}
-                        onClick={() => { onPreviewMood?.(m); setMoodOpen(false); }}
+                        onClick={() => {
+                          const line = onPreviewMood?.(m);
+                          if (line) showBubble(line, (done) => window.setTimeout(done, 3500));
+                          setMoodOpen(false);
+                        }}
                       >
                         {translate(lang, `mood.${m}.short`)}
                       </button>

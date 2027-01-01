@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { chatWithRobot } from "../lib/hub-api";
 import { speakText, stopSpeech } from "../lib/speech";
 import type { Lang } from "../lib/types";
-import { moodCopy, translate } from "../lib/i18n";
+import { moodCopy, moodSpeech, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
 export const PREVIEW_MOODS: Mood[] = ["happy", "cuddle", "charging", "angry", "pout", "sleep", "think", "speak", "listen", "exhausted", "idle"];
 
@@ -278,12 +278,13 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     }
   }, [afterSpeak, askAI, demo, device, react, setStageMood, tr]);
 
-  const previewMood = useCallback((next: Mood) => {
+  const previewMood = useCallback((next: Mood): string => {
     stopSpeech();
-    const text = moodCopy(lang, next);
-    setStageMood(next, text);
+    const text = moodSpeech(lang, next);
+    setStageMood(next, moodCopy(lang, next));
     speak(text);
-  }, [setStageMood, speak]);
+    return text;
+  }, [lang, setStageMood, speak]);
 
   return { mood, moodLabel, reacting, transcript, reply, listening, micError, poke, handleHint, previewMood,
     toggleMic: () => window.dispatchEvent(new Event("iotBotToggleMic")) };
