@@ -147,7 +147,6 @@ export function PetView({
               </ActionButton>
               {moodOpen && (
                 <div className="mood-menu" role="menu" aria-label={translate(lang, "mood.picker")}>
-                  <div className="mood-menu-title">{translate(lang, "mood.picker")}</div>
                   <div className="mood-menu-grid">
                     {PREVIEW_MOODS.map((m) => (
                       <button
