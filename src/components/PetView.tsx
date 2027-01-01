@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, moodSpeech, translate } from "../lib/i18n";
-import { speakText as speakLine } from "../lib/speech";
+import { speakText as speakLine, stopSpeech } from "../lib/speech";
+import { playOneSong, stopSong } from "../lib/song-player";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
@@ -135,9 +136,24 @@ export function PetView({
   // Every speech source (mood chip, hint, poke) uses this single bubble state.
   showBubbleRef.current = (line) => showBubble(line, (done) => window.setTimeout(done, 1200));
 
+  const isSongHint = (line: string) =>
+    line === "Hát 1 bài cho t nghe" || line === "Play a song for me";
+
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
+    if (isSongHint(line)) {
+      stopSpeech();
+      const started = playOneSong(device?.uuid || "");
+      if (started) {
+        showBubble(reply, (done) => { started.then((ok) => window.setTimeout(done, ok ? 400 : 1200)); });
+      } else {
+        showBubble(reply, (done) => speakLine(reply, lang, undefined, undefined, done));
+      }
+      onHint?.(line);
+      return;
+    }
+    stopSong();
     showBubble(reply, (done) => speakLine(reply, lang, undefined, undefined, done));
     onHint?.(line);
   };

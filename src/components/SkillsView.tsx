@@ -78,9 +78,9 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
   useEffect(() => { loadSchedules(); }, [uuid, demo]);
 
   const loadMusic = async () => {
-    if (!uuid) { setTracks([]); return; }
+    const id = uuid || "demo";
     try {
-      const data = await fetchMusic(uuid);
+      const data = await fetchMusic(id);
       setTracks(data.tracks || []);
     } catch {
       setTracks([]);
@@ -95,7 +95,7 @@ export function SkillsView({ uuid, demo, t, lang }: Props) {
       setPlaying(null);
       return;
     }
-    audio.src = musicTrackUrl(uuid, track.name);
+    audio.src = musicTrackUrl(uuid || "demo", track.name);
     audio.play().then(() => setPlaying(track.name)).catch(() => setPlaying(null));
   };
 

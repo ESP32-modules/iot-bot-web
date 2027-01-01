@@ -30,7 +30,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Chào bạn mới! À không, chào lại bạn cũ nè hehe!",
       "Bé đang tập nói hay hơn... nghe bé thử nè!",
       "Kể cho t nghe hôm nay m ntn đi~",
-      "Hát cho t nghe một đoạn nha!",
+      "Hát 1 bài cho t nghe nha!",
       "Bé nghĩ bạn hôm nay mặc đồ đẹp lắm đó!",
       "Này, nếu bé có tay thì bé đã vỗ tay chào bạn rồi!",
       "Bé vừa nghe thấy tiếng gì đó... à là tiếng bạn chạm bé nè!",
@@ -46,7 +46,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.exhausted.short": "Mệt rồi", "mood.idle.short": "Chờ",
     "hint.replies": [
       "Hôm nay mình thức dậy, nắng rất đẹp, mình nghe nhạc rồi đợi bạn bấm vào nè. Còn bạn, hôm nay có vui không?",
-      "Lạ lắm nè... mình hát nha: Tít tít tí, bé cưng xinh, hôm nay lại thêm một nụ cười~ Hehe, được không?",
+      "Bé mở nhạc cho bạn nghe nè~ Tít tít tí, bé cưng xinh, hôm nay lại thêm một nụ cười~ Hehe, được không?",
       "Có một hôm, con mèo hỏi robot: 'Sao bạn không chớp mắt thế?' Robot trả lời: 'Vì mình đang... mắt chớp rồi bạn không thấy đó!' Hi hi~",
       "Mình là Bé cưng đây! Robot nhỏ xíu của riêng bạn, thích nghe chuyện, thích trà đào và thích được chạm nè~",
       "Đã ghi nhận nè! Sáng mai mình sẽ reo đúng giờ... nếu bạn nhớ bật loa cho mình nghen hehe!"
@@ -54,7 +54,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "voice.speed": "Tốc độ đọc", "voice.noVi": "Máy chưa có giọng Việt riêng — bé vẫn đọc bằng giọng mặc định của hệ thống. Cài giọng tiếng Việt để bé nói tự nhiên hơn nhé.",
     "hints": [
       "Kể cho t nghe hôm nay m ntn",
-      "Hát cho t nghe 1 đoạn",
+      "Hát 1 bài cho t nghe",
       "Kể 1 chuyện cười đi",
       "Bé tên gì nhỉ?",
       "Đặt báo thức sáng mai nhé"
@@ -179,7 +179,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.exhausted.short": "Tired", "mood.idle.short": "Idle",
     "hint.replies": [
       "Today I woke up to lovely sunshine, listened to music and waited for you to tap me. How was your day?",
-      "Here goes: Tee tee tee, little bot so bright, another smile today feels just right~ Hehe, how was that?",
+      "Playing a song for you now~ Tee tee tee, little bot so bright, another smile today feels just right~ Hehe, how was that?",
       "A cat once asked a robot: 'Why don't you ever blink?' The robot said: 'I did — you just missed it!' Hehe~",
       "I'm Little Bot, your very own tiny robot! I love stories, tea and gentle taps~",
       "Noted! I'll ring right on time tomorrow morning — just remember to keep my speaker on, hehe!"
@@ -187,7 +187,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "voice.speed": "Speaking speed", "voice.noVi": "No dedicated Vietnamese voice on this device — the bot still speaks using the system default voice. Install a Vietnamese voice for a more natural sound.",
     "hints": [
       "Tell me about your day",
-      "Sing me a song",
+      "Play a song for me",
       "Tell me a joke",
       "What's your name?",
       "Set an alarm for tomorrow"
