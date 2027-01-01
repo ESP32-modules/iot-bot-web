@@ -84,47 +84,26 @@ function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   return null;
 }
 
-/** Always speak; prefer a matching language voice, fall back to any available voice. */
-export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
-  if (!text || !("speechSynthesis" in window)) return false;
-  const synth = window.speechSynthesis;
-  let voice = pickVoice(lang, text);
-  if (!voice) {
-    // Voices load asynchronously on some browsers — retry shortly.
-    window.setTimeout(() => {
-      const v = pickVoice(lang, text);
-      if (v) speakWith(v, text, onStart, onEnd);
-      else speakWithoutVoice(text, lang, onStart, onEnd);
-    }, 300);
-    return true;
-  }
-  // Chrome occasionally pauses synthesis after cancel(); resume before speaking.
-  if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
-  return speakWith(voice, text, onStart, onEnd);
+/** True once the browser exposes a Vietnamese TTS voice. */
+export function hasVoiceFor(lang: Lang): boolean {
+  return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
 }
 
-function speakWithoutVoice(
-  text: string,
-  lang: Lang,
-  onStart?: () => void,
-  onEnd?: () => void,
-): boolean {
-  try {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = lang === "vi" ? "vi-VN" : "en-US";
-    utt.rate = getSpeechRate();
-    utt.pitch = 1.08;
-    let done = false;
-    const finish = () => { if (!done) { done = true; onEnd?.(); } };
-    if (onStart) utt.onstart = onStart;
-    utt.onend = finish;
-    utt.onerror = finish;
-    synth.speak(utt);
-    window.setTimeout(() => { if (!done && !synth.speaking) finish(); }, Math.max(1800, text.length * 180));
-    return true;
-  } catch { onEnd?.(); return false; }
+/** Speak with the matching voice. Never let an English voice spell out Vietnamese text. */
+export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
+  if (!text || !("speechSynthesis" in window)) { onEnd?.(); return false; }
+  const synth = window.speechSynthesis;
+  const trySpeak = (): boolean => {
+    const voice = pickVoice(lang, text);
+    if (!voice) { onEnd?.(); return false; }
+    if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
+    return speakWith(voice, text, onStart, onEnd);
+  };
+  const first = trySpeak();
+  if (first) return true;
+  // Voices load asynchronously on some browsers — retry shortly.
+  window.setTimeout(() => { trySpeak(); }, 350);
+  return true;
 }
 
 function speakWith(
@@ -157,10 +136,6 @@ function speakWith(
     onEnd?.();
     return false;
   }
-}
-
-export function hasVoiceFor(lang: Lang): boolean {
-  return getVoices().some((v) => v.lang.toLowerCase().startsWith(lang === "vi" ? "vi" : "en"));
 }
 
 function langOf(voice: SpeechSynthesisVoice, text: string): string {

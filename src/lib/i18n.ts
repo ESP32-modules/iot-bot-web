@@ -50,7 +50,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Mình là Bé cưng đây! Robot nhỏ xíu của riêng bạn, thích nghe chuyện, thích trà đào và thích được chạm nè~",
       "Đã ghi nhận nè! Sáng mai mình sẽ reo đúng giờ... nếu bạn nhớ bật loa cho mình nghen hehe!"
     ],
-    "voice.speed": "Tốc độ đọc",
+    "voice.speed": "Tốc độ đọc", "voice.noVi": "Chưa có giọng Việt trên máy này. Bé sẽ không đọc bằng giọng Anh; cài giọng tiếng Việt cho trình duyệt rồi mở lại app nhé.",
     "hints": [
       "Kể cho t nghe hôm nay m ntn",
       "Hát cho t nghe 1 đoạn",
@@ -161,7 +161,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "I'm Little Bot, your very own tiny robot! I love stories, tea and gentle taps~",
       "Noted! I'll ring right on time tomorrow morning — just remember to keep my speaker on, hehe!"
     ],
-    "voice.speed": "Speaking speed",
+    "voice.speed": "Speaking speed", "voice.noVi": "No Vietnamese voice on this device. The bot will not read in English; install a Vietnamese voice for your browser and reopen the app.",
     "hints": [
       "Tell me about your day",
       "Sing me a song",

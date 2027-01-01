@@ -3,7 +3,7 @@ import { BotIcon, HeartIcon, BookIcon, SunIcon, VolumeIcon } from "./Icons";
 import { THEME_SWATCH } from "../lib/i18n";
 import {
   ensureVoices, subscribeVoices, listVoices, getSelectedVoiceURI, setSelectedVoiceURI,
-  getSpeechRate, setSpeechRate, speakText,
+  getSpeechRate, setSpeechRate, speakText, hasVoiceFor,
 } from "../lib/speech";
 import type { Lang, TabId, Theme } from "../lib/types";
 
@@ -168,6 +168,9 @@ export function TopBar({
           ))}
           {voices.length === 0 && <div className="voice-empty">{t("voice.empty")}</div>}
         </div>
+        {lang === "vi" && !hasVoiceFor("vi") && (
+          <div className="voice-note" role="note">{t("voice.noVi")}</div>
+        )}
         <div className="voice-speed">
           <div className="voice-speed-head">
             <span>{t("voice.speed")}</span>
