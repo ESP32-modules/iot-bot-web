@@ -98,7 +98,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     lockUntil.current = 0;
   }, [device, demo, lang, online, setStageMood, tr]);
 
-  const speak = useCallback((text: string) => {
+  const speak = useCallback((text: string, onDone?: () => void) => {
     speakingRef.current = true;
     pauseListening();
     const finish = () => {
@@ -112,7 +112,7 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     };
     const ok = speakText(text, lang,
       () => setStageMood("speak", tr("mood.speak")),
-      finish);
+      () => { finish(); onDone?.(); });
     if (!ok) {
       window.setTimeout(finish, 1400);
     }
@@ -259,11 +259,12 @@ export function usePetConversation(device: BotDevice | null, demo: boolean, onli
     else restoreMood();
   }, [restoreMood, setStageMood, tr]);
 
-  const poke = useCallback(() => {
+  const poke = useCallback((line?: string): string => {
     react();
-    const text = tr("mood.poke");
-    setStageMood("speak", text);
+    const text = line || tr("mood.poke");
+    setStageMood("speak", tr("mood.speak"));
     speak(text);
+    return text;
   }, [react, setStageMood, speak, tr]);
 
   const handleHint = useCallback((text: string) => {
