@@ -257,28 +257,46 @@
 }
 
 /* Speech bubble above the bot when tapped */
+/* Floating speech bubble — overlaid inside the stage, never shifts layout */
 .bot-speech {
-  position: relative;
-  margin: 12px 14px 0;
-  max-width: calc(100% - 28px);
-  padding: 10px 14px;
-  border-radius: 18px 18px 18px 6px;
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: min(86%, 440px);
+  padding: 8px 13px;
+  border-radius: 16px 16px 16px 5px;
   background: var(--menu-bg, var(--surface));
   border: 1px solid var(--stroke);
   box-shadow: var(--shadow-bar), inset 0 1px 0 var(--highlight);
   color: var(--ink-strong);
-  font-size: 13.5px;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.35;
   text-align: center;
-  z-index: 3;
   pointer-events: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   animation: speech-pop .22s ease-out;
-  width: fit-content;
+}
+.bot-speech::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--menu-bg, var(--surface));
+  border-right: 1px solid var(--stroke);
+  border-bottom: 1px solid var(--stroke);
+  transform: rotate(45deg);
 }
 @keyframes speech-pop {
-  from { opacity: 0; transform: translateY(6px) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.96); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 .voice-speed {
   margin-top: 6px;

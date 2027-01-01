@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, translate } from "../lib/i18n";
-import { hasVoiceFor, speakText as speakLine } from "../lib/speech";
+import { speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
 import { useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
@@ -115,22 +115,14 @@ export function PetView({
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
-    const speakEn = lang === "vi" && !hasVoiceFor("vi");
-    const enIdx = hintPool("en").indexOf(line);
-    const spoken = speakEn ? (hintReplies("en")[enIdx] || translate("en", "poke.center")) : reply;
-    setBubble(spoken);
-    speakLine(spoken, speakEn ? "en" : lang);
+    setBubble(reply);
+    speakLine(reply, lang);
     onHint?.(line);
-    window.setTimeout(() => setBubble(""), 6500);
+    window.setTimeout(() => setBubble(""), 5000);
   };
   return (
     <div className="tab-panel" data-panel="be-cung" role="tabpanel">
       <section className="card" id="control" style={{ marginTop: 0 }}>
-          {(pokeLine || bubble) && (
-            <div className="bot-speech" id="bot-speech" role="status" aria-live="polite">
-              {pokeLine || bubble}
-            </div>
-          )}
         <div
           ref={stageRef}
           className={`bot-stage be-pet${poked ? " is-poked" : ""}`}
@@ -178,6 +170,11 @@ export function PetView({
               {translate(lang, "spin")}
             </ActionButton>
           </div>
+          {(pokeLine || bubble) && (
+            <div className="bot-speech" id="bot-speech" role="status" aria-live="polite">
+              {pokeLine || bubble}
+            </div>
+          )}
           <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
         </div>
 

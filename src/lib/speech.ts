@@ -68,39 +68,62 @@ export function setSpeechRate(rate: number): void {
   emit();
 }
 
-function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
+function pickVoice(lang: Lang, text: string): SpeechSynthesisVoice | null {
   const voices = getVoices();
   const prefix = lang === "vi" ? "vi" : "en";
   const saved = getSelectedVoiceURI();
-  if (saved) {
-    const exact = voices.find((v) => v.voiceURI === saved);
-    if (exact) return exact;
-  }
-  const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix));
+  const hasVietnamese = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
+  const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(hasVietnamese ? "vi" : prefix));
   if (matching.length) {
-    return matching.find((v) => v.localService || /natural|premium|siri/i.test(v.name)) || matching[0];
+    const savedMatch = saved && matching.find((v) => v.voiceURI === saved);
+    return savedMatch || matching.find((v) => v.localService || /natural|premium|siri|hoài|nam minh/i.test(v.name)) || matching[0];
   }
-  // Fallback: any voice is better than silence; keep utterance.lang for the correct accent.
-  return voices.find((v) => v.localService) || voices[0] || null;
+  // No matching voice: keep utterance.lang so the engine attempts the right accent,
+  // never silently substitute an English sentence for a Vietnamese one.
+  return null;
 }
 
 /** Always speak; prefer a matching language voice, fall back to any available voice. */
 export function speakText(text: string, lang: Lang, onStart?: () => void, onEnd?: () => void): boolean {
   if (!text || !("speechSynthesis" in window)) return false;
   const synth = window.speechSynthesis;
-  let voice = pickVoice(lang);
+  let voice = pickVoice(lang, text);
   if (!voice) {
     // Voices load asynchronously on some browsers — retry shortly.
     window.setTimeout(() => {
-      const v = pickVoice(lang);
+      const v = pickVoice(lang, text);
       if (v) speakWith(v, text, onStart, onEnd);
-      else onEnd?.();
+      else speakWithoutVoice(text, lang, onStart, onEnd);
     }, 300);
     return true;
   }
   // Chrome occasionally pauses synthesis after cancel(); resume before speaking.
   if (synth.paused) { try { synth.resume(); } catch { /* ignore */ } }
   return speakWith(voice, text, onStart, onEnd);
+}
+
+function speakWithoutVoice(
+  text: string,
+  lang: Lang,
+  onStart?: () => void,
+  onEnd?: () => void,
+): boolean {
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = lang === "vi" ? "vi-VN" : "en-US";
+    utt.rate = getSpeechRate();
+    utt.pitch = 1.08;
+    let done = false;
+    const finish = () => { if (!done) { done = true; onEnd?.(); } };
+    if (onStart) utt.onstart = onStart;
+    utt.onend = finish;
+    utt.onerror = finish;
+    synth.speak(utt);
+    window.setTimeout(() => { if (!done && !synth.speaking) finish(); }, Math.max(1800, text.length * 180));
+    return true;
+  } catch { onEnd?.(); return false; }
 }
 
 function speakWith(
