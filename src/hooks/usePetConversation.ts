@@ -4,7 +4,7 @@ import { speakText } from "../lib/speech";
 import type { Lang } from "../lib/types";
 import { moodCopy, translate } from "../lib/i18n";
 import type { BotDevice, Mood } from "../lib/types";
-export const PREVIEW_MOODS: Mood[] = ["happy", "sleep", "think", "speak", "listen", "idle"];
+export const PREVIEW_MOODS: Mood[] = ["happy", "sleep", "think", "speak", "listen", "angry", "idle"];
 
 export function usePetConversation(device: BotDevice | null, demo: boolean, online: boolean, lang: Lang = "vi") {
   const tr = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);

@@ -12,7 +12,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "pet.mic.off": "Chưa được mở micro…",
     "poke.left": "Này, mình ở đây nè!",
     "poke.center": "Ú, bé thấy bạn rồi!",
-    "poke.right": "Bấm micro rồi mình nói chuyện nhé!", "spin": "Đặt lại góc nhìn",
+    "poke.right": "Bấm micro rồi mình nói chuyện nhé!", "spin": "Đặt lại góc nhìn", "mood.picker": "Biểu cảm",
     "voice.title": "Giọng nói", "voice.auto": "Mặc định", "voice.empty": "Chưa có giọng", "voice.preview": "Chào bạn, mình là bé cưng nè!",
     "poke.pool": [
       "Này, mình ở đây nè!",
@@ -40,9 +40,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Hôm nay bé muốn đi đâu cùng bạn? Bé sẵn sàng nè!",
       "Tí-tí... bé đang sạc cảm xúc, chờ một chút nha hehe!"
     ],
-    "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "idle"],
     "mood.happy.short": "Vui", "mood.sleep.short": "Ngủ", "mood.think.short": "Nghĩ",
-    "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ",
+    "mood.speak.short": "Nói", "mood.listen.short": "Nghe", "mood.idle.short": "Chờ", "mood.angry.short": "Giận",
     "hint.replies": [
       "Hôm nay mình thức dậy, nắng rất đẹp, mình nghe nhạc rồi đợi bạn bấm vào nè. Còn bạn, hôm nay có vui không?",
       "Lạ lắm nè... mình hát nha: Tít tít tí, bé cưng xinh, hôm nay lại thêm một nụ cười~ Hehe, được không?",
@@ -86,7 +86,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.charging": "Đang sạc", "mood.think": "Em đang nghĩ…",
     "mood.listen": "Em đang lắng nghe…", "mood.speak": "Đang nói…",
     "mood.schedule": "Đã đặt lịch", "mood.update": "Đang cập nhật",
-    "mood.sleep": "Đang ngủ", "mood.offline": "Đang chờ nối Wi-Fi",
+    "mood.sleep": "Đang ngủ", "mood.angry": "Bé đang bĩu môi…", "mood.offline": "Đang chờ nối Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Đã kết nối Wi-Fi",
     "wifi.connect": "Kết nối Wi-Fi",
     "conn.wifi": "Đã kết nối Wi-Fi", "conn.offline": "Kết nối Wi-Fi",
@@ -123,7 +123,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "pet.mic.off": "Microphone is off…",
     "poke.left": "Hey, I'm right here!",
     "poke.center": "Hi! I see you!",
-    "poke.right": "Tap the mic and let's talk!", "spin": "Reset view",
+    "poke.right": "Tap the mic and let's talk!", "spin": "Reset view", "mood.picker": "Expressions",
     "voice.title": "Voice", "voice.auto": "Default", "voice.empty": "No voices found", "voice.preview": "Hi there, I am your little bot!",
     "poke.pool": [
       "Hey, I'm right here!",
@@ -151,9 +151,9 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
       "Where should we go today? I'm ready whenever you are!",
       "Bzzzt... recharging my feelings, one moment hehe!"
     ],
-    "moods": ["happy", "sleep", "think", "speak", "listen", "idle"],
+    "moods": ["happy", "sleep", "think", "speak", "listen", "angry", "idle"],
     "mood.happy.short": "Happy", "mood.sleep.short": "Sleep", "mood.think.short": "Think",
-    "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle",
+    "mood.speak.short": "Speak", "mood.listen.short": "Listen", "mood.idle.short": "Idle", "mood.angry.short": "Angry",
     "hint.replies": [
       "Today I woke up to lovely sunshine, listened to music and waited for you to tap me. How was your day?",
       "Here goes: Tee tee tee, little bot so bright, another smile today feels just right~ Hehe, how was that?",
@@ -197,7 +197,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
     "mood.charging": "Charging", "mood.think": "Thinking…",
     "mood.listen": "Listening…", "mood.speak": "Speaking…",
     "mood.schedule": "Scheduled", "mood.update": "Updating",
-    "mood.sleep": "Sleeping", "mood.offline": "Waiting for Wi-Fi",
+    "mood.sleep": "Sleeping", "mood.angry": "Pouting…", "mood.offline": "Waiting for Wi-Fi",
     "status.offline": "Offline", "status.wifi": "Wi-Fi connected",
     "wifi.connect": "Connect Wi-Fi",
     "conn.wifi": "Wi-Fi connected", "conn.offline": "Connect Wi-Fi",

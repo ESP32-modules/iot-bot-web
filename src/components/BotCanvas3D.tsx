@@ -348,6 +348,11 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     mouthTalk.position.set(0, 0.28, 0.89);
     mouthTalk.visible = false;
     root.add(mouthTalk);
+    // Pouting mouth for angry mood — inverted small arc + tiny lower lip
+    const mouthPout = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 10, 20, Math.PI), mouthMat);
+    mouthPout.position.set(0, 0.20, 0.89);
+    mouthPout.visible = false;
+    root.add(mouthPout);
     // Tiny flat mouth (thinking / listening / sleepy)
     const mouthFlat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.03), mouthMat);
     mouthFlat.position.set(0, 0.25, 0.89);
@@ -417,6 +422,19 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       soundRings.push(ring);
     }
 
+    // Angry puff clouds — two small round puffs rising beside the head
+    const puffMat = new THREE.MeshStandardMaterial({
+      color: 0xffb3b3, emissive: 0xff6b6b, emissiveIntensity: 0.7, roughness: 0.4, transparent: true,
+    });
+    const puffs: THREE.Mesh[] = [];
+    for (const sx of [-1, 1]) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), puffMat);
+      puff.position.set(sx * 1.35, 1.35, 1.0);
+      puff.visible = false;
+      root.add(puff);
+      puffs.push(puff);
+    }
+
     // Ears reference for idle twitch
     const ears: THREE.Mesh[] = [];
     root.children.forEach((c) => {
@@ -466,7 +484,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
     const smooth = (cur: number, target: number, rate: number, dt: number) =>
       cur + (target - cur) * (1 - Math.exp(-rate * dt));
     const tmpColor = new THREE.Color();
-    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think"; mouth: "smile" | "o" | "flat" }> = {
+    const MOOD_EXPRESSION: Record<Mood, { eyes: "open" | "happy" | "sleep" | "think" | "angry"; mouth: "smile" | "o" | "flat" | "pout" }> = {
       idle:     { eyes: "open",  mouth: "smile" },
       happy:    { eyes: "happy", mouth: "smile" },
       full:     { eyes: "happy", mouth: "smile" },
@@ -479,6 +497,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       schedule: { eyes: "happy", mouth: "smile" },
       update:   { eyes: "think", mouth: "o" },
       sleep:    { eyes: "sleep", mouth: "flat" },
+      angry:    { eyes: "angry", mouth: "pout" },
       offline:  { eyes: "open",  mouth: "smile" },
     };
     // Autonomous "living" micro-motion targets refreshed every few seconds
@@ -527,6 +546,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       const happy = expr.eyes === "happy";
       const squint = state.poke > 0.45 && !sleeping && expr.eyes !== "think";
       const thinking = expr.eyes === "think";
+      const angry = expr.eyes === "angry";
       const isJoy = happy || state.poke > 0.35;
 
       for (const lid of sleepEyes) lid.visible = sleeping;
@@ -540,7 +560,7 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       // Sleepy slow blink, otherwise always open
       if (sleeping) blink = 0.96 - 0.06 * Math.sin(t * 1.1);
       if (squint) blink *= 0.28;
-      const eyeH = sleeping ? 0.48 : thinking ? 0.36 : state.mood === "listen" ? 0.54 : happy ? 0.52 : 0.48;
+      const eyeH = sleeping ? 0.48 : angry ? 0.42 : thinking ? 0.36 : state.mood === "listen" ? 0.54 : happy ? 0.52 : 0.48;
       const targetEyeScale = (eyeH * blink) / 0.48;
       for (const eye of eyes) {
         eye.visible = !sleeping;
@@ -565,13 +585,14 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
       // Brows: cheerful lift when happy, curious tilt when thinking, relaxed when asleep
       brows.forEach((b, i) => {
         const sx = i === 0 ? -1 : 1;
-        b.position.y = smooth(b.position.y, isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
-        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
+        b.position.y = smooth(b.position.y, angry ? 0.93 : isJoy ? 1.10 : thinking ? 0.96 : sleeping ? 0.94 : 1.02, 10, dt);
+        b.rotation.z = smooth(b.rotation.z, Math.PI * 0.11 + (angry ? sx * 0.42 : thinking ? -sx * 0.22 : isJoy ? sx * 0.12 : 0), 10, dt);
       });
       // Mouth variants
       mouth.visible = expr.mouth === "smile";
       mouthTalk.visible = expr.mouth === "o";
       mouthFlat.visible = expr.mouth === "flat";
+      mouthPout.visible = expr.mouth === "pout";
       if (mouthTalk.visible) {
         mouthTalk.scale.set(1, smooth(mouthTalk.scale.y, 0.85 + (state.mood === "speak" ? 0.35 + Math.sin(t * 9) * 0.18 : 0.15), 14, dt), 1);
       }
@@ -580,7 +601,22 @@ export function BotCanvas3D({ mood, gazeX, gazeY, poked, reacting, orbitYaw, orb
                         smooth(mouth.scale.y, isJoy ? 1.15 : 1, 10, dt), 1);
       }
       mouthMat.emissiveIntensity = smooth(mouthMat.emissiveIntensity, expr.mouth === "o" ? 0.9 : isJoy ? 0.75 : 0.45, 8, dt);
-      for (const c of cheeks) c.visible = isJoy || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
+      for (const c of cheeks) c.visible = isJoy || angry || state.mood === "full" || state.mood === "offline" || state.poke > 0.1;
+      for (const c of cheeks) {
+        (c.material as THREE.MeshStandardMaterial).color.lerp(
+          tmpColor.setHex(angry ? 0xff6b7a : 0xff9ec4), 1 - Math.exp(-10 * dt),
+        );
+      }
+      puffs.forEach((p, i) => {
+        p.visible = angry;
+        if (!p.visible) return;
+        const phase = (t * 0.8 + i * 0.5) % 1;
+        const sx = i === 0 ? -1 : 1;
+        p.position.set(sx * (1.25 + phase * 0.28), 1.15 + phase * 0.85, 1.0);
+        const sc = (0.6 + Math.sin(phase * Math.PI) * 0.7) * (1 + Math.sin(t * 7 + i) * 0.08);
+        p.scale.setScalar(sc);
+        (p.material as THREE.MeshStandardMaterial).opacity = Math.sin(phase * Math.PI);
+      });
 
       // ---- Animated mood effects ----
       // Happy: floating hearts rising and pulsing

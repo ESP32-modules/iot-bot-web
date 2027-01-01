@@ -3,10 +3,10 @@ import { usePointerPlay } from "../hooks/usePointerPlay";
 import { hintPool, hintReplies, translate } from "../lib/i18n";
 import { hasVoiceFor, speakText as speakLine } from "../lib/speech";
 import { PREVIEW_MOODS } from "../hooks/usePetConversation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BotCanvas3D } from "./BotCanvas3D";
 import type { BotDevice, Lang, Mood } from "../lib/types";
-import { BatteryIcon, MicIcon, RefreshIcon } from "./Icons";
+import { BatteryIcon, MicIcon, RefreshIcon, SmileIcon } from "./Icons";
 import { ActionButton } from "./ActionButton";
 
 interface Props {
@@ -102,6 +102,16 @@ export function PetView({
 }: Props) {
   const { stageRef, gaze, orbit, poked, pokeLine, spin, handlers } = usePointerPlay({ lang, onPoke });
   const [bubble, setBubble] = useState("");
+  const [moodOpen, setMoodOpen] = useState(false);
+  const moodBoxRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!moodOpen) return;
+    const close = (e: MouseEvent) => {
+      if (!moodBoxRef.current?.contains(e.target as Node)) setMoodOpen(false);
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [moodOpen]);
   const sayHint = (line: string) => {
     const idx = hintPool(lang).indexOf(line);
     const reply = hintReplies(lang)[idx] || hintReplies("vi")[hintPool("vi").indexOf(line)] || line;
@@ -137,25 +147,38 @@ export function PetView({
             orbitYaw={orbit.yaw}
             orbitPitch={orbit.pitch}
           />
-          <div className="bot-stage-spin">
+          <div className="bot-stage-controls">
+            <div className="mood-picker" ref={moodBoxRef}>
+              <div onClick={(e) => e.stopPropagation()}>
+                <ActionButton small icon={<SmileIcon size={15} />} onClick={() => setMoodOpen((v) => !v)}>
+                {translate(lang, "mood.picker")}
+              </ActionButton>
+              {moodOpen && (
+                <div className="mood-menu" role="menu" aria-label={translate(lang, "mood.picker")}>
+                  <div className="mood-menu-title">{translate(lang, "mood.picker")}</div>
+                  <div className="mood-menu-grid">
+                    {PREVIEW_MOODS.map((m) => (
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={mood === m}
+                        key={m}
+                        className={`mood-chip${mood === m ? " is-active" : ""}`}
+                        onClick={() => { onPreviewMood?.(m); setMoodOpen(false); }}
+                      >
+                        {translate(lang, `mood.${m}.short`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              </div>
+            </div>
             <ActionButton small icon={<RefreshIcon size={15} />} onClick={spin}>
               {translate(lang, "spin")}
             </ActionButton>
           </div>
           <p className="bot-mood" id="bot-mood">{pokeLine || moodLabel}</p>
-        </div>
-
-        <div className="mood-preview" aria-label="Xem biểu cảm">
-          {PREVIEW_MOODS.map((m) => (
-            <button
-              type="button"
-              key={m}
-              className={`mood-chip${mood === m ? " is-active" : ""}`}
-              onClick={() => onPreviewMood?.(m)}
-            >
-              {translate(lang, `mood.${m}.short`)}
-            </button>
-          ))}
         </div>
 
         <div className="pet-hints" aria-label="Gợi ý nói chuyện">
